@@ -40,6 +40,18 @@ export const MAX_ROOM_LABEL_LENGTH = 60;
 export const MAX_EXPLANATION_LENGTH = 280;
 export const MAX_SENTENCES = 2;
 
+// The instruction a real (server-side) adapter would send with the JSON input: prompt C of
+// lab-report.md §5, chosen in §5.4. The mock does not read it; the output check below applies
+// to any adapter's answer regardless of this text.
+export const SYSTEM_INSTRUCTION = `Explain a campus room booking decision to a student in one or two short sentences, using only the facts in the JSON. The status in isAvailable is final and must not be changed, and you must not mention any time, booking or person that is not in the input.
+
+Example input:
+{"roomLabel": "Science Lab A", "start": "14:00", "end": "17:00", "isAvailable": false, "reasonCode": "too_long"}
+Example answer:
+{"explanation": "Science Lab A is unavailable for 14:00–17:00 because a booking can last at most 120 minutes."}
+
+Answer every input in the same JSON form.`;
+
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 // ---------------------------------------------------------------- input validation (F3)
