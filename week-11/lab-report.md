@@ -15,8 +15,8 @@ grader find your answers by them. You can add rows to any table, but never remov
 | --- | --- |
 | Assistant I built the feature with (tool) | Claude Code (VS Code extension) |
 | Its exact model (with its version, or `not displayed`) | Claude Opus 5.5 (`claude-opus-5-5`) |
-| Assistant I reviewed with (tool) | |
-| Its exact model (with its version, or `not displayed`) | |
+| Assistant I reviewed with (tool) | ChatGPT (chatgpt.com, free plan), a fresh chat with an attached file |
+| Its exact model (with its version, or `not displayed`) | not displayed (the free plan does not show the model; a different vendor's model from the builder's) |
 | Starting point (`week-10` or `week-08`) | week-10 |
 | Baseline commit — the checkpoint of Part 0 | 52445da |
 | Where I ran the tests (Bolt terminal / my computer / Codespace) | my computer (Windows 11, Node + npm, Git Bash) |
@@ -391,19 +391,191 @@ Where it ran, how you made sure it could not edit, and what you gave it (the dif
 
 <!-- Write below this line -->
 
+The review ran in **ChatGPT (free plan, model not displayed)**, a fresh chat, so a different model
+from the builder (Claude Opus 5.5). It could not edit anything: it is a web chat with no access to the
+repository; it only saw one attached text file, `review-bundle.txt`, and I sent the message "Follow
+the instructions at the top of the attached file." `git status` right after the review showed no
+change. The file contained, in this order: the deck's review prompt (below, exactly); the criteria
+**AC1–AC6 and F1–F5**; **the diff** `git diff 52445da -- app` (run in `week-11/`, checkpoint of
+Part 0 → commit `76671ff`: `booking.ts`, `explain.ts`, `explain.test.ts`, `App.tsx`); the unchanged
+Week 10 suite `booking.test.ts`; **`app/AGENTS.md`**; and the whole **`week-11/README.md`**.
+
 ### 7.2 The review prompt and the answer
 
 What you sent, exactly (the deck's prompt):
 
 ```text
-(paste here)
+Act as a read-only agentic code reviewer. Inspect the proposed diff in context, repository instructions, and tests. Review correctness, security, maintainability, and performance. For each issue, provide severity, affected file, evidence, reproduction or verification method, and a minimal recommendation. Do not edit files. Clearly distinguish confirmed findings from hypotheses.
 ```
 
 The reviewer's answer, pasted unedited:
 
 ```text
-(paste here)
+I’ll follow the file’s instructions and act as a **read-only code reviewer**. I’ll review the proposed changes against the acceptance criteria, repository instructions, tests, and README specification, without modifying any files.
+
+I’ll distinguish **confirmed defects** from **hypotheses**, and for each finding include severity, file/area, evidence, a verification method, and a minimal fix recommendation.## Review summary
+
+The feature is generally well structured: `booking.ts` remains the source of truth, the explanation module is separate, the adapter is mocked without network calls or secrets, and fallback explanations are deterministic.
+
+I found **two confirmed issues** and several additional concerns worth checking.
+
+## **Confirmed findings**
+
+### **V1 — Stale explanation can appear for a different booking request**
+
+High
+
+**Correctness / UI state**
+
+Confirmed from code
+
+**Affected file:** `app/src/App.tsx` — `onExplain()`, request state setters.
+
+**Evidence:**
+
+The async handler captures the selected room and times, then awaits:
+
+    const result = await explainAvailability(...);
+    setExplanation(result);
+    setExplaining(false);
+
+The request setters clear the current explanation:
+
+    const setSubmitted = (value: boolean) => {
+      setSubmittedState(value);
+      setExplanation(null);
+    };
+
+However, clearing the explanation does not cancel or invalidate an explanation request already in progress.
+
+**Reproduction:**
+
+1. Submit a booking request.
+2. Click **Explain availability**.
+3. Before the explanation returns, change the room or booking time and submit another request.
+4. The old explanation can finish and be displayed beside the new booking decision.
+
+This can make the UI misleading even though the deterministic checker is still authoritative.
+
+**Minimal recommendation:**
+
+Associate explanations with a request version/ID, and only apply a result if it still matches the current request. Alternatively, cancel the previous request when the inputs change.
+
+### **V2 — Explanation validation can accept a contradictory statement**
+
+High
+
+**Correctness / output validation**
+
+Confirmed from code
+
+**Affected file:** `app/src/explain.ts` — `validateOutput()`.
+
+**Evidence:**
+
+The validator determines whether an explanation says "unavailable" using a simple keyword regular expression:
+
+    const NEGATIVE =
+      /\b(unavailable|not available|cannot|can't|isn't available)\b/i;
+
+For an unavailable request, it accepts any explanation containing one of those phrases. It doesn't understand negation or the actual meaning of the sentence.
+
+**Reproduction:**
+
+Pass an unavailable request to an adapter that returns:
+
+    Engineering 101 is not unavailable; go ahead and book it.
+
+The regex finds `not unavailable`, considers the output negative, and may accept the contradictory statement.
+
+Similarly, for an available request, an explanation like:
+
+    Engineering 101 is available, but you cannot book it.
+
+will be rejected because the validator sees `cannot`, despite the contradiction not being reliably evaluated.
+
+**Minimal recommendation:**
+
+Avoid relying on keyword presence as proof of semantic agreement. For this mock implementation, consider using a stricter structured output contract with an explicit status field that must match `isAvailable`, or use deterministic templates for status/reason and allow the adapter to produce only supplementary wording. The safest approach is not to trust natural-language validation to enforce a critical status.
+
+### **V3 — Validator does not reliably detect invented booking details**
+
+Medium
+
+**Correctness / hallucination control**
+
+Confirmed limitation in code
+
+**Affected file:** `app/src/explain.ts` — `validateOutput()`.
+
+**Evidence:**
+
+The output validation checks:
+
+- String type and non-empty output.
+- Maximum 280 characters.
+- Maximum two sentences.
+- Availability keyword agreement.
+- Times named in the explanation.
+
+It does not validate invented people, booking names, events, or other booking details.
+
+**Reproduction:**
+
+For a valid available request, an adapter could return:
+
+> Engineering 101 is available from 11:00 to 12:00. Professor Smith cancelled the robotics lecture, so the room is free.
+
+If the output passes the other checks, it can be accepted, although the cancellation and lecture are not in the input.
+
+**Minimal recommendation:**
+
+Keep explanations grounded in the supplied structured fields. In this assignment's mock architecture, the most robust solution is a deterministic reason-based template, or an adapter that returns a constrained reason code and the UI renders the factual explanation itself. Don't assume the prompt alone prevents invented details.
+
+## **Other observations**
+
+| Area                    | Assessment                                                     |
+| ----------------------- | -------------------------------------------------------------- |
+| AC1–AC4 booking rules   | No regression identified in the diff                           |
+| AC5 no mutation         | No mutation identified                                         |
+| AC6 responsive feedback | Responsive layout classes and feedback appear preserved        |
+| F1 rule preservation    | Confirmed: rule evaluation is centralized                      |
+| F3 input validation     | Good basic type, format and length checks                      |
+| F4 fallback             | Timeout and thrown-error fallback are implemented              |
+| F5 disclosure           | Clear separation and generated label                           |
+| Security                | No API key, provider SDK, or network call in the provided diff |
+| Performance             | No meaningful performance issue identified                     |
+
+## **Hypotheses / additional test gaps**
+
+These are not additional confirmed runtime failures, but they should be investigated:
+
+- **H1 — Stale async result:** V1 has no regression test. Add a test that changes inputs while an explanation is pending.
+- **H2 — False-positive/false-negative keyword checks:** Sentences with negation, such as "not unavailable" or "available but cannot book," may be interpreted incorrectly by the regex.
+- **H3 — Malformed timeout values:** `timeoutMs` is not validated. Zero, negative, or `NaN` values could cause confusing timeout behavior.
+- **H4 — Test coverage:** The new tests cover the required cases E1–E9 and several output rejection scenarios, but don't cover async UI state races or fabricated non-time booking details.
+
+## **Verification status**
+
+I inspected the supplied diff, acceptance criteria, existing tests, repository instructions, and lab README. I could not run `npm test` or `npm run build` because the attachment contains a review bundle, not the actual runnable project directory/package files.
+
+Therefore, I am **not claiming the tests pass**.
+
+## **Recommended repair priority**
+
+1. **V1:** Prevent stale async explanations from being applied after the request changes.
+2. **V2:** Replace keyword-based status validation with a more reliable structured/deterministic status mechanism.
+3. **V3:** Reduce the possibility of fabricated booking details being displayed as factual.
+
+The existing booking logic itself looks sound based on the diff and supplied regression tests. The main weaknesses are in the asynchronous UI state and the trustworthiness of the explanation layer.
+
+**Overall verdict: Not ready for demonstration until V1 and V2 are addressed and the full test suite/build is run.** The mock-only architecture is appropriate for this lab, and I found no evidence of exposed API secrets or unauthorized booking mutations.
+
+If you upload the actual `week-11/app` folder (or its source files), I can also verify these findings against the runnable code and execute the tests without modifying anything.
 ```
+
+Note on pasting: the answer is unedited; only the reviewer's three-backtick code blocks are shown
+indented by four spaces, because a nested fence would end this block.
 
 ### 7.3 The findings, verified
 
@@ -413,9 +585,12 @@ At least **three**; at least **two** `confirmed`. **Category:** `correctness`, `
 
 | ID | Finding (short) | Category | Severity | File | How I verified it | Label | Found by |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| V1 | | | | | | | |
-| V2 | | | | | | | |
-| V3 | | | | | | | |
+| V1 | A slow explanation finishes after the request changed and is shown beside the new decision | correctness | high | `app/src/App.tsx` (`onExplain`) | On the page, with a temporary 5 s delay in the mock adapter (reverted, not committed): 11:00–12:00 Check → Explain → changed to 12:30–13:30 → Check. The card said "Unavailable" and the panel "Generated explanation (mock) … Engineering 101 is available for 11:00–12:00" (`evidence/v1-stale-explanation.png`). In the code, `setExplanation(result)` runs after `await` with no check that the request is still current. With the instant mock a person cannot hit it; any real model (up to 2 s) can | confirmed | reviewer |
+| V2 | The status check accepts a contradicting answer: "is not unavailable; go ahead and book it" passes for an unavailable decision | correctness | high | `app/src/explain.ts` (`validateOutput`, `NEGATIVE`) | Ran `explainAvailability` (overlap, unavailable) with an adapter returning the reviewer's sentence: result `source: 'model'`, the sentence shown. The regex only looks for the word "unavailable" anywhere, so "not unavailable" counts as saying unavailable. Shown again by the failing test `V2 F2: …` before the fix (§8.1) | confirmed | reviewer |
+| V3 | Invented people / events are not detected: "Professor Smith cancelled the robotics lecture" passes | correctness | medium | `app/src/explain.ts` (`validateOutput`) | Ran `explainAvailability` (available, 11:00–12:00) with an adapter returning the reviewer's sentence: `source: 'model'`, shown as the explanation. `validateOutput` only checks times, length, sentences and status words; nothing about names or events | confirmed | reviewer |
+| V4 | `timeoutMs` is not validated: `NaN`, `0`, `-1` make every non-instant answer time out | correctness | low | `app/src/explain.ts` (`explainAvailability`) | Adapter answering after 20 ms: `timeoutMs` NaN → fallback `timeout` after 1 ms, 0 → 16 ms, -1 → 15 ms; 2000 → `source: 'model'`. No user impact today: `App.tsx` always passes the constant `DEFAULT_TIMEOUT_MS` | confirmed | reviewer |
+| V5 | Second half of the reviewer's V2: "available, but you cannot book it" is wrongly rejected for an available decision | correctness | low | `app/src/explain.ts` (`validateOutput`) | Ran it: the answer is rejected → fallback `invalid_output`, "Engineering 101 is available from 11:00 to 12:00." That is the right outcome: the sentence contradicts the decision ("cannot book"), so rejecting it is what F2 asks for. Not a defect | unsupported | reviewer |
+| V6 | A room label containing a time (e.g. "Seminar 14:00 Hall") makes the mock's own correct answer fail the time check, so the page always shows the fallback for that room | correctness | low | `app/src/explain.ts` (`validateOutput`, `ANY_TIME`) | Ran `explainAvailability` with `roomLabel` "Seminar 14:00 Hall" and `mockAdapter`: fallback `invalid_output`, because "14:00" is neither start nor end. No effect today: the four labels come from the fixed `SAMPLE_ROOMS` list and none contains a time | confirmed | me |
 
 ### 7.4 My own inspection, and the linter
 
@@ -424,22 +599,128 @@ caught and which it could not:
 
 <!-- Write below this line -->
 
+**What I checked that the reviewer did not.** The reviewer could not run anything (it said so), so
+every label above comes from my own runs: one-off `vite-node` scripts calling the real
+`explainAvailability`, and the page with a temporary slow adapter for V1. It labelled its findings
+"confirmed from code" without a reproduction; for V2 only the first half held up, the second half
+(V5) describes correct behaviour. By hand I also: compared every condition in `booking.ts` with the
+checkpoint (`git diff 52445da`) — the rules are the same, only codes attached (F1); ran the whole
+suite, `npm run typecheck`, `lint` and `build`; searched `app/src` for `fetch`, `VITE_`, provider
+SDKs and URLs (none; X4, X5); checked that `roomLabel` is never treated as an instruction (the mock
+only interpolates it, and React escapes it as text); and found V6 myself, which the reviewer missed.
+I checked `git status` after the review: no change.
+
+**The linter.** `npm run lint` (ESLint with `typescript-eslint` and `react-hooks`) passed with no
+warning on the feature, before and after the review, so it caught **none** of V1–V6. They are
+contextual: V1 is an async race between a `useState` setter and a pending promise (the hooks rules
+check call order and effect dependencies, not stale results of an event handler); V2, V3, V5 and V6
+are about what an English sentence means against the decision; V4 is a runtime value. What a
+rule-based tool *can* catch here is the shape of the code: a `no-restricted-imports` /
+`no-restricted-syntax` rule could forbid `openai` imports, `fetch` to provider URLs or `VITE_*KEY`
+in `src/` — the same kind of pattern checks the course checker runs as X4/X5 — plus unused
+variables, missing hook dependencies and type errors (`tsc`). Deciding whether an explanation agrees
+with the decision, or whether an old answer can land on a new request, needs a reviewer or a test.
+
 ---
 
 ## 8. Task 7 — repair and regression-test
 
 ### 8.1 The first fix
 
-**Finding:** V?
+**Finding:** V2
 
-**Why it is necessary:**
+**Why it is necessary:** the output check is the only thing between a model's text and the student,
+and it let a direct contradiction of the decision through: for an unavailable request, "Engineering
+101 is not unavailable; go ahead and book it." was shown as the generated explanation. That breaks
+F2 (the explanation agrees with the deterministic result) exactly where the lab's rule matters most —
+a real model can phrase things this way, and the page would then tell the student to book a room the
+checker refused. The fix makes the check require a stated status ("is available" / "is unavailable /
+is not available"), reject a positive status on an unavailable decision, and reject double negatives.
 
-**What I rejected from the assistant's proposal, and why:**
+**What I rejected from the assistant's proposal, and why:** the reviewer's recommendation was "a
+stricter structured output contract with an explicit status field", or letting the adapter produce
+only supplementary wording. I rejected both: the output contract is fixed as `{ explanation: string }`
+(README §3.2: "a renamed field is a different contract"), and rebuilding the adapter interface is not
+a focused fix. I kept its diagnosis (word presence is not agreement) and tightened the existing check
+instead. The status still never comes from the text: `isAvailable` is copied from the input.
+
+The test first, before the fix (real run; `npx vitest run`, last lines):
+
+```text
+   × explainAvailability: the output is checked before it is shown (F2) > V2 F2: a double negative or a positive status never passes for an unavailable decision 6ms
+     → Engineering 101 is not unavailable; go ahead and book it.: expected 'model' to be 'fallback' // Object.is equality
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 36 passed (37)
+```
+
+After the fix: `Tests  37 passed (37)`; the six ChatGPT answers of §5.2 from prompts A and C are
+still accepted by `validateOutput`.
 
 The diff (`git diff`):
 
 ```text
-(paste here)
+diff --git a/week-11/app/src/explain.ts b/week-11/app/src/explain.ts
+index c1274d5..d506094 100644
+--- a/week-11/app/src/explain.ts
++++ b/week-11/app/src/explain.ts
+@@ -93,6 +93,11 @@ export function validateInput(raw: unknown): InputCheck {
+ // ---------------------------------------------------------------- output validation (F2)
+ 
+ const NEGATIVE = /\b(unavailable|not available|cannot|can't|isn't available)\b/i;
++// V2: the status must be stated, not just mentioned. "is not unavailable" contains "unavailable",
++// so a word search alone let a contradiction through.
++const SAYS_AVAILABLE = /\b(is|are)\s+available\b/i;
++const SAYS_UNAVAILABLE = /\b(is|are)\s+(unavailable|not available)\b/i;
++const DOUBLE_NEGATIVE = /(\bnot|n't|\bnever)\s+unavailable\b/i;
+ const ANY_TIME = /\b(\d{1,2}):(\d{2})\b/g;
+ 
+ function countSentences(text: string): number {
+@@ -112,9 +117,14 @@ export function validateOutput(output: unknown, input: ExplainInput): string | n
+   if (text.length > MAX_EXPLANATION_LENGTH) return `explanation is longer than ${MAX_EXPLANATION_LENGTH} characters`;
+   if (countSentences(text) > MAX_SENTENCES) return `explanation has more than ${MAX_SENTENCES} sentences`;
+ 
++  if (DOUBLE_NEGATIVE.test(text)) return 'explanation uses a double negative about the status';
+   const saysNegative = NEGATIVE.test(text);
+-  if (input.isAvailable && saysNegative) return 'explanation says unavailable, the decision is available';
+-  if (!input.isAvailable && !saysNegative) return 'explanation does not say unavailable, the decision is unavailable';
++  if (input.isAvailable && (saysNegative || !SAYS_AVAILABLE.test(text))) {
++    return 'explanation does not say available, the decision is available';
++  }
++  if (!input.isAvailable && (!SAYS_UNAVAILABLE.test(text) || SAYS_AVAILABLE.test(text))) {
++    return 'explanation does not say unavailable, the decision is unavailable';
++  }
+ 
+   const allowed = new Set([input.start, input.end]);
+   for (const m of text.matchAll(ANY_TIME)) {
+diff --git a/week-11/app/src/explain.test.ts b/week-11/app/src/explain.test.ts
+index 3620a5d..6ae1664 100644
+--- a/week-11/app/src/explain.test.ts
++++ b/week-11/app/src/explain.test.ts
+@@ -160,6 +160,25 @@ describe('explainAvailability: the output is checked before it is shown (F2)', (
+     expect(result.status === 'explained' && result.source).toBe('fallback');
+   });
+ 
++  test('V2 F2: a double negative or a positive status never passes for an unavailable decision', async () => {
++    const input = decide('10:30', '11:30'); // overlap: unavailable
++    const answers = [
++      'Engineering 101 is not unavailable; go ahead and book it.', // the reviewer's case
++      "Engineering 101 isn't unavailable for 10:30–11:30.",
++      'Engineering 101 is available for 10:30–11:30, nothing cannot stop you.',
++    ];
++    for (const text of answers) {
++      const result = await explainAvailability(input, async () => ({ explanation: text }), 1000);
++      expect(result.status === 'explained' && result.source, text).toBe('fallback');
++      expect(result.status === 'explained' && result.isAvailable).toBe(false);
++    }
++    // The honest answers still pass, for both decisions.
++    const ok = await explainAvailability(input, mockAdapter, 1000);
++    expect(ok.status === 'explained' && ok.source).toBe('model');
++    const okAvailable = await explainAvailability(decide('11:00', '12:00'), mockAdapter, 1000);
++    expect(okAvailable.status === 'explained' && okAvailable.source).toBe('model');
++  });
++
+   test('F2: an answer longer than 280 characters or with three sentences is replaced by the fallback', async () => {
 ```
 
 ### 8.2 The second fix

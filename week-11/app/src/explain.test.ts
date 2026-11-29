@@ -160,6 +160,25 @@ describe('explainAvailability: the output is checked before it is shown (F2)', (
     expect(result.status === 'explained' && result.source).toBe('fallback');
   });
 
+  test('V2 F2: a double negative or a positive status never passes for an unavailable decision', async () => {
+    const input = decide('10:30', '11:30'); // overlap: unavailable
+    const answers = [
+      'Engineering 101 is not unavailable; go ahead and book it.', // the reviewer's case
+      "Engineering 101 isn't unavailable for 10:30–11:30.",
+      'Engineering 101 is available for 10:30–11:30, nothing cannot stop you.',
+    ];
+    for (const text of answers) {
+      const result = await explainAvailability(input, async () => ({ explanation: text }), 1000);
+      expect(result.status === 'explained' && result.source, text).toBe('fallback');
+      expect(result.status === 'explained' && result.isAvailable).toBe(false);
+    }
+    // The honest answers still pass, for both decisions.
+    const ok = await explainAvailability(input, mockAdapter, 1000);
+    expect(ok.status === 'explained' && ok.source).toBe('model');
+    const okAvailable = await explainAvailability(decide('11:00', '12:00'), mockAdapter, 1000);
+    expect(okAvailable.status === 'explained' && okAvailable.source).toBe('model');
+  });
+
   test('F2: an answer longer than 280 characters or with three sentences is replaced by the fallback', async () => {
     const input = decide('11:00', '12:00');
     const long: ExplanationAdapter = async () => ({ explanation: 'Available. '.repeat(30) });

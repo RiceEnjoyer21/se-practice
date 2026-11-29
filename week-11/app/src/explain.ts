@@ -93,6 +93,11 @@ export function validateInput(raw: unknown): InputCheck {
 // ---------------------------------------------------------------- output validation (F2)
 
 const NEGATIVE = /\b(unavailable|not available|cannot|can't|isn't available)\b/i;
+// V2: the status must be stated, not just mentioned. "is not unavailable" contains "unavailable",
+// so a word search alone let a contradiction through.
+const SAYS_AVAILABLE = /\b(is|are)\s+available\b/i;
+const SAYS_UNAVAILABLE = /\b(is|are)\s+(unavailable|not available)\b/i;
+const DOUBLE_NEGATIVE = /(\bnot|n't|\bnever)\s+unavailable\b/i;
 const ANY_TIME = /\b(\d{1,2}):(\d{2})\b/g;
 
 function countSentences(text: string): number {
@@ -112,9 +117,14 @@ export function validateOutput(output: unknown, input: ExplainInput): string | n
   if (text.length > MAX_EXPLANATION_LENGTH) return `explanation is longer than ${MAX_EXPLANATION_LENGTH} characters`;
   if (countSentences(text) > MAX_SENTENCES) return `explanation has more than ${MAX_SENTENCES} sentences`;
 
+  if (DOUBLE_NEGATIVE.test(text)) return 'explanation uses a double negative about the status';
   const saysNegative = NEGATIVE.test(text);
-  if (input.isAvailable && saysNegative) return 'explanation says unavailable, the decision is available';
-  if (!input.isAvailable && !saysNegative) return 'explanation does not say unavailable, the decision is unavailable';
+  if (input.isAvailable && (saysNegative || !SAYS_AVAILABLE.test(text))) {
+    return 'explanation does not say available, the decision is available';
+  }
+  if (!input.isAvailable && (!SAYS_UNAVAILABLE.test(text) || SAYS_AVAILABLE.test(text))) {
+    return 'explanation does not say unavailable, the decision is unavailable';
+  }
 
   const allowed = new Set([input.start, input.end]);
   for (const m of text.matchAll(ANY_TIME)) {
