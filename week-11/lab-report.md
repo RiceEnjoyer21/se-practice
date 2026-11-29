@@ -203,6 +203,10 @@ Tests E1-E9 for explain.ts are not written yet (Part 5).
 
 **Decision:** `accept`, `modify` or `reject`.
 
+The decisions below are mine. I inspected the change before accepting it: `booking.ts` and `App.tsx`
+in `git diff -- week-11/app/src` (every hunk read; in `booking.ts` only codes were attached to the
+existing conditions), and the new, untracked `explain.ts` in full. Nothing was modified or rejected.
+
 | File | What the assistant changed | Decision | Why |
 | --- | --- | --- | --- |
 | `app/src/booking.ts` | `REASON_CODES`, `availabilityReason`; `findViolations` returns `{ code, message }`; `canBook` = `availabilityReason(...) === 'available'` | accept | I compared the diff line by line: every comparison (`0 <= start && start < end && end <= 1440`, `start > now`, `end - start > 120`, `blocked`, `start < b.end && end > b.start`) and the early return are unchanged; only codes were attached. All 24 Week 10 tests still pass (F1) |
