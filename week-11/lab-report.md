@@ -725,16 +725,88 @@ index 3620a5d..6ae1664 100644
 
 ### 8.2 The second fix
 
-**Finding:** V?
+**Finding:** V1
 
-**Why it is necessary:**
+**Why it is necessary:** F5 says the student must be able to tell the generated text from the
+confirmed status, and F2 says the text agrees with the decision. V1 broke both on the page: under a
+red "Unavailable" for 12:30–13:30 the panel said "Generated explanation (mock) … Engineering 101 is
+available for 11:00–12:00" (`evidence/v1-stale-explanation.png`). With the instant mock it needs a
+slow answer, but a real model takes up to the 2000 ms timeout, so this is what a student would see
+with the real feature. The fix gives each Explain click an id; any change to the request (room, times,
+current time, Check, "Simulate API failure") bumps the id, clears the panel and the "Explaining…"
+state, and an answer whose id is no longer current is dropped.
 
-**What I rejected from the assistant's proposal, and why:**
+**What I rejected from the assistant's proposal, and why:** the reviewer offered two ways: a request
+version/ID, or cancelling the previous request. I took the ID and rejected cancelling: it would need
+`explainAvailability` to take an outside `AbortSignal` and change its signature for the page, a wider
+change than the bug. I also rejected its suggestion H1 to add an automated UI test for the race:
+the project has no component-test setup (no jsdom / Testing Library), and `AGENTS.md` allows new
+packages only with approval — not a focused fix. So V1 has no Vitest test; it was verified on the page
+with the same scenario before and after, using a temporary 5 s delay in the mock adapter that was
+removed before the commit (the committed diff below is the fix only). After the fix the card said
+"Unavailable", the panel stayed empty and the Explain button was active again
+(`evidence/v1-fixed.png`).
 
 The diff (`git diff`):
 
 ```text
-(paste here)
+diff --git a/week-11/app/src/App.tsx b/week-11/app/src/App.tsx
+index fd1da0c..eb5b648 100644
+--- a/week-11/app/src/App.tsx
++++ b/week-11/app/src/App.tsx
+@@ -1,4 +1,4 @@
+-import { useMemo, useState } from 'react';
++import { useMemo, useRef, useState } from 'react';
+ import {
+   Clock,
+   DoorClosed,
+@@ -118,11 +118,20 @@ export default function App() {
+   const [simulateFailure, setSimulateFailure] = useState(false);
+   const [explaining, setExplaining] = useState(false);
+   const [explanation, setExplanation] = useState<ExplainResult | null>(null);
++  // V1: the id of the current explanation request. Bumped whenever the request changes, so an
++  // answer that arrives for an older request is dropped instead of shown beside the new decision.
++  const explainRun = useRef(0);
++
++  const clearExplanation = () => {
++    explainRun.current += 1;
++    setExplanation(null);
++    setExplaining(false);
++  };
+ 
+   // Any change to the request hides the old decision and its explanation.
+   const setSubmitted = (value: boolean) => {
+     setSubmittedState(value);
+-    setExplanation(null);
++    clearExplanation();
+   };
+ 
+   const selectedRoom = useMemo(
+@@ -162,6 +171,7 @@ export default function App() {
+       blocked: selectedRoom.blocked,
+       bookings: selectedRoom.bookings,
+     };
++    const run = ++explainRun.current;
+     setExplaining(true);
+     const result = await explainAvailability(
+       {
+@@ -174,6 +184,7 @@ export default function App() {
+       simulateFailure ? failingAdapter : mockAdapter,
+       DEFAULT_TIMEOUT_MS
+     );
++    if (run !== explainRun.current) return; // the request changed while we waited: drop it
+     setExplanation(result);
+     setExplaining(false);
+   }
+@@ -308,7 +319,7 @@ export default function App() {
+                 simulateFailure={simulateFailure}
+                 onSimulateFailure={(value) => {
+                   setSimulateFailure(value);
+-                  setExplanation(null);
++                  clearExplanation();
+                 }}
+                 onExplain={onExplain}
+                 result={explanation}
 ```
 
 ### 8.3 The final run
@@ -743,16 +815,37 @@ The real output of the **full** suite after both fixes: the old booking tests an
 together. Every test must pass.
 
 ```text
-(paste here)
+ RUN  v3.2.4 C:/Users/LOQ/Desktop/SWE/se-practice/week-11/app
+
+ ✓ src/booking.test.ts (24 tests) 11ms
+ ✓ src/explain.test.ts (13 tests) 115ms
+
+ Test Files  2 passed (2)
+      Tests  37 passed (37)
+   Start at  18:03:31
+   Duration  1.02s (transform 63ms, setup 0ms, collect 90ms, tests 127ms, environment 0ms, prepare 296ms)
 ```
+
+The 24 Week 10 tests and the 13 feature tests (E1–E9, three F2 output checks, `V2 F2`). `npm run
+lint`, `npm run typecheck` and `npm run build` were clean in the same session.
 
 ### 8.4 Ready for demonstration?
 
-**Ready:** yes / no
+**Ready:** yes
 
 **What remains unresolved:**
 
 <!-- Write below this line -->
+
+Ready as a demonstration of the mock feature: the checker decides, the panel is labelled, the
+fallback works, both high findings are fixed and the full suite is green. Still open, on purpose and
+known: **V3** — `validateOutput` cannot spot invented people or events ("Professor Smith cancelled
+the robotics lecture" passes); with the mock it never happens, but before a real model is connected
+the output would need a stricter rule (e.g. allow only the room label and words from a fixed
+vocabulary, or a template). **V4** — `timeoutMs` is not validated (no effect while the page passes
+2000). **V6** — a room label with a time in it forces the fallback (no such label today). **V1** has
+no automated test, only the manual check. There is no real-model adapter, so the 2000 ms timeout has
+only been exercised with fake adapters.
 
 ---
 

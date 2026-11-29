@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   Clock,
   DoorClosed,
@@ -118,11 +118,20 @@ export default function App() {
   const [simulateFailure, setSimulateFailure] = useState(false);
   const [explaining, setExplaining] = useState(false);
   const [explanation, setExplanation] = useState<ExplainResult | null>(null);
+  // V1: the id of the current explanation request. Bumped whenever the request changes, so an
+  // answer that arrives for an older request is dropped instead of shown beside the new decision.
+  const explainRun = useRef(0);
+
+  const clearExplanation = () => {
+    explainRun.current += 1;
+    setExplanation(null);
+    setExplaining(false);
+  };
 
   // Any change to the request hides the old decision and its explanation.
   const setSubmitted = (value: boolean) => {
     setSubmittedState(value);
-    setExplanation(null);
+    clearExplanation();
   };
 
   const selectedRoom = useMemo(
@@ -162,6 +171,7 @@ export default function App() {
       blocked: selectedRoom.blocked,
       bookings: selectedRoom.bookings,
     };
+    const run = ++explainRun.current;
     setExplaining(true);
     const result = await explainAvailability(
       {
@@ -174,6 +184,7 @@ export default function App() {
       simulateFailure ? failingAdapter : mockAdapter,
       DEFAULT_TIMEOUT_MS
     );
+    if (run !== explainRun.current) return; // the request changed while we waited: drop it
     setExplanation(result);
     setExplaining(false);
   }
@@ -308,7 +319,7 @@ export default function App() {
                 simulateFailure={simulateFailure}
                 onSimulateFailure={(value) => {
                   setSimulateFailure(value);
-                  setExplanation(null);
+                  clearExplanation();
                 }}
                 onExplain={onExplain}
                 result={explanation}
