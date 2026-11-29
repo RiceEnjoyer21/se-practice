@@ -7,8 +7,23 @@ import {
   AlertTriangle,
   CalendarClock,
   Ban,
+  Sparkles,
 } from 'lucide-react';
-import { evaluateAvailability, MAX_BOOKING_MINUTES, type Verdict } from './booking';
+import {
+  availabilityReason,
+  canBook,
+  evaluateAvailability,
+  MAX_BOOKING_MINUTES,
+  type BookingRequest,
+  type Verdict,
+} from './booking';
+import {
+  explainAvailability,
+  failingAdapter,
+  mockAdapter,
+  DEFAULT_TIMEOUT_MS,
+  type ExplainResult,
+} from './explain';
 
 type Booking = {
   id: string;
@@ -99,7 +114,16 @@ export default function App() {
   const [roomId, setRoomId] = useState<string>('');
   const [startTime, setStartTime] = useState('14:00');
   const [endTime, setEndTime] = useState('15:00');
-  const [submitted, setSubmitted] = useState(false);
+  const [submitted, setSubmittedState] = useState(false);
+  const [simulateFailure, setSimulateFailure] = useState(false);
+  const [explaining, setExplaining] = useState(false);
+  const [explanation, setExplanation] = useState<ExplainResult | null>(null);
+
+  // Any change to the request hides the old decision and its explanation.
+  const setSubmitted = (value: boolean) => {
+    setSubmittedState(value);
+    setExplanation(null);
+  };
 
   const selectedRoom = useMemo(
     () => rooms.find((r) => r.id === roomId) ?? null,
@@ -125,6 +149,34 @@ export default function App() {
     startMin !== null && endMin !== null && endMin > startMin
       ? endMin - startMin
       : null;
+
+  const canExplain = submitted && selectedRoom !== null && startMin !== null && endMin !== null;
+
+  async function onExplain() {
+    if (!selectedRoom || startMin === null || endMin === null) return;
+    // The rule engine decides; the explanation only receives its decision.
+    const request: BookingRequest = {
+      start: startMin,
+      end: endMin,
+      now: suppliedCurrentMin ?? currentMin,
+      blocked: selectedRoom.blocked,
+      bookings: selectedRoom.bookings,
+    };
+    setExplaining(true);
+    const result = await explainAvailability(
+      {
+        roomLabel: selectedRoom.name,
+        start: startTime,
+        end: endTime,
+        isAvailable: canBook(request),
+        reasonCode: availabilityReason(request),
+      },
+      simulateFailure ? failingAdapter : mockAdapter,
+      DEFAULT_TIMEOUT_MS
+    );
+    setExplanation(result);
+    setExplaining(false);
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
@@ -249,6 +301,20 @@ export default function App() {
           <section className="lg:col-span-3 space-y-6">
             <VerdictCard verdict={verdict} submitted={submitted} />
 
+            {submitted && (
+              <ExplanationPanel
+                canExplain={canExplain}
+                explaining={explaining}
+                simulateFailure={simulateFailure}
+                onSimulateFailure={(value) => {
+                  setSimulateFailure(value);
+                  setExplanation(null);
+                }}
+                onExplain={onExplain}
+                result={explanation}
+              />
+            )}
+
             {selectedRoom && (
               <RoomScheduleCard room={selectedRoom} currentMin={currentMin} />
             )}
@@ -355,6 +421,77 @@ function VerdictCard({
           </ul>
         </div>
       </div>
+    </div>
+  );
+}
+
+const FALLBACK_LABEL: Record<string, string> = {
+  timeout: 'model timed out',
+  error: 'model unavailable',
+  invalid_output: 'model answer rejected',
+};
+
+// F5: the explanation lives in its own panel, labelled as generated, apart from the status card.
+// It only displays text; the decision above comes from booking.ts and is never changed here.
+function ExplanationPanel({
+  canExplain,
+  explaining,
+  simulateFailure,
+  onSimulateFailure,
+  onExplain,
+  result,
+}: {
+  canExplain: boolean;
+  explaining: boolean;
+  simulateFailure: boolean;
+  onSimulateFailure: (value: boolean) => void;
+  onExplain: () => void;
+  result: ExplainResult | null;
+}) {
+  return (
+    <div className="rounded-2xl border border-dashed border-violet-300 bg-white p-6 shadow-sm">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <button
+          type="button"
+          onClick={onExplain}
+          disabled={!canExplain || explaining}
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2"
+        >
+          <Sparkles className="h-4 w-4" />
+          {explaining ? 'Explaining…' : 'Explain availability'}
+        </button>
+        <label className="inline-flex items-center gap-2 text-sm text-slate-600">
+          <input
+            type="checkbox"
+            checked={simulateFailure}
+            onChange={(e) => onSimulateFailure(e.target.checked)}
+            className="h-4 w-4 rounded border-slate-300 text-violet-600"
+          />
+          Simulate API failure
+        </label>
+      </div>
+
+      {!canExplain && (
+        <p className="mt-3 text-xs text-slate-500">Select a room and valid times to get an explanation.</p>
+      )}
+
+      {result && result.status === 'rejected' && (
+        <p className="mt-4 text-sm text-amber-700">Cannot explain this request: {result.error}</p>
+      )}
+
+      {result && result.status === 'explained' && (
+        <div className="mt-4 rounded-lg bg-violet-50 p-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-violet-700">
+            {result.source === 'model'
+              ? 'Generated explanation (mock), not a booking decision'
+              : `Fallback explanation (${FALLBACK_LABEL[result.fallbackReason ?? 'error']}), not a booking decision`}
+          </p>
+          <p className="mt-2 text-sm text-slate-700">{result.explanation}</p>
+          <p className="mt-2 text-xs text-slate-500">
+            The booking status above is the decision. This text only explains it.
+          </p>
+        </div>
+      )}
     </div>
   );
 }
