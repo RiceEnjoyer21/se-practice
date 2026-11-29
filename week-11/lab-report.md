@@ -1,7 +1,7 @@
 # Week 11 — Lab report
 
-**Name:**
-**Group:**
+**Name:** Abylaikhan
+**Group:** Monday, 16:00-19:00
 **Date:** 29 November 2026
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
@@ -855,7 +855,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| none | `python tests/check_feature.py` from inside `week-11/`: `SUMMARY pass=27 fail=0 error=0 (27 checks)`. It was run on a tree like the one committed: `app/node_modules/` (ignored by `.gitignore`, never committed) and the build output `app/dist/` were moved out first, otherwise B2 reports the local `node_modules/` |
 
 ---
 
@@ -870,3 +870,5 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      because the timeout was never armed; V1 was confirmed by a test that failed before the fix." -->
 
 <!-- Write your reflection below this line -->
+
+Claude Code generated explain.ts with the mock adapter, fallback, and a 2000 ms timeout, incorporating the Explain button and E1–E9 scenarios. ChatGPT analyzed the differences. I reviewed each modified file before approving the changes and confirmed that the booking rules in booking.ts maintained the same comparisons, with all 24 tests for Week 10 succeeding. I confirmed each review claim on my own instead of depending on the reviewer's affirmation. V1 (an outdated "available" explanation paired with a new "Unavailable" status) only occurred with a temporary slow adapter. V2 did not succeed as a test prior to the fix, whereas V5 was not supported since denying "available, but you cannot book it" is the appropriate action. I repaired V1 and V2, executed the complete suite again (37 passed), and kept V3 open since invented names continue to be accepted. E8 verifies that the timeout fallback is operational.
