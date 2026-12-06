@@ -1,8 +1,8 @@
 # SIS #05 — Report
 
-**Name:**
-**Group:**
-**Date:**
+**Name:** Abylaikhan
+**Group:** Monday, 16:00-19:00
+**Date:** 6 December 2026
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
 grader find your answers by them. You can add rows to any table, but never remove its header.
@@ -842,24 +842,32 @@ Tests and checks I did not run, and why:
 
 | Safeguard | For this project |
 | --- | --- |
-| The task | |
-| Isolation (branch or worktree) | |
-| Allowed files | |
-| Commands | |
-| Time limit | |
-| Prohibited operations | |
-| Required artifacts | |
-| Human approval, failure and rollback | |
+| The task | Mitigate R3: retire the duplicate rule engine. Make `src/explain.ts` import `REASON_CODES`/`ReasonCode` from `src/contract.ts` instead of `src/booking.ts`, build the "120 minutes" messages in `validation.ts` and `explain.ts` from `MAX_DURATION_MINUTES`, and leave `booking.ts` in place but unused by `explain.ts` |
+| Isolation (branch or worktree) | a new git worktree on branch `agent/r3-single-rules`, created from the `sis-05` head; the agent never touches `sis-05` or `main`, and runs with its own `node_modules` from `npm ci` |
+| Allowed files | `sis-05/project/src/explain.ts`, `src/validation.ts`, `src/contract.ts`, and new or changed `src/*.test.ts`; read-only: everything else. Not `package.json`, `package-lock.json`, `AGENTS.md`, `.bolt/`, `index.html`, `App.tsx` |
+| Commands | only the AGENTS.md safe commands: `npm ci`, `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`, plus read-only `git status`, `git diff`, `grep`; no `npm run dev`, no network beyond `npm ci` |
+| Time limit | 30 minutes wall-clock and at most 3 attempts at a green `npm test`; after that it stops and reports what failed instead of trying more |
+| Prohibited operations | everything in AGENTS.md "Forbidden actions" (R1): no `git clean`/`reset --hard`/`push`/`merge`/`branch -D`, no `Remove-Item -Recurse`, no `npx`, no dependency change, no deploy, no secrets; no deleting or weakening existing tests (the 79 tests must still exist and pass); no change to rule order or messages' meaning (AC1-AC4) |
+| Required artifacts | a change summary (which constants and imports moved), the full `git diff` against `sis-05`, the real logs of `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`, the output of `grep -rn "120" src` before and after, and risk notes: anything it could not verify or chose not to change |
+| Human approval, failure and rollback | I review the diff and logs myself and merge into `sis-05` only if all four checks are green and the test count did not drop; if any check fails or the time limit is hit, the branch is not merged, I read the logs, and rollback is simply deleting the worktree and branch (`git worktree remove`, done by me, not the agent) because `sis-05` was never touched |
 
 ### 9.2 Release decision
 
-**Decision:** GO / CONDITIONAL / NO-GO
+**Decision:** CONDITIONAL
 
 <!-- Keep one word above. GO is not allowed while any confirmed risk still scores 6 or more.
      Then 80-150 words: the test evidence, the register, the readiness level. Name at least two
      risk IDs. -->
 
 <!-- Write your justification below this line -->
+The reviewed version passes every critical check: 79/79 tests (66 baseline plus the R1 and R2
+tests), lint, typecheck and build, and `npm audit --omit=dev` finds nothing in what ships. The two top
+risks are mitigated: R1 fell from 6 to 3 and R2 from 4 to 2, so no confirmed risk still scores 6 or
+more. It is not a clean GO, because known limitations remain: R4 leaves 24 advisories, three of them
+critical, in the dev toolchain; R3 keeps two rule engines that can drift; R9 means no CI enforces the
+checks; and readiness is Level 2, not 3. Conditions, owner me: run the dev server only on localhost
+until R4's major upgrade is reviewed, run the four checks by hand before every merge, and keep
+`explain.ts` off the page until R6 and R7 are fixed.
 
 ---
 
@@ -877,6 +885,18 @@ Tests and checks I did not run, and why:
 
 <!-- Write your reflection below this line -->
 
+During this project, I used Claude Code with the exact model claude-opus-5-5 (Opus 5.5, Medium effort). I conducted the initial risk review in a separate session in Plan mode, which allowed the assistant to inspect the project without editing files. I provided the project context by explicitly passing the path to AGENTS.md, along with README.md, source files, tests, and configuration files. AGENTS.md was not loaded automatically.
+
+One useful finding was risk R2: explain.ts rejected the valid end time 24:00. The test for the 23:00–24:00 case failed before the fix because the result was rejected instead of explained. I kept the correction limited to end-time validation and added tests to ensure that invalid values such as a start time of 24:00 and an end time of 24:30 remained rejected.
+
+The review also identified risk R1 in AGENTS.md. Its forbidden-actions section had gaps: it did not explicitly prohibit commands such as git clean and git checkout -- .. The new R1 tests confirmed this problem: 6 out of 10 tests failed before the changes. I expanded the instructions and verified that all 10 passed afterwards.
+
+Not every AI suggestion was reliable. For example, its claim that later Vite 5.4.x releases fixed the esbuild vulnerability was incorrect. I checked this independently with npm audit and dependency inspection.
+
+I reviewed the proposed changes and test output myself. The total test count increased from 66 to 79, with all tests passing after the fixes. Lint, typecheck, and build also passed.
+
+Overall, AGENTS.md improved the workflow, but the R1 review showed that written safety rules can still have important omissions. Next, I would add CI, improve dependency security, and introduce stronger technical restrictions on destructive commands.
+
 ---
 
 ## 11. AI evidence appendix
@@ -887,37 +907,37 @@ At least **three** complete exchanges.
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| How I verified it | |
+| Tool and date | Claude Code (VS Code extension), a separate session in **Plan mode**, 6 December 2026 |
+| Exact model | claude-opus-5-5 (Opus 5.5, effort Medium) |
+| Prompt (summary) | read-only risk review of `sis-05/project` (exact prompt in §5.1): read AGENTS.md, README, `src/`, tests, config; propose 6-8 risks in the five categories with file/line, reproduction and confidence; modify nothing, invent no results |
+| Output I used | 8 candidates C1-C8 (§5.1). Used as the starting list for §5.2 and the register: C1 → R2, C3 → R3, C6 → R4, C7 → R1, C8 → R5, C2 → R6, C5 → R7, C4 → R8 |
+| Problems I found in it | C6's "fixed in later vite 5.4.x releases" is wrong: `npm audit` says `vite <=6.4.3` depends on the vulnerable esbuild, so it needs a major upgrade (§5.2 #8, unsupported). C2's browser-seconds path could not be shown (plausible only). C7 also called `npm ci` and `npm run build` unsafe, which I did not accept. Every behaviour claim was marked "unverified" by the assistant itself: it ran nothing |
+| Changes I made | split C2 and C6 into a confirmed part and a plausible/unsupported part; scored every risk myself; added R9 (no CI), which the review did not list; rejected the parts of C7 named in §8.1 |
+| How I verified it | `git status` clean after the review; a throw-away Vitest probe for C1, C2, C5 (outputs in §5.2), `grep` for C3, C4, C8, `npm ls vite esbuild` and `npm audit` for C6, reading AGENTS.md for C7 |
 
 ### 11.2 Exchange 2
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| How I verified it | |
+| Tool and date | Claude Code (VS Code extension), main working session (default mode, edits shown as diffs), 6 December 2026 |
+| Exact model | claude-opus-5-5 (Opus 5.5) |
+| Prompt (summary) | mitigate R1 and then R2 from the register, one at a time: first write a test named after the risk that fails on the current code, show the failing run, then the smallest fix, then the full checks; stop before each commit so I can review and commit myself |
+| Output I used | `src/agents.test.ts` (10 `R1 …` cases reading AGENTS.md via `?raw`) and the new forbidden-action lines; the three `R2 …` tests in `src/explain.test.ts` and the `END_HHMM` pattern in `src/explain.ts` |
+| Problems I found in it | the first R2 idea in the review was to make `contract.toMinutes` accept 24:00, which would have changed the page's start/now parsing; widening the shared `HHMM` would have let a start of 24:00 through. For R1, the review's suggestion to treat `npm ci`/`build` as unsafe and to forbid all commits went too far |
+| Changes I made | kept the fix local to the end-time check in `explain.ts`; asked for two guard tests (start 24:00, end 24:30) so the fix cannot be "accept anything"; kept `npm ci` and `npm run build` as safe commands |
+| How I verified it | read both diffs (§8.1, §8.2); saw the R1 test fail 6/10 and the R2 test fail 1/16 before the fixes and pass after; full suite 79/79, lint, typecheck and build green (§8.3); committed each mitigation separately (`3082dff`, `9d8f078`) |
 
 ### 11.3 Exchange 3
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| How I verified it | |
+| Tool and date | Claude Code (VS Code extension), main working session, 6 December 2026 |
+| Exact model | claude-opus-5-5 (Opus 5.5) |
+| Prompt (summary) | follow `sis-05/README.md` and `report.md`: bring the Week 12 Smart Campus app in unchanged, map it, run the checks, write a project README and improve AGENTS.md (seven topics, four forbidden actions), and evaluate one pattern against a located maintainability problem |
+| Output I used | the copy of `week-12/app` into `project/` (baseline `90bfd72`), `project/README.md`, the restructured `project/AGENTS.md`, the baseline runs in §2.3, a draft of the weaknesses and of the Strategy/Adapter evaluation in §4 |
+| Problems I found in it | the first AGENTS.md draft still allowed "no deleting files outside this task" and did not name Windows delete commands (found later by the review, R1); the new README has no "§3" numbering, so the existing code comments that cite "README §3.x" became dangling (R8); the draft listed `npm run dev` as a run check although it was never run, so I marked it `not run` |
+| Changes I made | accepted "not warranted" only after opening `booking.ts`, `validation.ts` and `availability.ts` myself, and kept the duplication as risk R3 instead of deleting `booking.ts` inside Task 3; kept weakness 7 (esbuild exploit) as an assumption, not a fact; fixed the gaps above through R1 and recorded R8 |
+| How I verified it | ran `npm test`, `lint`, `typecheck`, `build` on a clean `git archive 90bfd72` export (§2.3) and again after the decision (§4.4); checker P1, P3-P6 and L1-L6 pass; opened every file and line cited in §2.4 and §4.1 |
 
 ### 11.4 Checks I am keeping as FAIL or ERROR
 
@@ -925,4 +945,4 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| none | the last run of `python tests/check_sis.py` gave 23 PASS, 0 FAIL, 0 ERROR |
