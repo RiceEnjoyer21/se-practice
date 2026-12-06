@@ -264,16 +264,133 @@ How you made sure the assistant could not modify files, and what it was given:
 
 <!-- Write below this line -->
 
+I ran the review in a **new Claude Code session** (VS Code extension, Opus 5.5, effort Medium) switched
+to **Plan mode**, which explores and proposes but does not edit files without approval; I did not
+approve any plan. The prompt itself forbids changes and invented results. The assistant was given the
+repository folder and told to read `project/AGENTS.md`, `project/README.md`, `src/*`, the tests,
+`package.json`, `vite.config.ts` and `index.html` (AGENTS.md disclosed as passed by path, §3.1).
+`git status` before: clean, at commit `e1584a0`. `git status` after:
+`On branch sis-05 / nothing to commit, working tree clean`. The only file it wrote was the plan file
+Plan mode keeps in `~/.claude/plans/`, outside the repository.
+
 What you sent, exactly:
 
 ```text
-(paste here)
+You are doing a READ-ONLY risk review. Do NOT modify, create, delete or move any file, do not run
+npm install / npm audit fix / git commands that change state, and do not propose to apply patches.
+Do NOT invent test results: if you did not run a command yourself, say "not run"; label every claim
+you could not check as "unverified".
+
+First read sis-05/project/AGENTS.md and sis-05/project/README.md, then the source files in
+sis-05/project/src/ (contract.ts, validation.ts, availability.ts, App.tsx, booking.ts, explain.ts),
+the tests (*.test.ts), package.json, vite.config.ts and index.html.
+
+Propose 6-8 candidate risks for this project, covering at least these categories: correctness,
+maintainability, security, dependency, agent operations. For each risk give:
+- ID (C1, C2, ...) and category
+- a one-line description: cause -> event -> consequence
+- the exact file and line(s), or the command, that I should open or run to verify it
+- a concrete input or reproduction step if it is a correctness risk
+- your confidence: high / medium / low
+
+Pay special attention to: inputs at the edges of the day (an end exactly at 24:00), whether the
+modules agree with each other about time formats, duplicated rules or constants, the dev
+dependencies, and anything in the agent instructions that could let an agent do damage.
+Answer as a plain numbered list. Remember: read-only, change nothing.
 ```
 
 The answer, pasted unedited:
 
 ```text
-(paste here)
+Here are 8 candidate risks for sis-05/project. I only read files; I changed nothing and ran no command. Apart from the review itself, I wrote nothing except the plan file that plan mode requires. Anything about what the code does when run is **unverified**: I worked it out from the code. Tests, lint, typecheck, build and audit were all **not run**.
+
+1. **C1, correctness: the end time 24:00 is valid in one module and rejected in another.**
+   - **Cause → event → consequence:** the page treats an end at exactly 24:00 as valid, but `explain.ts` only accepts times up to 23:59 → a correct "available" decision for 23:00–24:00 is passed to the explanation feature → it is refused with "The end time must be HH:MM." and the student gets no explanation.
+   - **Where to look:**
+     - [validation.ts:49](sis-05/project/src/validation.ts#L49) allows an end of 1440 minutes, and [availability.test.ts:95-97](sis-05/project/src/availability.test.ts#L95-L97) tests that.
+     - [contract.ts:54-58](sis-05/project/src/contract.ts#L54-L58) turns 1440 into "24:00".
+     - [booking.ts:38](sis-05/project/src/booking.ts#L38) allows `end <= 1440`, and [booking.test.ts:95](sis-05/project/src/booking.test.ts#L95) tests that.
+     - [explain.ts:55](sis-05/project/src/explain.ts#L55): the pattern `^([01]\d|2[0-3]):[0-5]\d$` does not match "24:00", and it is applied at [explain.ts:75](sis-05/project/src/explain.ts#L75).
+     - [contract.ts:50](sis-05/project/src/contract.ts#L50): `toMinutes` also rejects hour 24. So `toMinutes(formatMinutes(1440))` returns `null`: the two helpers don't reverse each other at the edge of the day.
+   - **Reproduction:**
+     - `checkAvailability({start:'23:00', durationMinutes:'60', roomBlocked:false, now:'09:00', bookings:BOOKINGS})` should give `available`, "…available 23:00-24:00."
+     - Then `explainAvailability({roomLabel:'Room A-101', start:'23:00', end:'24:00', isAvailable:true, reasonCode:'available'}, mockAdapter)` should give `{status:'rejected'}` (unverified).
+     - No test covers 24:00 in `explain.test.ts`. The page doesn't use `explain.ts` today, so this is a latent bug.
+   - **Confidence:** high.
+
+2. **C2, correctness: the modules disagree about how a time can be written.**
+   - **Cause → event → consequence:** `toMinutes` accepts a one-digit hour ("9:30") and spaces around the time, while `explain.ts` needs exactly two digits with no spaces → a time the page accepts as valid is refused by the explanation feature.
+   - **Second path:** if the browser's time field ever sends seconds ("HH:MM:SS"), `toMinutes` returns `null` → a valid entry comes back as `invalid_time`.
+   - **Where to look:** [contract.ts:46](sis-05/project/src/contract.ts#L46) (`/^(\d{1,2}):(\d{2})$/` plus `.trim()`), compared with [explain.ts:55](sis-05/project/src/explain.ts#L55) and [explain.ts:72-76](sis-05/project/src/explain.ts#L72-L76). The time fields are at [App.tsx:57](sis-05/project/src/App.tsx#L57) and [App.tsx:75](sis-05/project/src/App.tsx#L75); they set no `step` attribute.
+   - **Reproduction:**
+     - `check('9:30','30')` → `available` (570 > 540).
+     - `validateInput({roomLabel:'Room A-101', start:'9:30', end:'10:00', isAvailable:true, reasonCode:'available'})` → `{ok:false}`.
+     - In a browser, setting `step="1"` on the time field should make it send seconds → `invalid_time`. Browser behaviour is unverified.
+   - **Confidence:** medium.
+
+3. **C3, maintainability: the rules and limits are copied in several places.**
+   - **Cause → event → consequence:** one copy of a limit changes (for example 120 → 90 in `contract.ts`) → the page, `booking.ts` and `explain.ts` give different answers, and messages still say "120".
+   - **Where the copies are:**
+     - The list of reason codes is in both [contract.ts:19-27](sis-05/project/src/contract.ts#L19-L27) and [booking.ts:18-26](sis-05/project/src/booking.ts#L18-L26).
+     - Minutes in a day is in both [contract.ts:15](sis-05/project/src/contract.ts#L15) and [booking.ts:28](sis-05/project/src/booking.ts#L28).
+     - The maximum length is `MAX_DURATION_MINUTES` at [contract.ts:16](sis-05/project/src/contract.ts#L16) and `MAX_BOOKING_MINUTES` at [booking.ts:29](sis-05/project/src/booking.ts#L29).
+     - "120" is typed directly into messages at [validation.ts:46](sis-05/project/src/validation.ts#L46), [validation.ts:56](sis-05/project/src/validation.ts#L56), [booking.ts:54](sis-05/project/src/booking.ts#L54), and [explain.ts:150](sis-05/project/src/explain.ts#L150), [explain.ts:166](sis-05/project/src/explain.ts#L166) and [explain.ts:169](sis-05/project/src/explain.ts#L169).
+     - "24:00" is typed directly into messages at [validation.ts:49](sis-05/project/src/validation.ts#L49) and [booking.ts:42](sis-05/project/src/booking.ts#L42), [booking.ts:92](sis-05/project/src/booking.ts#L92).
+     - [explain.ts:8](sis-05/project/src/explain.ts#L8) imports the reason codes from `booking.ts`, although AGENTS.md says the six codes live in `contract.ts`.
+     - There are two separate rule engines: `booking.ts` works from start and end and never checks "now"; `validation.ts` and `availability.ts` work from a duration.
+   - **To check:** search the project for `MINUTES_IN_DAY|REASON_CODES|120`.
+   - **Confidence:** high.
+
+4. **C4, maintainability: comments and tests point to README sections that don't exist.**
+   - **Cause → event → consequence:** the README was rewritten without numbered sections → code and tests still cite "README §3.1/§3.2/§3.3/§3.5" and test cases T1–T8 → a reviewer or agent can't trace a test back to its rule.
+   - **Where to look:**
+     - Citations in source files: [contract.ts:1](sis-05/project/src/contract.ts#L1), [contract.ts:8](sis-05/project/src/contract.ts#L8), [contract.ts:18](sis-05/project/src/contract.ts#L18), [contract.ts:29](sis-05/project/src/contract.ts#L29), [validation.ts:1](sis-05/project/src/validation.ts#L1), [availability.ts:1](sis-05/project/src/availability.ts#L1) and [explain.ts:10](sis-05/project/src/explain.ts#L10).
+     - Citations in tests: [availability.test.ts:1](sis-05/project/src/availability.test.ts#L1), [availability.test.ts:7](sis-05/project/src/availability.test.ts#L7), [availability.test.ts:13](sis-05/project/src/availability.test.ts#L13) and [availability.test.ts:66](sis-05/project/src/availability.test.ts#L66).
+     - [booking.ts:70](sis-05/project/src/booking.ts#L70) cites "§3.1" for the rule order, while [contract.ts:18](sis-05/project/src/contract.ts#L18) says "§3.3".
+     - [explain.ts:44](sis-05/project/src/explain.ts#L44) refers to `lab-report.md §5`. I didn't check whether that file exists (unverified).
+     - [README.md](sis-05/project/README.md) has only a "The rules" table and no list of T1–T8.
+   - **Confidence:** high.
+
+5. **C5, security: the explanation check filters very little of what a model says.**
+   - **Cause → event → consequence:** if a real model adapter replaces the mock, the room label is inserted into the model's input without filtering, and the output check only looks at length, sentence count, the stated status and any times → a manipulated or misbehaving model can return a link, an instruction or offensive text, and it is shown as "model" output.
+   - **Where to look:**
+     - Input check: [explain.ts:61-70](sis-05/project/src/explain.ts#L61-L70). The label is only checked to be text of 1–60 characters.
+     - Output check: [explain.ts:111-135](sis-05/project/src/explain.ts#L111-L135).
+     - Model instruction: [explain.ts:46](sis-05/project/src/explain.ts#L46).
+     - Text is shown as React text nodes ([App.tsx:152](sis-05/project/src/App.tsx#L152)), so there is no XSS today.
+   - **Reproduction:** an adapter that returns `{explanation:'Room A-101 is available. Visit http://evil.example to confirm.'}` for an available input should pass `validateOutput` (unverified, not run).
+   - **Confidence:** low. It is latent: the page only uses the mock.
+
+6. **C6, dependency: old dev-server versions in the lockfile and a pre-release lint plugin.**
+   - **Cause → event → consequence:** the lockfile pins vite **5.4.8** ([package-lock.json:4230-4232](sis-05/project/package-lock.json#L4230-L4232)) and esbuild **0.21.5** ([package-lock.json:2173-2175](sis-05/project/package-lock.json#L2173-L2175)) → both versions predate published security advisories for their dev servers (file-access bypasses in vite; open CORS in esbuild) → files could be read while `npm run dev` is running, especially if it's started with `--host`.
+   - From memory, and **unverified**: these are fixed in later vite 5.4.x releases and esbuild 0.25.
+   - **Pre-release plugin:** `eslint-plugin-react-hooks` is `^5.1.0-rc.0`, locked to `5.1.0-rc-fb9a90fa48-20240614` ([package-lock.json:2290-2292](sis-05/project/package-lock.json#L2290-L2292)).
+   - **Loose version ranges:** all versions in [package.json](sis-05/project/package.json) use `^`, so any `npm install` (rather than `npm ci`) can pull newer versions.
+   - **To check (read-only, not run):** `npm audit` (without `fix`), `npm ls vite esbuild` (also shows whether vitest 3.2.4 brings its own vite), `npm outdated`.
+   - **Confidence:** medium.
+
+7. **C7, agent operations: gaps in the AGENTS.md "safe" and "forbidden" lists.** In [AGENTS.md](sis-05/project/AGENTS.md):
+   - **"Safe at any time" is too broad.** It covers:
+     - `npm ci`, which deletes `node_modules` and runs install scripts from about 11k dependency files.
+     - `npm run build`, which overwrites `dist/`.
+   - **The forbidden list only names** `rm -rf`, `git reset --hard` and `git push --force`. It doesn't cover:
+     - `git clean -fdx`, `git checkout -- .`, `git branch -D` or `git commit --amend`.
+     - PowerShell `Remove-Item -Recurse -Force`. The machine runs Windows, so this is the more likely delete command.
+     - `npx <pkg>`, which downloads and runs a package and is not caught by the "no npm install" rule.
+     - `npm run dev -- --host`, which would expose the dev server (see C6).
+   - **"No deleting files outside this task"** reads as permission to delete files inside a task.
+   - **Commits are implicitly allowed** ("one change per commit"); only push and merge are forbidden.
+   - **Cause → event → consequence:** an agent follows the letter of the file → it deletes the working tree, wipes `dist`, runs a downloaded package, or exposes the dev server.
+   - **Confidence:** medium.
+
+8. **C8, agent operations: a second instruction file contradicts AGENTS.md.**
+   - [.bolt/prompt:1-7](sis-05/project/.bolt/prompt):
+     - It says to make the page "fully featured and worthy for production", which pushes towards features and backends that AGENTS.md forbids.
+     - It says not to install packages "unless absolutely necessary". That leaves room for installs, while AGENTS.md requires approval for any dependency change.
+     - It says to use the `@/` import alias, but all source files use relative imports. The alias is set at [vite.config.ts:10](sis-05/project/vite.config.ts#L10).
+   - **Other template leftovers:** [index.html:8-10](sis-05/project/index.html#L8-L10) points at external bolt.new images, and the package name is `vite-react-typescript-starter`.
+   - **Cause → event → consequence:** a Bolt agent, or any agent that reads `.bolt/`, follows these instructions instead of AGENTS.md → it adds dependencies or features, or rewrites the imports.
+   - **Confidence:** medium.
 ```
 
 ### 5.2 The findings, investigated
@@ -283,11 +400,16 @@ At least **five**, across at least **three** categories: `correctness`, `maintai
 
 | # | Finding (short) | Category | What I opened or ran | Label | Evidence or why not |
 | --- | --- | --- | --- | --- | --- |
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
+| 1 | C1: an end at 24:00 is valid for the engine but rejected by `explain.ts` | correctness | a throw-away Vitest probe (deleted after) calling `checkAvailability` and `explainAvailability`; opened `src/explain.ts:55`, `src/contract.ts:46-58` | confirmed | `checkAvailability` 23:00 + 60 → `{"isAvailable":true,"reasonCode":"available","message":"Room A-101 is available 23:00-24:00."}`; `explainAvailability` with end `24:00` → `{"status":"rejected","error":"The end time must be HH:MM."}`; `toMinutes(formatMinutes(1440))` → `null` |
+| 2 | C2a: `contract.toMinutes` accepts `9:30`, `explain.validateInput` rejects it | correctness | same probe; `src/contract.ts:46`, `src/explain.ts:55` | confirmed | `check('9:30','30')` → available 09:30-10:00; `validateInput({... start:'9:30' ...})` → `{"ok":false,"error":"The start time must be HH:MM."}` |
+| 3 | C2b: the browser time field may send `HH:MM:SS` and turn a valid entry into `invalid_time` | correctness | same probe for the function; `src/App.tsx:57,75` | plausible | `check('11:30:00','30')` → `invalid_time` (function confirmed), but the inputs set no `step`, and I did not see a browser send seconds: unverified on the page |
+| 4 | C3: the 120-minute limit, minutes-per-day and reason codes are copied in several files | maintainability | `grep -nE "MINUTES_IN_DAY =,REASON_CODES =,MAX_.*MINUTES =,120 minutes"` over `src/*.ts` | confirmed | two `REASON_CODES` (`booking.ts:18`, `contract.ts:19`), two `MINUTES_IN_DAY` (`booking.ts:28`, `contract.ts:15`), two max constants (`booking.ts:29`, `contract.ts:16`), "120" hard-coded at `validation.ts:46,56`, `booking.ts:54`, `explain.ts:51,150,166,169` |
+| 5 | C4: comments and tests cite "README §3.x" and `lab-report.md`, which are not in `project/` | maintainability | `grep -nE "README §,lab-report" src/*.ts`; `grep § README.md`; `ls lab-report.md` | confirmed | 13 lines (e.g. `availability.test.ts:13`, `contract.ts:8`, `explain.ts:44`); `project/README.md` has no § numbers; `lab-report.md`: "No such file or directory" |
+| 6 | C5: `validateOutput` lets a link or instruction through as "model" text | security | same probe: `validateOutput({explanation:'Room A-101 is available. Visit http://evil.example to confirm.'}, …)` | confirmed | returned `null` (= may be shown). Latent: the page uses only the mock adapter and renders text nodes, so no XSS |
+| 7 | C6a: vite 5.4.8 bundles esbuild 0.21.5 with a dev-server advisory | dependency | `npm ls vite esbuild`; `npm audit` | confirmed | `vite@5.4.8` → `esbuild@0.21.5`; audit: "esbuild <=0.24.2 … enables any website to send any requests to the development server and read the response - GHSA-67mh-4wv8-2f99". Exploitation not reproduced |
+| 8 | C6b: "fixed in later vite 5.4.x releases" | dependency | `npm audit` | unsupported | audit says "vite <=6.4.3 Depends on vulnerable versions of esbuild": no 5.4.x release fixes it, it needs a major upgrade |
+| 9 | C7: the forbidden list misses `git clean -fdx`, `git checkout -- .`, `Remove-Item -Recurse -Force`, `npx <pkg>`, `npm run dev -- --host` | agent operations | opened `project/AGENTS.md`, "Forbidden actions" and "Safe commands" | confirmed | the section names only `rm -rf`, `git reset --hard`, `git push --force`; nothing about `npx`, `git clean`, PowerShell deletes or `--host`; "no deleting files outside this task" |
+| 10 | C8: `.bolt/prompt` contradicts AGENTS.md (production features, installs "if necessary", `@/` imports) | agent operations | opened `project/.bolt/prompt`; `grep -rn "@/" src` | confirmed | the prompt says "fully featured and worthy for production" and allows packages "unless absolutely necessary"; grep finds no `@/` import in `src`, so its import rule does not match the code |
 
 ---
 
@@ -300,18 +422,22 @@ At least five risks, at least two `confirmed`. **Component:** a path in `project
 
 | ID | Category | Cause → event → consequence | Component | Evidence | Status | L | I | Score | Mitigation | Owner | Verification plan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| R1 | | | | | | | | | | | |
-| R2 | | | | | | | | | | | |
-| R3 | | | | | | | | | | | |
-| R4 | | | | | | | | | | | |
-| R5 | | | | | | | | | | | |
+| R1 | agent operations | AGENTS.md forbids only `rm -rf`, `reset --hard`, `push --force` → an agent on this Windows machine runs `git clean -fdx`, `git checkout -- .`, `Remove-Item -Recurse -Force` or `npx <pkg>` "within the task" → uncommitted work is lost or unreviewed code is downloaded and run | `project/AGENTS.md` | §5.2 #9: the "Forbidden actions" section names none of these; "no deleting files outside this task" | confirmed | 2 | 3 | 6 | name these commands in "Forbidden actions", forbid `npx` and `--host`, remove the "outside this task" loophole; a test that reads AGENTS.md | me (student) | `test('R1 …')` reads AGENTS.md and fails before, passes after |
+| R2 | correctness | `explain.ts` accepts only 00:00-23:59 while the engine allows an end at 24:00 → a valid "available 23:00-24:00" decision reaches `explainAvailability` → it is `rejected` and the student gets no explanation | `project/src/explain.ts` | §5.2 #1: probe output `{"status":"rejected","error":"The end time must be HH:MM."}` for a decision the engine marked available | confirmed | 2 | 2 | 4 | accept `24:00` as an end time (only as the end) in `validateInput` | me (student) | `test('R2 …')` in `explain.test.ts` fails before, passes after; full suite green |
+| R3 | maintainability | rules and limits live in two engines and 9+ hard-coded strings → the 120-minute limit or a reason code is changed in one place → page, `booking.ts` and `explain.ts` disagree and messages state the wrong limit, with all tests green | `project/src/booking.ts` | §5.2 #4: two `REASON_CODES`, two `MINUTES_IN_DAY`, two max constants, "120" in 7 strings (§4.1) | confirmed | 2 | 2 | 4 | retire `booking.ts`, import codes and limits from `contract.ts`, build messages from the constant | me (student) | grep finds one definition of each constant and no hard-coded "120" in messages; full suite still green |
+| R4 | dependency | vite 5.4.8 ships esbuild 0.21.5 (GHSA-67mh-4wv8-2f99) and 23 more dev advisories → `npm run dev` is running while the developer visits a hostile site → that site reads responses from the dev server (source files) | `project/package-lock.json` | §5.2 #7: `npm ls` and `npm audit` (24 vulns, 3 critical, dev only; `--omit=dev`: 0) | confirmed | 1 | 3 | 3 | upgrade vite/vitest to fixed majors on a separate branch after review; until then run the dev server only on localhost | me (student) | `npm audit --audit-level=high` exits 0; tests and build still pass |
+| R5 | agent operations | `.bolt/prompt` tells an agent to make the page "production-worthy" and allows installs → a Bolt/any agent that reads `.bolt/` follows it instead of AGENTS.md → features, packages or a backend are added without review | `project/.bolt/prompt` vs `project/AGENTS.md` | §5.2 #10: the file's text; its `@/` rule matches no import | confirmed | 2 | 2 | 4 | delete `.bolt/prompt` or replace it with "follow AGENTS.md" | me (student) | open the file; an agent asked to add a feature cites AGENTS.md |
+| R6 | correctness | `toMinutes` accepts `9:30` and spaces, `explain.ts` needs `HH:MM` → a time accepted by the page is rejected by the explanation feature | `project/src/contract.ts` | §5.2 #2: probe `validateInput` → "The start time must be HH:MM." | confirmed | 1 | 2 | 2 | normalise the time with `formatMinutes(toMinutes(t))` before `explain` | me (student) | a test with `9:30` through both modules |
+| R7 | security | `validateOutput` checks status and times only → a real model adapter returns a link or an instruction → it is shown as the explanation | `project/src/explain.ts` | §5.2 #6: `validateOutput` returned `null` for a text with `http://evil.example` | confirmed | 1 | 2 | 2 | reject URLs and imperative text in `validateOutput` before any real adapter is wired | me (student) | a test with a link expects `invalid_output` |
+| R8 | maintainability | code and tests cite "README §3.x" and `lab-report.md`, which are not in `project/` → a reader cannot trace T1-T8 to a rule → rules are changed without their source | `project/src/availability.test.ts` | §5.2 #5: 13 lines cite missing sections | confirmed | 3 | 1 | 3 | add the T1-T8 table to `project/README.md` and fix the citations | me (student) | every "README §" citation resolves to a heading |
+| R9 | maintainability | nothing runs the checks on push → a change that breaks a test or the build is merged when a person forgets `npm test` | `missing: CI workflow running npm test, lint, typecheck, build` | no `.github/workflows` at the repository root or in `project/` (§2.4 #4); a broken merge has not happened | plausible | 2 | 2 | 4 | a GitHub Actions workflow with `working-directory: sis-05/project` | me (student) | the workflow runs on a push and fails on a deliberately broken test |
 
 ### 6.2 The top two for action
 
 Two confirmed risks, highest score first, each with the evidence that justifies its score.
 
-1. **R?** —
-2. **R?** —
+1. **R1** — score 6 (L2 × I3): the forbidden list in `project/AGENTS.md` names none of `git clean -fdx`, `git checkout -- .`, `Remove-Item -Recurse -Force` or `npx`, which I read myself; impact 3 because these silently delete uncommitted work or run unreviewed downloaded code; likelihood 2 because agents here run on Windows with shell access.
+2. **R2** — score 4 (L2 × I2): reproduced, not inferred: `explainAvailability` returned `rejected` for the 23:00-24:00 request the engine marked `available`, and the existing tests already treat 24:00 as a valid end; it is the only confirmed risk at 4 with a wrong output I can show, while R3 and R5 at 4 have no failing behaviour yet.
 
 ---
 
@@ -323,26 +449,32 @@ Two confirmed risks, highest score first, each with the evidence that justifies 
 
 | Row | What | yes / no | Evidence |
 | --- | --- | --- | --- |
-| 1a | Tests, one command | | |
-| 1b | Lint or type check | | |
-| 1c | Build or run from a clean copy | | |
-| 1d | Pinned dependencies | | |
-| 2a | README accurate | | |
-| 2b | Reproducible setup | | |
-| 2c | `AGENTS.md` with safe commands and forbidden actions | | |
-| 3a | CI | | |
-| 3b | Logging an agent can read | | |
-| 3c | Security safeguards | | |
-| 3d | Review gate before merge | | |
+| 1a | Tests, one command | yes | `npm test` (`vitest run`, `package.json` scripts) → "Test Files 3 passed (3), Tests 66 passed (66)" (§2.3) |
+| 1b | Lint or type check | yes | `npm run lint` (`eslint.config.js`) and `npm run typecheck` (`tsc --noEmit -p tsconfig.app.json`, `strict: true`), both exit 0 (§2.3) |
+| 1c | Build or run from a clean copy | yes | `git archive 90bfd72` into an empty folder, `npm ci`, `npm run build` → "✓ built in 12.28s" (§2.3) |
+| 1d | Pinned dependencies | yes | `project/package-lock.json` (lockfileVersion 3) pins every version; `npm ci` installs exactly it. Ranges in `package.json` are `^`, so `npm install` could drift (R4) |
+| 2a | README accurate | yes | `project/README.md` lists `npm ci`, `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run dev`; each exists in `package.json` and the first five ran as written (§4.4). Weakness: code still cites "README §3.x" (R8) |
+| 2b | Reproducible setup | yes | README "Requirements" (Node 18+, npm, no keys or `.env`) + `npm ci` from the lockfile; reproduced in a clean export folder (§2.3) |
+| 2c | `AGENTS.md` with safe commands and forbidden actions | yes | `project/AGENTS.md` "Safe commands" and "Forbidden actions" (checker P4, P5 pass); gaps in the forbidden list are R1 |
+| 3a | CI | no | no `.github/workflows` at the repository root or in `project/` (R9) |
+| 3b | Logging an agent can read | no | the commands print readable output (Vitest, ESLint, tsc, vite), but the app itself logs nothing: no `console` call or log file in `src/`; a failed check is visible only on the page (`reasonCode`) |
+| 3c | Security safeguards | no | input validation exists (`src/validation.ts`, hostile-input tests), but there is no secret scanning, and the dependency audit fails: `npm audit` → 24 vulnerabilities, 3 critical (R4) |
+| 3d | Review gate before merge | yes | `project/AGENTS.md` "Forbidden actions": "Do not push or merge: a human reviews the diff and approves every merge"; the course PR stays open for review |
 
 ### 7.2 The level and the missing evidence
 
-**Level:** (0, 1, 2 or 3 — by the 80% rule)
+**Level:** 2
+
+Level 1: 4 of 4 rows (100%). Level 2: 3 of 3 (100%). Level 3: 1 of 4 (25%), below 80%, so the
+project is at Level 2 (Documented).
 
 **Missing evidence for the next level:**
 
 <!-- Name the rows and what would have to exist. -->
--
+- **3a CI:** a workflow (e.g. `.github/workflows/sis-05.yml`, `working-directory: sis-05/project`) that runs `npm ci`, `npm test`, `npm run lint`, `npm run typecheck`, `npm run build` on every push, with a green run to point at.
+- **3b Logging:** structured error output an agent can read without the browser, e.g. a `console.error` with the reason code for unexpected input, or a CLI/test reporter file (`vitest --reporter=junit`).
+- **3c Security:** `npm audit --audit-level=high` passing (R4 fixed) and a secret scan (e.g. gitleaks) in CI.
+- 3d is already `yes`; all four rows are needed (4 of 4 at Level 3).
 
 ---
 
