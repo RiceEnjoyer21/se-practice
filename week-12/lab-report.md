@@ -402,25 +402,371 @@ implementation + debugging from §7.1, in minutes.
 
 | Criterion | Code-based | Low-code | Evidence |
 | --- | --- | --- | --- |
-| Functional tests | | | |
-| Build and repair time | | | |
-| Customization | | | |
-| Security controls | | | |
-| Versioning / portability | | | |
-| Ongoing cost | | | |
+| Functional tests | 8/8 | 8/8 | §6: every case observed on the page / in the sheet; screenshots `lowcode-t1` … `lowcode-t8-bookings`, `code-desktop` (T1), `code-narrow` (T2); 29 unit tests for the same cases in `availability.test.ts` |
+| Build and repair time | 3 min | 36 min | §7.1 implementation + debugging: code 2 + 1 (AI agent, terminal timestamps), low-code 12 + 24 (12 inside the stopwatch-timed 17 min 24 s, 24 reconstructed from screenshot times) |
+| Customization | any rule, message, layout or test in TypeScript; e.g. the overlap message names the booking, the page has a narrow layout | limited to cells and formulas: no Check button, no form, the layout is the grid; the start cell cannot refuse non-time text | §5.3 (four limits), `code-narrow.png` against `lowcode-t1.png`; `lowcode-t7-text-input.png` |
+| Security controls | input parsed by one regex and tested with 8 hostile strings; output as React text, no `innerHTML`; runs on localhost only; 24 dev-dependency advisories, 0 in production code | sharing Restricted, `Bookings` protected, no scripts or connectors; validation can only warn; patching is Google's and cannot be inspected | §8 (six rows), `npm audit` / `npm audit --omit=dev`, `lowcode-sharing.png`, `lowcode-hostile-*-validation.png` |
+| Versioning / portability | git history with one commit per part and reviewable diffs; plain files that build anywhere with Node | Google version history only; `.xlsx` export breaks `B9` (`FILTER` → `__xludf.DUMMYFUNCTION` with a cached value), `.csv` has no formulas | §7.3; `lowcode/smart-campus-a101-checker.xlsx` (formula of `Check!B9`), `lowcode/check.csv` |
+| Ongoing cost | 0 money; my time to update the 24 flagged dev dependencies and to keep Node | 0 money on the free personal plan; depends on a Google account and on Google keeping the features (`FILTER`, checkboxes) | §5.1 (free plan), §8 SCA row; nothing paid on either side |
 
 ### 9.2 The comparison prompt and the answer
 
 What you sent, exactly (the deck's prompt, then what you attached or pasted):
 
 ```text
-(paste here)
+Compare these code-based and low-code implementations against the same requirements and test evidence. Assess correctness, maintainability, portability, cost, and security. Identify unsupported assumptions. For each risk, provide the observable evidence needed to verify it. Do not treat a platform as secure merely because it is low-code.
+
+[attached: comparison-input.md - sections 3 (the contract), 6 (T1-T8 on both builds), 7 (minutes,
+counts, review and versioning, measured / impression) and 8 (the security checklist) of this
+lab-report.md, copied as they stood after commit be55f45, HTML comments removed]
 ```
+
+Sent to ChatGPT (chatgpt.com, free plan, model not displayed), in a new chat. It also drew two bar
+charts (minutes per phase, tests passed); their axis text is part of the copied answer below.
 
 The answer, unedited:
 
 ```text
-(paste here)
+Comparative engineering and security assessment
+1. Executive assessment
+Both implementations satisfy the eight documented acceptance tests (T1–T8) for the Smart Campus Room A-101 availability checker. However, passing the same eight tests does not establish that the implementations are equally reliable, maintainable, portable, or secure.
+
+The React + TypeScript implementation is the stronger engineering choice for continued development, principally because it has automated tests, type checking, linting, Git-based change review, and a reproducible build process.
+
+The Google Sheets implementation is a viable lightweight prototype, with a low setup barrier and no custom application dependencies. However, it has a known input-validation defect, weaker automated regression controls, and significant portability limitations.
+
+Neither security assessment should be interpreted as proof of production security. Both were tested only in the author's own environment and account.
+Assessment area	React + TypeScript	Google Sheets
+Functional correctness	8/8 PASS	8/8 PASS
+Input validation	Stronger, explicit parsing	Weaker; start accepts arbitrary text
+Maintainability	Stronger	Weaker
+Portability	Source and build files available	Platform-dependent formulas
+Setup effort	Low, but partly estimated	Low
+Debugging effort	Approximately 1 minute, agent-timed	Approximately 24 minutes, reconstructed
+Security evidence	Local runtime and source inspection	Restricted sharing and formula inspection
+Dependency transparency	Auditable, but 24 development-tool vulnerabilities	Platform dependencies not independently auditable
+Production readiness	Not established	Not established
+
+2. Correctness against the common requirements
+The most important strength of the comparison is that both implementations were assessed against the same requirements, inputs and expected outcomes, rather than against different demonstrations.
+Acceptance-test comparison
+Test	Requirement	Code-based	Low-code
+T1	Available slot	PASS	PASS
+T2	Overlapping booking	PASS	PASS
+T3	Blocked room	PASS	PASS
+T4	Zero duration	PASS	PASS
+T5	Duration over 120 minutes	PASS	PASS
+T6	Past start time	PASS	PASS
+T7	Booking ends exactly when another starts	PASS	PASS
+T8	Existing bookings unchanged	PASS	PASS
+
+Reported acceptance-test results. Both implementations passed all eight tests.
+
+
+
+Passed
+
+Not passed
+
+
+0369React + TypeScriptGoogle Sheets
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Both implementations correctly use strict overlap conditions:
+\[
+start < bookingEnd
+\]
+
+and
+\[
+end > bookingStart
+\]
+
+This means a booking ending exactly when another starts is accepted, as required by T7.
+
+Both also preserve the existing bookings in T8.
+
+Important qualification: The evidence demonstrates correctness for the tested scenarios, not correctness for every possible input or real-world booking situation.
+Differences in validation
+The code implementation validates the raw duration text using an explicit integer pattern and applies separate rules for invalid duration, past time, excessive duration and overlapping bookings.
+
+The spreadsheet implements comparable rules through an IFS formula.
+
+However, the spreadsheet has one unresolved defect: its start-time cell accepts arbitrary text without a warning. The recorded attempt to enter 13:00:00 AM resulted in invalid_time rather than a valid time.
+
+This is an observable difference in input handling, even though T7 passed after the input was corrected.
+
+Assessment: Code-based validation is more robust based on the available evidence. The low-code implementation meets the tested acceptance criteria but has a known usability and validation weakness.
+comparison-input.md
+3. Maintainability
+React + TypeScript
+Advantages:
+- Changes can be reviewed using Git diffs and pull requests.
+- Automated tests can run after changes.
+- The project includes linting and type checking.
+- The booking data is held in a frozen constant.
+- The application has separated validation and availability logic.
+- Source code and dependency lock files are available.
+These features make it easier to identify unintended changes and reproduce previous versions.
+
+The evidence also reports 66 tests, although the eight acceptance scenarios are the directly comparable test set.
+Google Sheets
+Advantages:
+- Formulas are visible directly in the spreadsheet.
+- Version history records who edited the file and when.
+- A non-developer can inspect and change cell values.
+- Simple business rules can be implemented without a conventional development environment.
+Limitations:
+- There is no line-by-line code review equivalent to a Git diff.
+- T1–T8 are not automatically executed after changes.
+- Formula errors can be difficult to distinguish from input errors.
+- Version history does not provide the same review process as a tested pull request.
+- Changes to cell references, formulas and sheet structure can introduce regressions.
+Stronger: Code-based
+The conclusion is supported by the documented engineering workflow, not by an assumption that conventional programming is inherently better.
+
+One qualification: the claim that the code implementation will be easier to change safely is partly an engineering judgement. It should be verified by performing equivalent changes in both implementations.
+4. Portability and interoperability
+This is one of the clearest differences.
+Factor	React + TypeScript	Google Sheets
+Source availability	Application source files	Spreadsheet formulas
+Version control	Git repository	Google version history
+Export	Static build in dist/	Manual XLSX/CSV export
+Reproducibility	Package lock file and build process	Depends on spreadsheet platform
+Offline operation	Static application can potentially run locally	Depends on available spreadsheet functionality and access
+Migration	Can be hosted or adapted to another environment	Requires formula and platform compatibility work
+
+The spreadsheet export test provides particularly important evidence.
+
+When exported to XLSX, the Google-specific FILTER formula was rewritten as __xludf.DUMMYFUNCTION, with only a cached value remaining. CSV export retained values but not formulas.
+
+This means that exporting the spreadsheet does not necessarily preserve its functionality.
+
+The code-based application is more portable at the source-code level, although it still depends on compatible JavaScript tooling and browser environments.
+Stronger: Code-based
+Unsupported assumption to avoid: Having an XLSX export does not mean the spreadsheet application is portable to Excel. Functional equivalence must be tested after migration.
+comparison-input.md
+5. Cost and development effort
+The recorded effort is:
+Reported development effort
+Minutes per phase, as recorded in the comparison. Some measurements are estimates or reconstructed.
+
+
+
+React + TypeScript
+
+Google Sheets
+
+
+07142128SetupImplementationDebuggingTesting
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Metric	Code-based	Low-code
+Setup	5 min	5 min
+Implementation	2 min	12 min
+Debugging	1 min	24 min
+Testing	2 min	19 min
+Total	10 min	60 min
+
+These totals require an important qualification.
+- The low-code setup and implementation were measured together using a stopwatch.
+- Its debugging and testing times were reconstructed from screenshots.
+- The code implementation, debugging and testing times came from terminal timestamps.
+- The code was written by an AI agent, not manually by the user.
+- The code setup time is an estimate.
+Therefore, the figures are not a controlled comparison of human developer productivity.
+Direct and indirect costs
+React + TypeScript
+
+Potential costs include:
+- Developer or AI-assisted development time.
+- Dependency maintenance.
+- Build and deployment infrastructure.
+- Security updates.
+- Testing and code review.
+Google Sheets
+
+Potential costs include:
+- Google Workspace licensing, if applicable.
+- User account and access management.
+- Manual maintenance and formula review.
+- Platform dependency.
+- Migration and interoperability work.
+The provided evidence does not establish actual monetary costs for either implementation.
+
+Assessment: Google Sheets may have a lower initial infrastructure burden, but the experiment does not prove that it has a lower total cost of ownership. The code implementation has more visible maintenance responsibilities, while the spreadsheet has less visibility into platform-level dependencies.
+6. Security assessment
+The most important distinction is between security controls that were actually inspected and security properties that were merely assumed.
+
+A low-code implementation is not automatically secure. It still processes input, enforces permissions, stores data and relies on a platform's security configuration.
+Security comparison
+Security area	React + TypeScript	Google Sheets	Assessment
+Input validation	Explicit raw-text validation	Formula checks, weaker start-time handling	Code stronger
+Output handling	React text nodes; no innerHTML found	Formula-generated text in cells	Both passed tested cases
+Permissions	Localhost only	Restricted sharing; owner-only editing	Both limited exposure in test
+Secrets	No matching secrets found	No keys, scripts or add-ons found	Both passed limited inspection
+External connections	No network calls	No connectors or Apps Script	Both have limited integration exposure
+Dependency security	24 development vulnerabilities	Google manages platform updates	Different risks
+Runtime testing	Hostile inputs tested	Hostile inputs tested	Both passed documented checks
+
+6.1 Input validation and injection
+Code-based evidence
+- Duration parsing accepts only the documented integer pattern.
+- Invalid strings return invalid_time.
+- React renders the message as a text node.
+- Searches found no innerHTML or dangerouslySetInnerHTML.
+- Hostile strings were tested, including an HTML image payload.
+Low-code evidence
+- Formula type checks reject invalid duration input.
+- Data validation marks invalid duration values.
+- Hostile strings were tested.
+- No script execution was observed.
+- However, the start cell accepts arbitrary text without warning.
+Neither implementation demonstrated HTML injection through the tested inputs.
+
+However, this is not a complete injection assessment. Other inputs, future integrations, imported data and formula changes could introduce additional risks.
+6.2 Permissions and access control
+The code implementation was tested only on localhost, with no deployed application.
+
+The spreadsheet was restricted to the owner's account, with the Bookings range protected.
+
+These observations establish limited exposure in the test environment, not production access-control effectiveness.
+
+For example, they do not demonstrate:
+- How permissions behave when students access the application.
+- Whether unauthorized users can modify booking records.
+- Whether shared links expose sensitive information.
+- Whether administrator and student roles are correctly separated.
+- Whether access is revoked correctly when a user leaves.
+A protected range is not equivalent to a fully tested authorization system.
+6.3 Secrets and external connections
+Both implementations passed the documented checks for embedded secrets and unnecessary integrations.
+
+The code application had no network calls or backend.
+
+The spreadsheet had no Apps Script, add-ons, external connectors or IMPORTRANGE.
+
+This reduces the observed attack surface, but does not establish that future changes will preserve these properties.
+6.4 Dependency and platform updates
+This is a notable difference.
+React + TypeScript
+24
+Reported npm audit vulnerabilities:
+- 2 low
+- 7 moderate
+- 12 high
+- 3 critical
+npm audit --omit=dev reported zero vulnerabilities.
+
+Google Sheets
+Limited visibility
+Google manages platform updates, but the user cannot independently inspect or audit the underlying platform dependencies through the evidence provided.
+
+The 24 reported vulnerabilities are in development tooling, according to the report. They should not be described as 24 vulnerabilities shipped to end users.
+
+Equally, zero production dependency vulnerabilities in the audit does not prove the application is free of security vulnerabilities.
+
+Google's managed updates also do not prove that the spreadsheet is secure. Platform security, account security, sharing configuration and formula-level access control are separate concerns.
+comparison-input.md
+7. Unsupported assumptions and evidence required
+The following table distinguishes what the evidence demonstrates from what would still need verification.
+Unsupported assumption or risk	Why the assumption is unsupported	Observable evidence needed
+Both applications are fully correct	Only eight acceptance cases were tested	Expanded boundary tests, randomized inputs and independent test results
+The code application is production-secure	Only localhost was tested	Deployed security assessment, HTTP security headers, authorization tests and vulnerability scans
+Google Sheets is secure because it is low-code	Low-code does not eliminate permission, account or data risks	Sharing audit, access-control tests, account security review and audit logs
+Protected spreadsheet ranges prevent all unauthorized changes	Only the configured protection was inspected	Attempts to edit protected ranges using different user roles and access methods
+The code application is easier to maintain in every situation	Git and automated tests improve review, but no change experiment was conducted	Implement equivalent requirement changes and compare effort, defects and review results
+Spreadsheet export preserves functionality	XLSX export already demonstrated a broken formula	Reopen exports in target spreadsheet applications and rerun all acceptance tests
+The code application is portable to any hosting environment	Only source and static build availability were established	Build and run in a clean environment and test on target hosting platforms
+Google handles all spreadsheet security risks	Google manages infrastructure, not every user configuration risk	Review platform security documentation, account controls, sharing settings and incident logs
+Zero production dependency vulnerabilities means the code is secure	npm audit covers dependency advisories, not all application threats	Static analysis, dependency review, DAST and manual security testing
+Development-time measurements demonstrate lower long-term cost	Measurement methods differed and monetary costs were not recorded	Controlled developer-time study and total-cost-of-ownership analysis
+
+8. Risk register and verification plan
+These are the risks that should be prioritized before either implementation is used for real room bookings.
+Priority	Risk	Implementation	Verification evidence
+High	Unauthorized booking changes	Both	Role-based edit attempts, audit logs and before/after booking records
+High	Incorrect availability decisions	Both	Boundary tests, concurrent requests and independent booking-data comparison
+High	Stale or incorrect current time	Both	Tests against a trusted clock, timezone and date-boundary tests
+High	Exposure through sharing or deployment	Both	Permission matrix, deployed endpoint tests and access logs
+Medium	Invalid start-time input	Sheets	Enter malformed text and confirm visible validation feedback
+Medium	Spreadsheet formula corruption	Sheets	Formula inspection, change history and regression tests after edits
+Medium	Vulnerable development dependencies	React	Updated audit report, dependency inventory and remediation evidence
+Medium	Export incompatibility	Sheets	Reopen XLSX and CSV in target applications and rerun T1–T8
+Medium	Regression after future changes	Sheets	Automated test harness or documented repeatable regression procedure
+Medium	Unreviewed application changes	Both	Git pull-request evidence or spreadsheet change review records
+
+Additional tests that should be performed
+The existing tests are useful but do not cover all important operational conditions.
+
+I would add:
+1. Date boundaries: Booking across midnight, next-day bookings and invalid end times.
+2. Clock correctness: Verify actual current time rather than relying on a manually entered 09:00.
+3. Concurrent booking: Two users attempting to reserve the same slot simultaneously.
+4. Data integrity: Confirm that booking records cannot be modified through unauthorized paths.
+5. Timezones: Test different user timezones and daylight-saving transitions where relevant.
+6. Recovery: Restore a previous valid version after an incorrect formula or code change.
+7. Scale: Test with a substantially larger booking list.
+8. Authorization: Test student, administrator and unauthorized-user access separately.
+One particularly important architectural issue is that both implementations currently use a fixed booking list and a manually supplied current time. Neither experiment demonstrates a live, authoritative booking service.
+
+If the system is extended to support multiple students making real reservations, a shared authoritative data store and atomic reservation mechanism will be needed to prevent two users from receiving the same apparently available slot.
+9. Overall recommendation
+React + TypeScript
+Preferred for extension
+
+Better suited to a system expected to evolve, integrate with other services, support automated regression testing and undergo formal code review.
+
+Its dependency vulnerabilities must be addressed or formally assessed, and production deployment security must be demonstrated.
+
+Google Sheets
+Suitable for a prototype
+
+Appropriate for a small, controlled demonstration with limited users, simple rules and minimal integration requirements.
+
+Its input-validation weakness, formula-maintenance burden and export incompatibility make it less suitable as the foundation of a larger application.
+
+Final judgement
+The comparison demonstrates that both code-based and low-code approaches can satisfy the same functional requirements. The eight passing tests establish functional parity within the tested scope.
+
+However, the implementations are not equivalent in engineering quality:
+- Correctness: Equal on the eight acceptance tests, with stronger input validation in the code implementation.
+- Maintainability: Code-based is stronger because it has automated testing, version control and reviewable changes.
+- Portability: Code-based is stronger because its source and build artifacts are available, whereas spreadsheet exports lose functionality.
+- Cost: Inconclusive as a total-cost comparison. The reported development-time measurements are not methodologically equivalent.
+- Security: Both passed limited security checks. Neither has demonstrated production security. The spreadsheet has weaker input handling and less dependency transparency; the code implementation has known development-tool vulnerabilities.
+The most defensible conclusion is that low-code reduces the amount of conventional application development required, but it does not remove the need for engineering discipline, security testing or maintainability controls.
+
+For a real campus booking system, I would select the code-based approach, subject to further testing of authorization, concurrency, time handling and deployment security. I would not deploy either prototype as an authoritative booking system based solely on the current evidence.
+
+Evidence limitation: This assessment uses the supplied comparison document. I have distinguished measured observations, reconstructed timings, reported test results and engineering inferences rather than treating them as equally strong evidence. The security findings apply only to the two tested builds and the author's own account.
+comparison-input.md
 ```
 
 ### 9.3 Its claims, checked
@@ -429,15 +775,28 @@ The answer, unedited:
 
 | Claim (from the answer) | What I checked | Label |
 | --- | --- | --- |
-| | | |
-| | | |
-| | | |
+| "The spreadsheet implements comparable rules through an IFS formula." | the formula in `Check!B8` (`lowcode-formulas.png`) and inside the export: a search of `xl/worksheets/sheet2.xml` in `lowcode/smart-campus-a101-checker.xlsx` finds no `IFS(` at all; the rules are a nested `IF` with `SUMPRODUCT` (§5.2). The word IFS comes from my own §3.2, written **before** the build, where I planned an IFS; the answer repeated the plan as if it were the build | unsupported |
+| "When exported to XLSX, the Google-specific FILTER formula was rewritten as __xludf.DUMMYFUNCTION, with only a cached value remaining. CSV export retained values but not formulas." | opened the `.xlsx` as a zip: `Check!B9` is `IFERROR(__xludf.DUMMYFUNCTION("IF(B8=…FILTER(…)…"),"Room A-101 is available 11:30-12:30.")`; `lowcode/check.csv` holds only values (`reasonCode,available`) | confirmed |
+| "npm audit --omit=dev reported zero vulnerabilities" and the 24 are in development tooling | re-ran both in `week-12/app`: `npm audit` → `24 vulnerabilities (2 low, 7 moderate, 12 high, 3 critical)` in vite, vitest, rollup, tinypool, yaml …; `npm audit --omit=dev` → `found 0 vulnerabilities` | confirmed |
+| Code-based "Static application can potentially run locally" (export: "Static build in dist/") | `npm run build` (`dist/index.html` + one JS and one CSS file), served with `npx vite preview --port 4173`, then the same scripted T1-T8 and hostile inputs as in §6 against it: all eight gave the expected codes, the bookings were unchanged, no `<img>` appeared | confirmed |
+| Google Sheets costs include "Google Workspace licensing, if applicable" | §5.1: a personal Google account on the free plan, no Workspace; nothing was paid. It is a general cost of Sheets in an organisation, not a cost of this build, so as a claim about this comparison it has no support in the evidence | unsupported |
+| "Both implementations correctly use strict overlap conditions" (start < bookingEnd and end > bookingStart) | `availability.ts`: `startMin < b.end && endMin > b.start`; sheet: `SUMPRODUCT((Bookings!D2:D3<D3)*(Bookings!E2:E3>D2))`; both strict; T7 (13:00, 60 min) is `available` on both sides (`lowcode-t7.png`, §6), and `13:01, 60 min` is `overlap` in the unit tests | confirmed |
 
 ### 9.4 My recommendation
 
-**Recommended:** code-based / low-code
+**Recommended:** code-based
 
 <!-- At least 40 words, citing your own numbers from §6, §7 and §8. Write below this line -->
+
+For this feature I recommend the code-based build. On correctness the two are equal: 8/8 of T1-T8
+on each side (§6), so the decision rests on everything around the eight cases. The code build has 0
+unresolved defects against 1 in the sheet (a start cell that silently turns `13:00:00 AM` into
+`invalid_time`), its build and repair time was 3 minutes against 36 (§7.1, the sheet's partly
+reconstructed), and its 66 tests rerun on every change while nobody reruns T1-T8 in the sheet.
+Portability decides it: the sheet's `.xlsx` export froze `B9` to a cached T1 message, while the code
+build's `dist/` passed all eight cases again under `vite preview`. The price is the 24 dev-tool
+advisories from `npm audit` (0 with `--omit=dev`, §8), which I must update; Google Sheets would stay
+my choice only for a quick throw-away prototype.
 
 ### 9.5 Checks I am keeping as FAIL or ERROR
 
@@ -460,3 +819,5 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      took 34 minutes against 6." -->
 
 <!-- Write your reflection below this line -->
+
+During this lab, Claude Code generated the React and TypeScript implementation of the Smart Campus availability checker. However, its first version had a problem: the browser's min/max attributes blocked invalid durations from reaching the validation logic in T4 and T5. I fixed this by adding `noValidate` and tested the form again. I also checked both implementations and confirmed that they passed all eight acceptance tests. One issue I found was in Google Sheets during T7: entering `13:00:00 AM` made the start cell treat the value as text, resulting in `invalid_time`. I corrected the input by re-entering it as a valid time. After that, T7 correctly returned Available because the booking did not overlap with another one. This showed me why it is important to test real inputs, not just formulas or AI-generated code.
