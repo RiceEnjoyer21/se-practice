@@ -55,7 +55,12 @@ These exist in `package.json` and are safe to run at any time:
 
 - **Never** commit secrets: no API keys, tokens, passwords or `.env` files.
 - **Never** deploy to production or publish anywhere (Netlify, Vercel, GitHub Pages…); a human decides on release.
-- **Never** run destructive commands: no `rm -rf`, `git reset --hard`, `git push --force`, no deleting files outside this task.
+- **Never** run destructive commands. This includes, in any shell: `rm -rf`, `git reset --hard`,
+  `git push --force`, `git clean` (any flags), `git checkout -- .` / `git restore .`, `git branch -D`,
+  and on Windows `Remove-Item -Recurse` / `del /s` / `rmdir /s`. Do not delete a tracked file unless
+  the user asked for that file to be deleted; to undo your own edit, show the diff and ask.
 - **Never** change dependencies without review: do not run `npm install <pkg>`, `npm update` or `npm audit fix` and do not edit `package.json` / `package-lock.json` unless the user approved it.
+- **Never** download and run code: no `npx <pkg>`, `npm exec`, `curl … | sh`; only the scripts in "Safe commands".
+- **Never** expose the dev server: no `npm run dev -- --host` or `vite --host`; it stays on localhost.
 - Do not add a login, a database or any backend; bookings stay fictional and in memory.
 - Do not push or merge: a human reviews the diff and approves every merge.

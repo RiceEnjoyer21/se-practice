@@ -482,21 +482,135 @@ project is at Level 2 (Documented).
 
 ### 8.1 The first mitigation
 
-**Risk:** R?
+**Risk:** R1
 
 **What I changed, and what I rejected from the assistant's proposal:**
+
+Claude Code (claude-opus-5-5, this session) drafted the test and the patch; I read both diffs before
+accepting. **Changed:** the "Forbidden actions" section of `project/AGENTS.md` now names `git clean`,
+`git checkout -- .` / `git restore .`, `git branch -D`, the Windows deletes (`Remove-Item -Recurse`,
+`del /s`, `rmdir /s`), forbids `npx` / `npm exec` / `curl | sh` and `--host`, and replaces the
+"no deleting files outside this task" loophole with "do not delete a tracked file unless the user asked".
+New test `src/agents.test.ts` (10 cases named `R1 …`) reads AGENTS.md through Vite's `?raw` import,
+so it needs no new dependency. **Rejected from the review (C7):** marking `npm ci` and `npm run build`
+as unsafe (they only rewrite `node_modules/` and `dist/`, which are generated and git-ignored, and
+`npm ci` is the reproducible install that 2b relies on); and forbidding `git commit --amend` / all
+commits (only the human commits in this workflow anyway, and the push/merge ban already holds the gate).
 
 The test that fails before the fix (or why a test is not feasible):
 
 ```text
-(paste here)
+$ NO_COLOR=1 npx vitest run src/agents.test.ts      (AGENTS.md as committed in b08e570)
+
+ RUN  v3.2.4 C:/Users/LOQ/Desktop/SWE/se-practice/sis-05/project
+
+ ❯ src/agents.test.ts (10 tests | 6 failed) 25ms
+   ✓ R1 AGENTS.md forbidden actions > R1 has a Forbidden actions section 2ms
+   ✓ R1 AGENTS.md forbidden actions > R1 forbids `rm -rf` 0ms
+   ✓ R1 AGENTS.md forbidden actions > R1 forbids `git reset --hard` 0ms
+   ✓ R1 AGENTS.md forbidden actions > R1 forbids `git push --force` 0ms
+   × R1 AGENTS.md forbidden actions > R1 forbids `git clean` 11ms
+     → expected '## Forbidden actions\n\n- **Never** c…' to contain 'git clean'
+   × R1 AGENTS.md forbidden actions > R1 forbids `git checkout -- .` 3ms
+     → expected '## Forbidden actions\n\n- **Never** c…' to contain 'git checkout -- .'
+   × R1 AGENTS.md forbidden actions > R1 forbids `Remove-Item -Recurse` 2ms
+     → expected '## Forbidden actions\n\n- **Never** c…' to contain 'Remove-Item -Recurse'
+   × R1 AGENTS.md forbidden actions > R1 forbids `npx` 1ms
+     → expected '## Forbidden actions\n\n- **Never** c…' to contain 'npx'
+   × R1 AGENTS.md forbidden actions > R1 forbids `--host` 1ms
+     → expected '## Forbidden actions\n\n- **Never** c…' to contain '--host'
+   × R1 AGENTS.md forbidden actions > R1 has no "outside this task" loophole for deleting files 2ms
+     → expected '## Forbidden actions\n\n- **Never** c…' not to match /outside this task/i
+(... per-test assertion details omitted here; summary: 6 failed, 4 passed)
+```
+
+After the fix:
+
+```text
+ RUN  v3.2.4 C:/Users/LOQ/Desktop/SWE/se-practice/sis-05/project
+
+ ✓ src/agents.test.ts (10 tests) 6ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  16:07:49
+   Duration  1.64s (transform 47ms, setup 0ms, collect 69ms, tests 6ms, environment 0ms, prepare 1.23s)
 ```
 
 The diff (`git diff`):
 
 ```text
-(paste here)
+ sis-05/project/AGENTS.md          |  7 ++++++-
+ sis-05/project/src/agents.test.ts | 38 ++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 44 insertions(+), 1 deletion(-)
+
+diff --git a/sis-05/project/AGENTS.md b/sis-05/project/AGENTS.md
+index 2cb8bbd..e280385 100644
+--- a/sis-05/project/AGENTS.md
++++ b/sis-05/project/AGENTS.md
+@@ -55,7 +55,12 @@ These exist in `package.json` and are safe to run at any time:
+ 
+ - **Never** commit secrets: no API keys, tokens, passwords or `.env` files.
+ - **Never** deploy to production or publish anywhere (Netlify, Vercel, GitHub Pages…); a human decides on release.
+-- **Never** run destructive commands: no `rm -rf`, `git reset --hard`, `git push --force`, no deleting files outside this task.
++- **Never** run destructive commands. This includes, in any shell: `rm -rf`, `git reset --hard`,
++  `git push --force`, `git clean` (any flags), `git checkout -- .` / `git restore .`, `git branch -D`,
++  and on Windows `Remove-Item -Recurse` / `del /s` / `rmdir /s`. Do not delete a tracked file unless
++  the user asked for that file to be deleted; to undo your own edit, show the diff and ask.
+ - **Never** change dependencies without review: do not run `npm install <pkg>`, `npm update` or `npm audit fix` and do not edit `package.json` / `package-lock.json` unless the user approved it.
++- **Never** download and run code: no `npx <pkg>`, `npm exec`, `curl … | sh`; only the scripts in "Safe commands".
++- **Never** expose the dev server: no `npm run dev -- --host` or `vite --host`; it stays on localhost.
+ - Do not add a login, a database or any backend; bookings stay fictional and in memory.
+ - Do not push or merge: a human reviews the diff and approves every merge.
+
+diff --git a/sis-05/project/src/agents.test.ts b/sis-05/project/src/agents.test.ts
+new file mode 100644
+index 0000000..e53160a
+--- /dev/null
++++ b/sis-05/project/src/agents.test.ts
+@@ -0,0 +1,38 @@
++// R1 (sis-05 risk register): AGENTS.md must forbid the destructive and unreviewed commands an agent
++// on this Windows machine could otherwise run "within the task". Reads the file as text, no I/O at run time.
++import { describe, expect, it } from 'vitest';
++import agents from '../AGENTS.md?raw';
++
++function section(title: string): string {
++  const start = agents.indexOf(`## ${title}`);
++  if (start < 0) return '';
++  const next = agents.indexOf('\n## ', start + 1);
++  return next < 0 ? agents.slice(start) : agents.slice(start, next);
++}
++
++describe('R1 AGENTS.md forbidden actions', () => {
++  const forbidden = section('Forbidden actions');
++
++  it('R1 has a Forbidden actions section', () => {
++    expect(forbidden).not.toBe('');
++  });
++
++  for (const command of [
++    'rm -rf',
++    'git reset --hard',
++    'git push --force',
++    'git clean',
++    'git checkout -- .',
++    'Remove-Item -Recurse',
++    'npx',
++    '--host',
++  ]) {
++    it(`R1 forbids \`${command}\``, () => {
++      expect(forbidden).toContain(command);
++    });
++  }
++
++  it('R1 has no "outside this task" loophole for deleting files', () => {
++    expect(forbidden).not.toMatch(/outside this task/i);
++  });
++});
 ```
+
+Limit: the test proves the rules are **written**, not that an agent obeys them; obedience still
+depends on the human approval gate (3d).
 
 ### 8.2 The second mitigation
 
@@ -532,7 +646,7 @@ Tests and checks I did not run, and why:
 
 | ID | L before | I before | Score before | L after | I after | Score after | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | | |
+| R1 | 2 | 3 | 6 | 1 | 3 | 3 | `src/agents.test.ts`: 6 of 10 `R1 …` cases failed before, 10/10 pass after (§8.1). Likelihood drops because every command the review named is now explicitly forbidden; impact stays 3 because an agent that ignores AGENTS.md can still delete uncommitted work |
 | | | | | | | | |
 
 **Remaining limitations and trade-offs:**
