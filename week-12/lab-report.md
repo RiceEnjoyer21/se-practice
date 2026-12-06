@@ -109,14 +109,20 @@ How each build will **show** the criterion: the field, the message, the rule.
 
 | Part | File in `app/` (and function) | What it does |
 | --- | --- | --- |
-| Validation | | |
-| Availability calculation | | |
-| UI display | | |
+| Validation | `src/validation.ts`, `validateRequest()` | rules 1-3 of README §3.3 in order: parses the raw `start`, `now` and `durationMinutes` text; returns `invalid_time` (not a time, not a whole number, <= 0, end after 24:00), then `past_time` (start not after now), then `too_long` (> 120), or a valid request in minutes |
+| Availability calculation | `src/availability.ts`, `checkAvailability()` | calls `validateRequest`, then rules 4-6: `room_blocked`, `overlap` (`start < b.end && end > b.start`, touching allowed), `available`; returns `{ isAvailable, reasonCode, message }`; only reads `BOOKINGS` (frozen, in `src/contract.ts`) |
+| UI display | `src/App.tsx`, `App`, `ResultCard`, `BookingsCard` | the four inputs, the Check button, the result card (Available/Unavailable, `message`, `isAvailable`, `reasonCode`) and the read-only B1/B2 list; no rule lives here; all text rendered as React text nodes |
 
 ### 4.2 How to run it
 
 ```text
-(paste here)
+cd week-12/app
+npm install
+npm run dev        # the page at http://localhost:5173/
+npm test           # vitest run: 66 tests (29 new for the Week 12 contract)
+npm run lint
+npm run typecheck
+npm run build
 ```
 
 ### 4.3 The implementation prompt and the answer
@@ -125,14 +131,54 @@ What you sent, exactly (the deck's prompt with `[environment]` replaced, and the
 it):
 
 ```text
-(paste here)
+Act as a software engineering assistant. Implement the Smart Campus availability contract in my Smart Campus project in week-12/app (React + TypeScript, Vite, Vitest), using the contract in week-12/README.md §3. Keep all six acceptance criteria unchanged. Use fictional data only. Separate deterministic booking rules from presentation. Explain limitations and provide tests. Do not invent successful test results.
 ```
+
+Sent to Claude Code (VS Code extension) in the same session that set up Parts 0-2, so it had
+`week-12/README.md` §3 open; the prompt points to it instead of pasting it again.
 
 The assistant's answer, pasted unedited (its description of each changed file is enough if the code
 is long):
 
 ```text
-(paste here)
+Files (all in week-12/app/src):
+- contract.ts (new): Room A-101, BOOKINGS = B1 10:00-11:00 and B2 14:00-15:00 (Object.freeze on the
+  list and each booking), DEFAULT_NOW 09:00, the six REASON_CODES in rule order, the CheckInput /
+  CheckResult types (start, durationMinutes, roomBlocked, now, bookings -> isAvailable, reasonCode,
+  message), toMinutes / formatMinutes.
+- validation.ts (new): validateRequest - rule 1 invalid_time (start or now not HH:MM; duration not a
+  whole number written with digits, or <= 0; end after 24:00), rule 2 past_time (start <= now),
+  rule 3 too_long (> 120). The duration arrives as raw text and is parsed with /^-?\d+$/, so "abc",
+  "1.5", "1e2" and "<img ...>" are invalid_time.
+- availability.ts (new): checkAvailability - runs validation, then rule 4 room_blocked, rule 5
+  overlap (start < b.end && end > b.start, so 13:00 + 60 touching B2 is available), rule 6
+  available. Pure; only reads the bookings.
+- App.tsx (rewritten): display only. Start (time), duration (number), now (time, default 09:00, no
+  device clock), roomBlocked checkbox, Check button; a result card with Available/Unavailable, the
+  message, isAvailable and reasonCode; B1/B2 listed read-only. One column under md, two above.
+  The Week 11 room selector and Explain panel are gone from the page.
+- availability.test.ts (new): T1-T8, rule order, edges (start == now, 120/121, touching B1 and B2,
+  end at 24:00), hostile durations, the three parts. 29 tests.
+- AGENTS.md: project description updated to the three parts.
+
+Run (real output): npx vitest run -> 3 files, 66 passed (24 booking + 13 explain + 29 new);
+lint, typecheck and build clean.
+
+Found while running T1-T8 on the page in headless Chrome: T4 (0), T5 (121) and "-5" showed no
+result at all. The number input had min=1 max=120, so the browser's own constraint validation
+blocked the submit and the contract's invalid_time / too_long never appeared. The unit tests did
+not catch it because they call checkAvailability directly. Fixed with noValidate on the form;
+re-run on the page: all eight cases give the expected code.
+
+Limitations:
+- One room, one day, two fixed bookings; times are minutes of the same day, no dates or time zones.
+- "now" is an input, not the clock (as the contract asks), so the page trusts whatever is typed.
+- A type="number" field hands an empty string to the code for "abc" or "<img ...>" (the browser
+  drops non-numeric text), so on the page those reach the rule as "", not as the raw text; the
+  unit tests cover the raw strings.
+- No component tests: the page itself was checked by scripted runs in a browser, not by Vitest.
+- booking.ts / explain.ts (Week 10-11, start + end) and their 37 tests stay in the project so the
+  existing suite still runs; the page no longer imports them, so there are two rule sets in src/.
 ```
 
 ### 4.4 Every changed file, decided
@@ -141,13 +187,26 @@ is long):
 
 | File | What the assistant changed | Decision | Why |
 | --- | --- | --- | --- |
-| | | | |
-| | | | |
+| `src/contract.ts` | new: B1/B2 frozen, six codes, input/output types, time helpers | accept | data and codes match README §3.1-3.3 letter for letter. The contract (§3.3 above) named `bookings.ts`; the data ended up in `contract.ts` with the types, same content |
+| `src/validation.ts` | new: rules 1-3 | accept | order and conditions checked line by line against §3.3; `start <= now` is past (SC1), 0 and non-integers are `invalid_time`, 121 is `too_long` |
+| `src/availability.ts` | new: rules 4-6 | accept | overlap is strict `<` / `>`, so touching is allowed (T7); bookings only read |
+| `src/App.tsx` | rewritten: start + duration form, result card with the three outputs, read-only bookings | modify | first version had `min`/`max` on the duration field, so the browser blocked T4, T5 and `-5` before our rules ran; `noValidate` added on the form, then all eight cases re-run on the page |
+| `src/availability.test.ts` | new: 29 tests, T1-T8 and edges | accept | each expected value checked against §3.5; ran them myself (66 passed) |
+| `AGENTS.md` | project description updated to the new files | accept | documentation only; matches the code |
+| `src/booking.ts`, `src/explain.ts` and their tests | not changed, no longer used by the page | accept | kept so the 37 existing tests still run (README Part 3.5: the existing suite must still pass) |
 
 ### 4.5 Desktop and narrow screens
 
 <!-- What evidence/code-desktop.png and evidence/code-narrow.png show, and anything you changed so the
      page works at phone width. Write below this line -->
+
+`evidence/code-desktop.png` (1280 px wide): T1 - start 11:30, 60 min, now 09:00, not blocked; the form
+on the left, on the right the green card *Available*, "Room A-101 is available 11:30-12:30.",
+`isAvailable true`, `reasonCode available`, and the read-only list B1 10:00-11:00, B2 14:00-15:00.
+`evidence/code-narrow.png` (390 px, phone width): T2 - 10:30, 60 min; everything in one column, the
+red card *Unavailable*, "Overlaps the booking 10:00-11:00.", `isAvailable false`, `reasonCode overlap`,
+no horizontal scrolling. Both were taken with headless Chrome at those widths. For narrow screens the
+grid is one column below `md` (768 px) and the start/duration pair stacks below `sm` (640 px).
 
 ---
 

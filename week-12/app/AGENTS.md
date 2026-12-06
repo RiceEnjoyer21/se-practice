@@ -5,9 +5,17 @@ anything. It does not override safety rules or the user's instructions.
 
 ## Project
 
-A React + TypeScript page (Vite) that tells a student whether a campus room is free for a
-requested time. The booking rule lives in `src/booking.ts` (`canBook`); the page is `src/App.tsx`;
-the tests are in `src/booking.test.ts`.
+A React + TypeScript page (Vite) that tells a student whether Room A-101 (fictional) is free for a
+start time and a duration (Week 12 contract, `week-12/README.md` §3). Three parts, kept apart:
+
+- `src/contract.ts`: the fixed data (B1, B2, frozen), the field types and the six reason codes.
+- `src/validation.ts` (`validateRequest`): rules 1-3, `invalid_time`, `past_time`, `too_long`.
+- `src/availability.ts` (`checkAvailability`): rules 4-6, `room_blocked`, `overlap`, `available`.
+- `src/App.tsx`: display only; no rule lives there.
+
+Tests: `src/availability.test.ts` (T1-T8 and edges). `src/booking.ts` / `src/explain.ts` and their
+tests are the Week 10-11 start/end contract, kept so the earlier suite still runs; the page no
+longer uses them.
 
 Use one fictional room with fictional bookings only: no real names, timetables or personal data, and never add secrets (keys, passwords, `.env` files).
 
