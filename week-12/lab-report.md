@@ -216,22 +216,58 @@ grid is one column below `md` (768 px) and the start/duration pair stacks below 
 
 | | |
 | --- | --- |
-| Builder | |
-| Plan (must be a free one: say so) | |
-| Built-in AI used (`no`, or `yes` and for what) | |
-| Export (what is in `lowcode/`) | |
+| Builder | Google Sheets (web), file *Smart Campus A-101 checker* (named *Новая таблица* until the export), sheets `Check` and `Bookings` |
+| Plan (must be a free one: say so) | free: a personal Google account, no Google Workspace subscription, nothing paid |
+| Built-in AI used (`no`, or `yes` and for what) | no: the Gemini side panel was not used. The formulas were drafted by Claude Code (the Task 3 assistant) in chat and typed and fixed in the sheet by me; disclosed in `AI_USAGE.md` |
+| Export (what is in `lowcode/`) | `smart-campus-a101-checker.xlsx` (File → Download → .xlsx: both sheets with their formulas), `check.csv` and `bookings.csv` (File → Download → .csv, one per sheet, values only) |
 
 ### 5.2 The configuration
 
 | | |
 | --- | --- |
-| Start-time control | |
-| Duration control | |
-| Room-status control | |
-| Current-time control | |
-| Bookings data (where B1 and B2 live) | |
-| Availability workflow (the rules, in order) | |
-| Expressions or scripts (paste each one) | |
+| Start-time control | `Check!B2`, a cell formatted as time `HH:mm` (Format → Number → custom date and time) |
+| Duration control | `Check!B3`, a number cell with a data-validation rule *number between 1 and 120*, **show a warning** (not reject, so 0, 121 and hostile text still reach the formula) |
+| Room-status control | `Check!B4`, a checkbox (Insert → Checkbox): unticked = FALSE = no |
+| Current-time control | `Check!B5`, typed as `9:00` (not `NOW()`), helper `D5` = minutes |
+| Bookings data (where B1 and B2 live) | sheet `Bookings`, rows 2-3: `B1 10:00 11:00` and `B2 14:00 15:00`, helper columns D (startMin), E (endMin), F (label); the sheet is protected (only the owner may edit) and the `Check` formulas only read it |
+| Availability workflow (the rules, in order) | one nested `IF` in `Check!B8`: 1 `invalid_time` (start or duration not a number; duration not whole, <= 0, or end after 1440) → 2 `past_time` (startMin <= nowMin) → 3 `too_long` (> 120) → 4 `room_blocked` (B4 = TRUE) → 5 `overlap` (any booking with start < its end and end > its start) → 6 `available`. `B7` = isAvailable, `B9` = message from the code |
+| Expressions or scripts (paste each one) | see the block below this table |
+
+The expressions, as exported in `lowcode/smart-campus-a101-checker.xlsx` (the sheet runs in a Russian
+locale, so in the browser they show as `ЕСЛИ`, `СУММПРОИЗВ` …; the export writes the English names):
+
+```text
+Bookings!D2  =ROUND(B2*1440,0)          Bookings!E2  =ROUND(C2*1440,0)      (rows 2-3)
+Bookings!F2  =TEXT(B2,"hh:mm")&"-"&TEXT(C2,"hh:mm")                         (rows 2-3)
+
+Check!D2  startMin  =IF(ISNUMBER(B2),ROUND(B2*1440,0),"")
+Check!D3  endMin    =IF(AND(ISNUMBER(D2),ISNUMBER(B3)),D2+B3,"")
+Check!D5  nowMin    =ROUND(B5*1440,0)
+
+Check!B7  isAvailable  =B8="available"
+
+Check!B8  reasonCode
+=IF(OR(NOT(ISNUMBER(D2)),NOT(ISNUMBER(B3))),"invalid_time",
+ IF(OR(B3<>INT(B3),B3<=0,D3>1440),"invalid_time",
+ IF(D2<=D5,"past_time",
+ IF(B3>120,"too_long",
+ IF(B4=TRUE,"room_blocked",
+ IF(SUMPRODUCT((Bookings!D2:D3<D3)*(Bookings!E2:E3>D2))>0,"overlap",
+ "available"))))))
+
+Check!B9  message
+=IF(B8="invalid_time","Enter a duration from 1 to 120 minutes.",
+ IF(B8="past_time","Choose a start time later than now.",
+ IF(B8="too_long","A booking can last at most 120 minutes.",
+ IF(B8="room_blocked","Room A-101 is blocked.",
+ IF(B8="overlap","Overlaps the booking "&INDEX(FILTER(Bookings!F2:F3,Bookings!D2:D3<D3,Bookings!E2:E3>D2),1)&".",
+ "Room A-101 is available "&TEXT(D2/1440,"hh:mm")&"-"&TEXT(D3/1440,"hh:mm")&".")))))
+```
+
+The type test comes first on its own because `OR` evaluates every argument: `"abc"<>INT("abc")` would
+turn the cell into an error instead of `invalid_time`. Times are turned into whole minutes so that
+13:00 + 60 min equals 14:00 exactly (T7). The overlap uses `SUMPRODUCT`: a first version with
+`COUNTIFS(Bookings!D2:D3,"<"&D3,Bookings!E2:E3,">"&D2)` returned 0 here, so T2 came back `available`.
 
 ### 5.3 What the builder cannot implement
 
@@ -240,11 +276,19 @@ One row per requirement it could not meet, and what you did instead. If it met t
 
 | Requirement | What I did instead |
 | --- | --- |
-| | |
+| a start-time field that only accepts a time (the code build's `<input type="time">`) | a cell cannot be limited to times without rejecting input: `13:00:00 AM` was stored as text and the formula answered `invalid_time` (`evidence/lowcode-t7-text-input.png`); changing the format did not convert it, the cell had to be cleared and retyped. I kept the time format on `B2` and wrote the limitation down |
+| a decision only when the student presses *Check* | none in a sheet: the outputs recalculate on every edit, so the decision is always "live"; acceptable, because the bookings are not changed by it (T8) |
+| the message `Overlaps the booking 10:00-11:00.` in any spreadsheet program | it uses `FILTER`, a Google Sheets function: in the `.xlsx` export `B9` became `IFERROR(__xludf.DUMMYFUNCTION(...), "Room A-101 is available 11:30-12:30.")`, i.e. Excel would show the cached T1 text forever. Works in Google Sheets only; recorded under portability |
+| reading the request as raw text, like the code build | data validation can only warn; I chose *show a warning* so that 0, 121 and hostile text still reach the formula (T4, T5, §8) |
 
 ### 5.4 Incomplete, mocked or simulated
 
 <!-- Name every part of the low-code build that is not real. "None" only if true. Write below this line -->
+
+None of the eight results is mocked: every observed value in §6 was produced by the formulas in the
+sheet and is on a screenshot. What is not a real app: the "page" is the `Check` sheet itself (no form
+in front of it, no Check button), the bookings are two typed rows, and `now` is a typed 09:00, as the
+contract asks. Anyone who can edit the sheet could also edit the formulas.
 
 ---
 
@@ -253,16 +297,21 @@ One row per requirement it could not meet, and what you did instead. If it met t
 **Input** and **Expected** come from README §3.5, copied **before** either build. **Verdict:**
 `PASS`, `FAIL`, `SIMULATED` or `NOT RUN`.
 
+Code-based: each case typed into the running page (`npm run dev`, Chrome) through its own fields and
+the *Check* button, by a script driving headless Chrome, and read back from the result card; the 29
+unit tests in `src/availability.test.ts` check the same eight cases on the functions. Low-code: each
+case typed into `Check!B2:B5` of the sheet by me, read from `B7:B9`, with a screenshot each.
+
 | ID | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | 11:30, 60 min | Available · `available` | | | | |
-| T2 | 10:30, 60 min | Unavailable · `overlap` | | | | |
-| T3 | 11:30, 60 min, blocked = yes | Unavailable · `room_blocked` | | | | |
-| T4 | 11:30, 0 min | validation error · `invalid_time` | | | | |
-| T5 | 11:30, 121 min | validation error · `too_long` | | | | |
-| T6 | 08:00, 30 min | validation error · `past_time` | | | | |
-| T7 | 13:00, 60 min (ends when B2 starts) | Available · `available` | | | | |
-| T8 | run T1–T7, then look at the bookings | still exactly B1 and B2 · `unchanged` | | | | |
+| T1 | 11:30, 60 min | Available · `available` | Available, `isAvailable true`, `available`, "Room A-101 is available 11:30-12:30." | PASS | TRUE · `available` · "Room A-101 is available 11:30-12:30." (`lowcode-t1.png`) | PASS |
+| T2 | 10:30, 60 min | Unavailable · `overlap` | Unavailable, `false`, `overlap`, "Overlaps the booking 10:00-11:00." | PASS | FALSE · `overlap` · "Overlaps the booking 10:00-11:00." (`lowcode-t2.png`) | PASS |
+| T3 | 11:30, 60 min, blocked = yes | Unavailable · `room_blocked` | Unavailable, `false`, `room_blocked`, "Room A-101 is blocked." | PASS | FALSE · `room_blocked` · "Room A-101 is blocked." (`lowcode-t3.png`) | PASS |
+| T4 | 11:30, 0 min | validation error · `invalid_time` | Unavailable, `false`, `invalid_time`, "Enter a duration from 1 to 120 minutes." (first page run: no result at all, the browser's min/max blocked the submit; fixed, §4.4) | PASS | FALSE · `invalid_time` · "Enter a duration from 1 to 120 minutes." (`lowcode-t4.png`) | PASS |
+| T5 | 11:30, 121 min | validation error · `too_long` | Unavailable, `false`, `too_long`, "A booking can last at most 120 minutes." (same first-run defect as T4, fixed) | PASS | FALSE · `too_long` · "A booking can last at most 120 minutes." (`lowcode-t5.png`) | PASS |
+| T6 | 08:00, 30 min | validation error · `past_time` | Unavailable, `false`, `past_time`, "Choose a start time later than now." | PASS | FALSE · `past_time` · "Choose a start time later than now." (`lowcode-t6.png`) | PASS |
+| T7 | 13:00, 60 min (ends when B2 starts) | Available · `available` | Available, `true`, `available`, "Room A-101 is available 13:00-14:00." | PASS | TRUE · `available` · "Room A-101 is available 13:00-14:00." (`lowcode-t7.png`). First try: `B2` held the text `13:00:00 AM`, result `invalid_time` (`lowcode-t7-text-input.png`); retyped as a time | PASS |
+| T8 | run T1–T7, then look at the bookings | still exactly B1 and B2 · `unchanged` | the list still shows B1 10:00-11:00 and B2 14:00-15:00 after T1-T7 (and `BOOKINGS` is frozen, unit test T8) | PASS | sheet `Bookings` still has exactly rows B1 10:00-11:00 and B2 14:00-15:00, nothing appended (`lowcode-t8-bookings.png`) | PASS |
 
 ---
 
@@ -274,25 +323,43 @@ Whole minutes, timed as you went.
 
 | Phase | Code-based | Low-code |
 | --- | --- | --- |
-| Setup | | |
-| Implementation | | |
-| Debugging | | |
-| Testing | | |
+| Setup | 5 | 5 |
+| Implementation | 2 | 12 |
+| Debugging | 1 | 24 |
+| Testing | 2 | 19 |
+
+How these were taken, honestly:
+
+- **Low-code.** Setup + implementation was timed with a stopwatch in one sitting: **17 min 24 s**
+  (night of 5-6 December). The split 5 + 12 is reconstructed: the first screenshot of the sheet
+  (empty `Bookings` header) is from 01:18, the working T1 from 01:30. Debugging and testing were
+  **not** stopwatch-timed; they are reconstructed from the times the screenshots were taken on
+  6 December: 13:11-13:30 debugging (19), 13:30-13:54 tests and hostile inputs (24), of which about
+  5 minutes were debugging again (T7's text start cell, adding data validation), so 24 and 19.
+- **Code-based.** Implementation, debugging and testing come from terminal timestamps (`date` at
+  14:07, the first `vitest` run at 14:08:20, the fix and the re-run on the page at 14:09, the final
+  run at 14:10:05, screenshots by 14:11). The assistant wrote the code, so these are minutes of an
+  AI agent, not of me typing. Setup (Part 0: `git mv`, `npm install` ~20 s, the baseline run) was not
+  timed; 5 is an estimate.
 
 ### 7.2 Results
 
 | | Code-based | Low-code |
 | --- | --- | --- |
-| Acceptance tests passed (`N/8`, as in §6) | | |
-| Unresolved defects (a number) | | |
+| Acceptance tests passed (`N/8`, as in §6) | 8/8 | 8/8 |
+| Unresolved defects (a number) | 0 | 1 |
+
+Low-code's unresolved defect: the start cell accepts any text without a warning, and a time typed as
+text (`13:00:00 AM`) silently becomes `invalid_time` (`evidence/lowcode-t7-text-input.png`). The code
+build's defect (the browser's min/max blocking T4/T5) was fixed and re-tested, so it is not counted.
 
 ### 7.3 Review, export and version control
 
 | | Code-based | Low-code |
 | --- | --- | --- |
-| How a change is reviewed | | |
-| How it is exported | | |
-| How it is version-controlled | | |
+| How a change is reviewed | a diff in git (`git diff`, a pull request on GitHub), plus `npm test` (66 tests), lint and typecheck before a commit | no diff: I open the cell and read the formula; *File → Version history* shows who edited and when, but not as a reviewable line-by-line change, and nothing runs T1-T8 automatically |
+| How it is exported | it already is files: `week-12/app/` (source, `package.json`, lock file); `npm run build` gives a static `dist/` | *File → Download* `.xlsx` / `.csv` by hand; the `.xlsx` loses the Google-only `FILTER` (B9 becomes `__xludf.DUMMYFUNCTION` with a cached value), the `.csv` holds values only, no formulas |
+| How it is version-controlled | git, the `week-12` branch, one commit per part | Google's version history inside the file, on Google's servers; the repository only gets a snapshot (`lowcode/`) when I download one |
 
 ### 7.4 Measured or impression
 
@@ -300,8 +367,12 @@ Whole minutes, timed as you went.
 
 | Statement | Kind |
 | --- | --- |
-| | |
-| | |
+| Low-code setup + implementation took 17 min 24 s by stopwatch; the code build's implementation took about 2 minutes by terminal timestamps (written by the assistant, not by me) | measured |
+| Both builds pass 8/8 of T1-T8 (§6, with screenshots and a script run on the page) | measured |
+| Low-code debugging took about 24 minutes against about 1 minute for the code build (the low-code side is reconstructed from screenshot times, not stopwatch-timed, so it counts as a guess) | impression |
+| The `.xlsx` export rewrote `Check!B9` as `IFERROR(__xludf.DUMMYFUNCTION(...), "Room A-101 is available 11:30-12:30.")` | measured |
+| The spreadsheet felt quicker to start, but most of its time went into problems a code editor would have shown at once (locale separators, values pasted instead of formulas, a wrong sheet name) | impression |
+| The code build will be easier to change safely later, because its tests run on every change and the sheet's do not | impression |
 
 ---
 
@@ -311,14 +382,14 @@ Whole minutes, timed as you went.
 
 | Area | What I inspected or tried | Code-based | Low-code | Evidence |
 | --- | --- | --- | --- | --- |
-| Input validation and output handling | | | | |
-| Permissions and public sharing | | | | |
-| Secrets | | | | |
-| Connector access | | | | |
-| Dependency and platform updates (SCA) | | | | |
-| Safe manual runtime checks (DAST) | | | | |
+| Input validation and output handling | how each build parses the duration and how the message reaches the screen; `grep` for `innerHTML` / `dangerouslySetInnerHTML` in `app/src`; `abc`, `-5`, `<img src=x onerror=alert(1)>` as duration | ok | ok | code: `validation.ts` accepts only `/^-?\d+$/`, everything else is `invalid_time`; the message is a React text node, grep finds no `innerHTML`; 8 hostile strings in `availability.test.ts` pass. Sheets: a cell value is never rendered as HTML; the formula's type test answers `invalid_time`; data validation (1-120, warning) marks the cell red (`lowcode-hostile-*-validation.png`). Weaker in Sheets: the start cell takes any text (§5.3) |
+| Permissions and public sharing | who can open or edit each build | ok | ok | code: runs only on `localhost` from my repository, nothing deployed. Sheets: *Share* says **Restricted**, only the owner; `Bookings` protected, owner only (`lowcode-sharing.png`, owner row cut out for privacy) |
+| Secrets | any key or token in the page, the sheet or a screenshot | ok | ok | `grep` for `sk-`, `api_key`, `token`, `password`, `secret` in `src/`, `index.html`, `.bolt/`: nothing; the checker's A2 scan for key-like strings over `app/` and `lowcode/`; the sheet has no scripts, no add-ons, no API key; the screenshots show no account name or e-mail |
+| Connector access | which data sources each build connects to, and with whose rights | n/a | ok | code: n/a - no network calls, no backend, the data is a constant in `contract.ts`. Sheets: no connectors, no `IMPORTRANGE`, no Apps Script, no add-ons; the formulas read only the `Bookings` sheet of the same file, under my own account |
+| Dependency and platform updates (SCA) | `npm audit` and `npm audit --omit=dev` in `week-12/app`; who patches Google Sheets | issue | n/a | code: `npm audit` reports **24 vulnerabilities (2 low, 7 moderate, 12 high, 3 critical)**, all in dev tooling (vite, vitest, rollup, tinypool, yaml …); `npm audit --omit=dev`: **found 0 vulnerabilities**, so nothing vulnerable ships to the browser. Not fixed in this lab (`npm audit fix` would change the toolchain). Sheets: n/a - no dependencies of mine; Google patches the platform, and I cannot see or audit it |
+| Safe manual runtime checks (DAST) | the three hostile durations typed into my own running builds: the page on `localhost` and my own sheet | ok | ok | code page: `abc` and `<img …>` become `""` in a number field → `invalid_time`; `-5` → `invalid_time`; no `<img>` element appeared in the page (0 found), no alert. Sheets: all three → `FALSE · invalid_time`, shown as plain text, nothing executed (`lowcode-hostile-*-validation.png`); first run was before validation was added, same result (no screenshot kept) |
 
-**Only my own builds and my own account were tested:** yes / no
+**Only my own builds and my own account were tested:** yes
 
 ---
 
