@@ -1,0 +1,9 @@
+Room A-101,,,
+start,11:30,startMin,690.00
+durationMinutes,60,endMin,750.00
+roomBlocked,FALSE,,
+now,9:00,nowMin,540.00
+,,,
+isAvailable,TRUE,,
+reasonCode,available,,
+message,Room A-101 is available 11:30-12:30.,,
