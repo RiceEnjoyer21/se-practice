@@ -804,7 +804,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| none | the run at commit 91deaba gave `SUMMARY pass=18 fail=0 error=0` (with `app/node_modules` removed from disk; it is in `app/.gitignore` and never committed) |
 
 ---
 
