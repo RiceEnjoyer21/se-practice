@@ -189,3 +189,24 @@ describe('explainAvailability: the output is checked before it is shown (F2)', (
     }
   });
 });
+
+// R2 (sis-05 risk register): the engine allows a booking that ends exactly at 24:00 (availability.test.ts
+// "an end exactly at 24:00 is allowed"), so the explanation must accept that end time too.
+describe('R2 an end time of 24:00', () => {
+  test('R2 23:00-24:00, available, is explained, not rejected', async () => {
+    const input = decide('23:00', '24:00');
+    expect(input).toMatchObject({ isAvailable: true, reasonCode: 'available' });
+    const result = await explainAvailability(input, mockAdapter);
+    expect(result).toMatchObject({ status: 'explained', source: 'model', isAvailable: true });
+  });
+
+  test('R2 24:00 is still rejected as a start time', async () => {
+    const result = await explainAvailability({ ...decide('23:00', '24:00'), start: '24:00' }, mockAdapter);
+    expect(result).toEqual({ status: 'rejected', error: 'The start time must be HH:MM.' });
+  });
+
+  test('R2 an end after 24:00 is still rejected', async () => {
+    const result = await explainAvailability({ ...decide('23:00', '24:00'), end: '24:30' }, mockAdapter);
+    expect(result).toEqual({ status: 'rejected', error: 'The end time must be HH:MM.' });
+  });
+});

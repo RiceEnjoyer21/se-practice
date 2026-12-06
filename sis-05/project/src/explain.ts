@@ -53,6 +53,9 @@ Example answer:
 Answer every input in the same JSON form.`;
 
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+// R2: an end may also be exactly 24:00, because the engine allows a booking to end at midnight
+// (formatMinutes(1440) === "24:00"). A start of 24:00 stays invalid.
+const END_HHMM = /^(([01]\d|2[0-3]):[0-5]\d|24:00)$/;
 
 // ---------------------------------------------------------------- input validation (F3)
 
@@ -72,7 +75,7 @@ export function validateInput(raw: unknown): InputCheck {
   if (typeof r.start !== 'string' || !HHMM.test(r.start)) {
     return { ok: false, error: 'The start time must be HH:MM.' };
   }
-  if (typeof r.end !== 'string' || !HHMM.test(r.end)) {
+  if (typeof r.end !== 'string' || !END_HHMM.test(r.end)) {
     return { ok: false, error: 'The end time must be HH:MM.' };
   }
 

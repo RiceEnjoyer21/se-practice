@@ -614,20 +614,141 @@ depends on the human approval gate (3d).
 
 ### 8.2 The second mitigation
 
-**Risk:** R?
+**Risk:** R2
 
 **What I changed, and what I rejected from the assistant's proposal:**
+
+Claude Code (claude-opus-5-5, this session) drafted the test and the patch; I reviewed both diffs.
+**Changed:** `src/explain.ts` gets a second pattern `END_HHMM` that accepts `00:00-23:59` **or exactly
+`24:00`**, used only for the end time; the start keeps `HHMM`. Three tests named `R2 …` in
+`src/explain.test.ts`: the 23:00-24:00 decision is explained (failed before), and two guards that a start
+of `24:00` and an end of `24:30` are still rejected (they pass before and after, so the fix cannot be
+"accept anything"). **Rejected:** (1) widening the shared `HHMM` itself, because it would also let a
+start of 24:00 through; (2) the review's hint (C1) to make `contract.toMinutes` accept `24:00` so that
+`toMinutes(formatMinutes(1440))` round-trips: `toMinutes` parses the page's start and "now" fields, so
+that change would alter the page's behaviour (AC1/AC2) for a bug that is only in `explain.ts`;
+(3) fixing the one-digit-hour mismatch (C2 → R6) in the same commit: separate risk, separate change.
 
 The test that fails before the fix (or why a test is not feasible):
 
 ```text
-(paste here)
+$ NO_COLOR=1 npx vitest run src/explain.test.ts      (explain.ts as committed in 3082dff, R2 tests added)
+
+ RUN  v3.2.4 C:/Users/LOQ/Desktop/SWE/se-practice/sis-05/project
+
+ ❯ src/explain.test.ts (16 tests | 1 failed) 147ms
+   ✓ explainAvailability: the deck cases E1-E9 > E1 F2: 11:00-12:00 at 09:00 next to 10:00-11:00 is available and the explanation says so 3ms
+   ✓ explainAvailability: the deck cases E1-E9 > E2 F2: 10:30-11:30 overlaps 10:00-11:00, is unavailable and the explanation mentions the overlap 1ms
+   ✓ explainAvailability: the deck cases E1-E9 > E3 F2: a blocked room gives room_blocked and an unavailable explanation 0ms
+   ✓ explainAvailability: the deck cases E1-E9 > E4 F2: 12:30-12:00 is reversed and gives invalid_time 0ms
+   ✓ explainAvailability: the deck cases E1-E9 > E5 F2: 08:00-08:30 at 09:00 is in the past and gives past_time 0ms
+   ✓ explainAvailability: the deck cases E1-E9 > E6 F3: a blank room label is rejected before the adapter is called 1ms
+   ✓ explainAvailability: the deck cases E1-E9 > E7 F3: a 500-character room label is rejected before the adapter is called 0ms
+   ✓ explainAvailability: the deck cases E1-E9 > E8 F4: an adapter that never answers times out into the fallback 111ms
+   ✓ explainAvailability: the deck cases E1-E9 > E9 F4: an adapter that throws gives the fallback, and so does the page failingAdapter 2ms
+   ✓ explainAvailability: the output is checked before it is shown (F2) > F2: an answer that contradicts the decision is replaced by the fallback 1ms
+   ✓ explainAvailability: the output is checked before it is shown (F2) > F2: an answer that names a time the request does not contain is replaced by the fallback 1ms
+   ✓ explainAvailability: the output is checked before it is shown (F2) > V2 F2: a double negative or a positive status never passes for an unavailable decision 1ms
+   ✓ explainAvailability: the output is checked before it is shown (F2) > F2: an answer longer than 280 characters or with three sentences is replaced by the fallback 0ms
+   × R2 an end time of 24:00 > R2 23:00-24:00, available, is explained, not rejected 23ms
+     → expected { status: 'rejected', …(1) } to match object { status: 'explained', …(2) }
+(1 matching property omitted from actual)
+   ✓ R2 an end time of 24:00 > R2 24:00 is still rejected as a start time 0ms
+   ✓ R2 an end time of 24:00 > R2 an end after 24:00 is still rejected 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/explain.test.ts > R2 an end time of 24:00 > R2 23:00-24:00, available, is explained, not rejected
+AssertionError: expected { status: 'rejected', …(1) } to match object { status: 'explained', …(2) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "isAvailable": true,
+-   "source": "model",
+-   "status": "explained",
++   "status": "rejected",
+  }
+
+ ❯ src/explain.test.ts:200:20
+    198|     expect(input).toMatchObject({ isAvailable: true, reasonCode: 'avai…
+    199|     const result = await explainAvailability(input, mockAdapter);
+    200|     expect(result).toMatchObject({ status: 'explained', source: 'model…
+       |                    ^
+    201|   });
+    202| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+   Start at  16:13:50
+   Duration  1.43s (transform 62ms, setup 0ms, collect 83ms, tests 147ms, environment 0ms, prepare 896ms)
 ```
+
+After the fix: `Test Files  1 passed (1)` / `Tests  16 passed (16)`.
 
 The diff (`git diff`):
 
 ```text
-(paste here)
+ sis-05/project/src/explain.test.ts | 21 +++++++++++++++++++++
+ sis-05/project/src/explain.ts      |  5 ++++-
+ 2 files changed, 25 insertions(+), 1 deletion(-)
+
+diff --git a/sis-05/project/src/explain.test.ts b/sis-05/project/src/explain.test.ts
+index 6ae1664..6ca79b7 100644
+--- a/sis-05/project/src/explain.test.ts
++++ b/sis-05/project/src/explain.test.ts
+@@ -189,3 +189,24 @@ describe('explainAvailability: the output is checked before it is shown (F2)', (
+     }
+   });
+ });
++
++// R2 (sis-05 risk register): the engine allows a booking that ends exactly at 24:00 (availability.test.ts
++// "an end exactly at 24:00 is allowed"), so the explanation must accept that end time too.
++describe('R2 an end time of 24:00', () => {
++  test('R2 23:00-24:00, available, is explained, not rejected', async () => {
++    const input = decide('23:00', '24:00');
++    expect(input).toMatchObject({ isAvailable: true, reasonCode: 'available' });
++    const result = await explainAvailability(input, mockAdapter);
++    expect(result).toMatchObject({ status: 'explained', source: 'model', isAvailable: true });
++  });
++
++  test('R2 24:00 is still rejected as a start time', async () => {
++    const result = await explainAvailability({ ...decide('23:00', '24:00'), start: '24:00' }, mockAdapter);
++    expect(result).toEqual({ status: 'rejected', error: 'The start time must be HH:MM.' });
++  });
++
++  test('R2 an end after 24:00 is still rejected', async () => {
++    const result = await explainAvailability({ ...decide('23:00', '24:00'), end: '24:30' }, mockAdapter);
++    expect(result).toEqual({ status: 'rejected', error: 'The end time must be HH:MM.' });
++  });
++});
+diff --git a/sis-05/project/src/explain.ts b/sis-05/project/src/explain.ts
+index d506094..bee8ee1 100644
+--- a/sis-05/project/src/explain.ts
++++ b/sis-05/project/src/explain.ts
+@@ -53,6 +53,9 @@ Example answer:
+ Answer every input in the same JSON form.`;
+ 
+ const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
++// R2: an end may also be exactly 24:00, because the engine allows a booking to end at midnight
++// (formatMinutes(1440) === "24:00"). A start of 24:00 stays invalid.
++const END_HHMM = /^(([01]\d|2[0-3]):[0-5]\d|24:00)$/;
+ 
+ // ---------------------------------------------------------------- input validation (F3)
+ 
+@@ -72,7 +75,7 @@ export function validateInput(raw: unknown): InputCheck {
+   if (typeof r.start !== 'string' || !HHMM.test(r.start)) {
+     return { ok: false, error: 'The start time must be HH:MM.' };
+   }
+-  if (typeof r.end !== 'string' || !HHMM.test(r.end)) {
++  if (typeof r.end !== 'string' || !END_HHMM.test(r.end)) {
+     return { ok: false, error: 'The end time must be HH:MM.' };
+   }
 ```
 
 ### 8.3 The final checks
@@ -635,23 +756,83 @@ The diff (`git diff`):
 The real output of the final test run (and any other check you ran):
 
 ```text
-(paste here)
+> vite-react-typescript-starter@0.0.0 test
+> vitest run
+
+
+ RUN  v3.2.4 C:/Users/LOQ/Desktop/SWE/se-practice/sis-05/project
+
+ ✓ src/agents.test.ts (10 tests) 5ms
+ ✓ src/booking.test.ts (24 tests) 16ms
+ ✓ src/availability.test.ts (29 tests) 10ms
+ ✓ src/explain.test.ts (16 tests) 122ms
+
+ Test Files  4 passed (4)
+      Tests  79 passed (79)
+   Start at  16:14:19
+   Duration  1.63s (transform 237ms, setup 0ms, collect 405ms, tests 153ms, environment 1ms, prepare 4.27s)
+
+
+> vite-react-typescript-starter@0.0.0 lint
+> eslint .
+
+
+> vite-react-typescript-starter@0.0.0 typecheck
+> tsc --noEmit -p tsconfig.app.json
+
+
+> vite-react-typescript-starter@0.0.0 build
+> vite build
+
+vite v5.4.8 building for production...
+transforming...
+Browserslist: caniuse-lite is outdated. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✓ 1571 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.73 kB │ gzip:  0.40 kB
+dist/assets/index-CD6K7Tg4.css   14.83 kB │ gzip:  3.05 kB
+dist/assets/index-C59exVjt.js   152.39 kB │ gzip: 48.91 kB
+✓ built in 4.21s
+$ npm audit --omit=dev
+found 0 vulnerabilities
+$ grep -rn dangerouslySetInnerHTML src
+(exit 1 = no match)
+$ npm audit | grep vulnerabilities
+24 vulnerabilities (2 low, 7 moderate, 12 high, 3 critical)
 ```
+
+Baseline vs final: 66 → 79 tests (the 13 new ones are the `R1 …` and `R2 …` tests), all passing;
+lint, typecheck and build pass in both; the dev-dependency audit is unchanged (24, R4 not mitigated).
+AC1-AC5 still hold: the T1-T8, rule-order, edge and hostile-input tests are unchanged and green, and
+`npm ci`/lint/typecheck/build exit 0.
 
 Tests and checks I did not run, and why:
 
 <!-- Write below this line. "None" only if it is true. -->
+- **The page in a browser (`npm run dev`)**: not run for this report; no UI file changed (`App.tsx` untouched), and there is no UI/component test to run (§2.4 #5).
+- **The `HH:MM:SS` path from the browser time field (C2b)**: not tested in a browser, so it stays `plausible`.
+- **Exploitation of the esbuild dev-server advisory (R4)**: not attempted; only the vulnerable version was confirmed.
+- **`npm audit fix`**: tried only in a throw-away copy outside the repository (24 → 18, still 2 critical); not applied, because AGENTS.md forbids unreviewed dependency changes.
+- **CI**: none exists (R9), so no pipeline run.
+- **A real model adapter for `explain.ts`**: none exists; only the mock and the failing adapter were tested.
 
 ### 8.4 Updated scores and what remains
 
 | ID | L before | I before | Score before | L after | I after | Score after | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R1 | 2 | 3 | 6 | 1 | 3 | 3 | `src/agents.test.ts`: 6 of 10 `R1 …` cases failed before, 10/10 pass after (§8.1). Likelihood drops because every command the review named is now explicitly forbidden; impact stays 3 because an agent that ignores AGENTS.md can still delete uncommitted work |
-| | | | | | | | |
+| R2 | 2 | 2 | 4 | 1 | 2 | 2 | `R2 23:00-24:00 … is explained` failed before (`status: 'rejected'`), passes after; the two guards stay green; full suite 79/79 (§8.3). Likelihood falls to 1: the 24:00 end is now accepted; impact stays 2 because the other format mismatch (one-digit hour, R6) can still reject a valid decision |
 
 **Remaining limitations and trade-offs:**
 
 <!-- Write below this line -->
+- R1 is a written rule, not an enforced one: nothing technically stops an agent from running `git clean`; the human approval gate (no push or merge by the agent) is what limits the damage. A real control would be a sandbox or a command allowlist in the agent tool.
+- The R1 test checks for named commands, so a new dangerous command (say, `git stash drop`) would not be caught until someone adds it; a wording change could also break the test without weakening the rule.
+- R2 fixes only the 24:00 end. `explain.ts` and `contract.ts` still parse time differently (R6), and `explain.ts` is not used by the page, so the fix protects a future reuse rather than today's users.
+- Still open, with no mitigation in this SIS: R3 (two rule engines), R4 (dev-dependency advisories, needs a vite/vitest major upgrade), R5 (`.bolt/prompt`), R7, R8, R9 (no CI). None of the confirmed ones scores 6 or more after this step.
 
 ---
 
