@@ -208,17 +208,184 @@ How you made sure the assistant made no automatic changes, and what it was given
 
 <!-- Write below this line -->
 
+The review ran in a **new** Claude Code session (VS Code extension, claude-opus-5-5), separate from
+the session that wrote the code, in **Plan mode**, where the assistant cannot edit files. The working
+tree was clean before the review (last commit `a983e71`). The assistant had read access to the whole
+repository and was pointed at `sis-06/code/` and `sis-06/report.md` (sections 2.3 and 5). It ran
+`node selfcheck.js` and `node -e` calls that only print results. `git status` after the review:
+`nothing to commit, working tree clean`.
+
 What you sent, exactly:
 
 ```text
-(paste here)
+Perform an independent, read-only code review of the files in `sis-06/code/`: `validate.js`, `logic.js`, `ui.js`, `index.html`, and `selfcheck.js`.
+
+**Important:** Do not edit, create, delete, or otherwise modify any files. Your task is strictly limited to inspecting the code and reporting potential issues. Do not attempt to fix anything.
+
+Use `sis-06/report.md` as the reference:
+- Section 2.3 describes the requirements and expected behavior.
+- Section 5 contains the test cases that the implementation must satisfy.
+
+Evaluate the code across these five dimensions:
+
+1. **Correctness** — compliance with the specified requirements and expected behavior.
+2. **Security** — vulnerabilities, unsafe operations, and potential attack vectors.
+3. **Maintainability** — code structure, readability, complexity, and possible technical debt.
+4. **Testing** — test coverage, missing scenarios, and weaknesses in the existing checks.
+5. **Failure handling** — error management, edge cases, unexpected inputs, and recovery behavior.
+
+For every issue you identify, provide:
+- A clear description of the problem.
+- The exact file name and line number.
+- An explanation of why it matters and what consequences it may cause.
+- Concrete steps to reproduce the issue or verify that it exists.
+
+Distinguish confirmed defects from potential concerns. Do not report speculative issues as established facts. If you find no problems in a particular area, explicitly state that.
+
+When the review is complete, provide the entire report in your response without making any changes to the repository.
+
+Finally, run `git status` and report its output to confirm that the working tree remains unchanged.
 ```
 
-The answer, pasted unedited:
+The answer, pasted unedited (every line indented by two spaces only so that its own `## 1.`-style headings are not read as this report's sections; no word changed):
 
-```text
-(paste here)
-```
+````text
+  # Code review of `sis-06/code/`
+
+  All eight test cases (T1–T8) from report §5 produce exactly the expected messages and state, so the code meets its main requirements. The review found five confirmed issues and some potential concerns. None of them breaks a test case. The two most important:
+  - **No real test:** `selfcheck.js` prints results but never checks them, and always exits with code 0, so it can't catch a regression (C8).
+  - **Lookalike nicknames:** a nickname that only looks like an existing one can still be booked (C4).
+
+  The review was read-only. I ran `node selfcheck.js` and some `node -e` checks that only call the functions and print the results. I did not modify any files.
+
+  **Labels:** **Confirmed** = I reproduced the behaviour and it differs from §2.3 or is a clear weakness. **Potential** = real behaviour, but whether it's a defect depends on how §2.3 is read, or it needs conditions that don't exist in the code today.
+
+  ---
+
+  ## 1. Correctness
+
+  **Baseline (confirmed):** the R1→R2→R3→R4 order is correct (`logic.js:16-29`). All four error texts and the success text match §2.3 exactly (`ui.js:6-16`). A rejected request returns the state it was given (`logic.js:17,20,24,28`).
+
+  **C1 — Confirmed: length is counted in UTF-16 units, not characters** (`validate.js:13`)
+  - **Problem:** `value.length` counts UTF-16 code units. Characters outside the Basic Multilingual Plane, such as `𝐀` (U+1D400, a letter), count as 2.
+  - **Why it matters:** §2.3 says "2-20 characters". A one-character nickname is accepted, and a valid 11-character nickname is rejected.
+  - **Reproduce:**
+    - `validateNickname("\u{1D400}")` returns `{ok:true}` (its `length` is 2).
+    - `validateNickname("\u{1D400}".repeat(11))` returns `BAD_NICKNAME`.
+  - **Severity:** low, because it only affects unusual characters.
+
+  **C2 — Confirmed (depends on reading the spec): `\p{N}` accepts characters that aren't digits** (`validate.js:9`)
+  - **Problem:** `\p{N}` includes superscripts, Roman numerals and fractions, not just decimal digits.
+  - **Why it matters:** §2.3 allows "only letters, digits". Nicknames like `²²`, `ⅫⅫ` and `½½` are accepted.
+  - **Reproduce:** `validateNickname("\u00BD\u00BD")` returns `{ok:true,value:"½½"}`.
+  - **Fix:** use `\p{Nd}` if "digit" means a decimal digit.
+
+  **C3 — Confirmed: letters written with combining marks are rejected** (`validate.js:9`)
+  - **Problem:** the pattern does not include `\p{M}`. Any script that needs combining marks is rejected, and so is a decomposed `é` (e + U+0301).
+  - **Why it matters:** report §4.3 says the code version "accepts letters of any alphabet". That claim is only partly true.
+  - **Reproduce:**
+    - Hindi: `validateNickname("हिन्दी")` returns `BAD_NICKNAME`.
+    - Decomposed é: `validateNickname("Rene\u0301e")` returns `BAD_NICKNAME`.
+    - Precomposed `"Renée"` is accepted.
+  - **Note:** this is a mismatch between the report and the code, not a broken test case.
+
+  **P1 — Potential: seats accepts leading zeros and surrounding whitespace** (`validate.js:20-21`)
+  - **Behaviour:** `"01"`, `"0004"` and `"00000000000000000000001"` are accepted as 1, 4 and 1. `" 2 "` and `"2\n"` are trimmed and accepted.
+  - **Why it's only potential:** §2.3 says "whole number from 1 to 4 (no decimals, no signs, no letters)" and says nothing about leading zeros or trimming seats. Signs, exponents and full-width digits are correctly rejected.
+  - **Reproduce:** `validateSeats("0004")` returns `{ok:true,value:4}`.
+  - **To settle it:** write the decision into §2.3.
+
+  **P2 — Potential: the case-insensitive check uses `toLowerCase()`** (`logic.js:22-23`)
+  - **Behaviour:** `toLowerCase()` is not full Unicode case folding and does not normalise.
+    - `İstanbul` and `istanbul` are both accepted, because `"İ".toLowerCase()` is `"i̇"` (i + combining dot).
+    - `Straße` and `STRASSE` are both accepted.
+  - **Why it's only potential:** whether these count as "the same name" is a judgement call. It's an edge case and doesn't break any test case.
+
+  ## 2. Security
+
+  **Baseline (confirmed, no issue):**
+  - There are no injection sinks. User data reaches the DOM only through `textContent` (`ui.js:30`, `ui.js:36`). There is no `innerHTML`, `eval` or `document.write`.
+  - The pattern in `validate.js:9` rejects `<b>x</b>` before it gets anywhere. Bidi override and zero-width characters are rejected too, because they are format characters (`\p{Cf}`).
+  - There are no secrets, no network calls, no storage and no dependencies.
+
+  **C4 — Confirmed: lookalike nicknames get past the duplicate check** (`logic.js:22-23`, `validate.js:9`)
+  - **Problem:** `Аida` with a Cyrillic `А` (U+0410) is a different string from `Aida`, so both are accepted. They look identical in the list.
+  - **Why it matters:**
+    - Someone can impersonate an existing member in the booking list.
+    - It weakens the "one booking per nickname" rule (R3), because one person can take extra seats under copies of the same name.
+  - **Reproduce:**
+    1. `book(createEvent(), "Aida", "2")`
+    2. Then `book(state, "\u0410ida", "2")` returns `ok:true`, `"Booked 2 seat(s) for Аida. Seats left: 16"`.
+  - **Note:** §2.3 doesn't forbid this. It is a misuse risk, not a contract violation.
+
+  **P3 — Potential: no defence-in-depth headers or input limits** (`index.html:3-6`, `index.html:26`, `index.html:29`)
+  - **Behaviour:** there is no Content-Security-Policy, and the inputs have no `maxlength`.
+  - **Why it's only potential:** no attack works today. These would only add protection if someone later adds an `innerHTML`.
+
+  ## 3. Maintainability
+
+  **C5 — Confirmed: implicit global variables** (`logic.js:4-7`)
+  - **Problem:** `({ validateNickname, validateSeats } = require(...))` assigns to variables that were never declared. In sloppy mode this creates properties on `globalThis`.
+  - **Why it matters:** in strict mode or an ES module, this line throws a `ReferenceError`. It also leaks the two functions into the global scope.
+  - **Reproduce:** after `require("./logic.js")`, `typeof globalThis.validateNickname` returns `"function"`.
+
+  **P4 — Potential: browser/Node detection relies on `typeof module`** (`logic.js:4`, `logic.js:40`, `validate.js:31`, `ui.js:54-58`)
+  - **Behaviour:** the files decide "browser or Node" by checking whether a global named `module` exists.
+  - **Why it's only potential:** in a browser, an element with `id="module"` would create `window.module`. `logic.js` would then call `require`, which doesn't exist there. Also, `ui.js` registers its startup code only in the `else` branch (`ui.js:56-57`), so the page would never start. `index.html` has no such element today.
+  - **Verify:** search `index.html` for `id="module"`; there are no matches.
+
+  **Also worth noting (not defects):**
+  - The browser version depends on all three scripts sharing global scope and loading in the order of `index.html:39-41`.
+  - The submit handler uses `form.reset` and form named-element access (`ui.js:46`, `ui.js:49`). This breaks if an input is ever given a name like `reset`.
+
+  The structure itself is good: validation, logic and output are clearly separated, and the logic is pure.
+
+  ## 4. Testing
+
+  **C6 — Confirmed: `selfcheck.js` has no assertions** (`selfcheck.js:6-10`, whole file)
+  - **Problem:** it prints what the code returns and never compares it with the expected result. It exits with code 0 whatever the output.
+  - **Why it matters:** a regression would not be caught. The PASS verdicts in §5 come from a person comparing the output by eye.
+  - **Reproduce:** run `node selfcheck.js; echo $?`. It prints `exit=0`, and would still do so if a message changed.
+
+  **C7 — Confirmed: setup failures in T7/T8 go unnoticed** (`selfcheck.js:12-15`)
+  - **Problem:** `fill()` throws away each `ok`/`error` result.
+  - **Why it matters:** if one of the U1–U5 setup bookings were rejected, T7/T8 would test from the wrong starting state, and nothing would show it.
+  - **Verify:** read `selfcheck.js:13`. The result of `book(...)` is used only for `.state`.
+
+  **C8 — Confirmed: missing scenarios and untested UI code**
+  - **Nickname boundaries:** exactly 2 and exactly 20 characters are not tested; only 1 and 21 are. The same goes for spaces inside the name (`Ai  da`), whitespace trimming and non-Latin names.
+  - **Seats inputs:** `-1`, `+2`, `01` and `" 2 "` are not tested.
+  - **UI code:** `render`, `start` and the form handler (`ui.js:22-52`) are never run by any test.
+    - T5's claim that the tag is "shown as text" and T6's double click are not checked by the script. The script calls `book()` twice instead of clicking twice.
+    - These claims rest only on the screenshots in `evidence/`.
+
+  ## 5. Failure handling
+
+  **P5 — Potential: no checks on the state passed in** (`logic.js:11`, `logic.js:15-29`)
+  - **Behaviour:** `createEvent` accepts any capacity, and `book` assumes the state is well formed:
+    - `createEvent(-5)` returns `seatsLeft:-5`.
+    - `book(createEvent("x"), "Aida", "1")` returns `ok:true` with `seatsLeft` set to `NaN`.
+    - `book(null, …)` and `book({seatsLeft:20}, …)` throw a `TypeError`.
+  - **Why it's only potential:** the page always calls `createEvent()` with the fixed capacity of 20, so users can't reach these cases. They only matter if the module is reused.
+
+  **P6 — Potential: no error handling in the submit handler** (`ui.js:44-50`, `ui.js:23-26`)
+  - **Behaviour:** there is no `try/catch`, and the `getElementById` results are never checked for `null`.
+  - **Why it's only potential:** if an element ID changed or `book` threw, the click would silently do nothing and the previous message would stay. The current HTML has every ID the code uses, so this can't happen today.
+
+  **Handled correctly:**
+  - Unknown error codes fall back to a safe message: `formatResult({ok:false,error:"X"})` returns "Something went wrong. Nothing was booked." (`ui.js:17-18`).
+  - `null` and `undefined` inputs are converted to `""` safely (`validate.js:12`, `validate.js:20`).
+  - Double submits can't race, because the handler runs synchronously.
+
+  ---
+
+  ## `git status` (run after the review)
+
+  ```
+  On branch sis-06
+  nothing to commit, working tree clean
+  ```
+````
 
 ### 6.2 The findings, investigated
 
@@ -228,11 +395,14 @@ evidence names a file in `code/` or a test case (T1…).
 
 | # | Finding (short) | Area | What I opened or ran | Label | Evidence or why not |
 | --- | --- | --- | --- | --- | --- |
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
+| 1 | C1: nickname length counted in UTF-16 units, so `𝐀` (1 char) passes and 11 x `𝐀` fails | correctness | Opened `code/validate.js:13`; ran `validateNickname("\u{1D400}")` and `.repeat(11)` with `node -e` | confirmed | `code/validate.js:13` uses `value.length`: output `{"ok":true,"value":"𝐀"} len 2`, and `{"ok":false,"error":"BAD_NICKNAME"}` for 11 letters; contradicts "2-20 characters" in 2.3 |
+| 2 | C2: `\p{N}` accepts `½½`, `²²` as digits | correctness | Opened `code/validate.js:9`; ran `validateNickname("½½")` and `("²²")` | confirmed | `code/validate.js:9`: both return `ok:true`; 2.3 says "letters, digits" |
+| 3 | C4: lookalike nickname (`Аida` with Cyrillic А) passes the duplicate check | security | Ran `book(Aida, 2)` then `book("\u0410ida", 2)` with `node -e` | confirmed | `code/logic.js:22-23`: second booking accepted, seatsLeft 16, two "Aida" rows that look identical. Not a contract violation (2.3 compares strings), but a misuse risk for R3 |
+| 4 | C5: implicit globals in the Node branch of `logic.js` | maintainability | Opened `code/logic.js:6`; ran `typeof globalThis.validateNickname` after `require` | confirmed | `code/logic.js:6` assigns undeclared names; output `function`. Would throw in strict mode |
+| 5 | C6: `selfcheck.js` has no assertions and always exits 0 | testing | Ran `node selfcheck.js > /dev/null; echo $?` | confirmed | `code/selfcheck.js`: exit code `0`; it only prints, so a changed message would not be caught. My code verdicts for T1-T8 were compared by eye |
+| 6 | P4: an element with `id="module"` would break the browser/Node detection | maintainability | Searched `code/index.html` for `id="module"` (0 matches); did not build a page to try it | plausible / unverified | Not reproducible with the current page; not tested in a browser |
+| 7 | P5: `book` trusts the state: `createEvent("x")` gives seatsLeft NaN, `book(null)` throws | failure handling | Ran `book(createEvent("x"), "Aida", "1")` and `book(null, ...)` | confirmed | `code/logic.js:11-15`: output `true NaN` and `TypeError`. Not reachable from the page (capacity fixed at 20), so low impact |
+| 8 | C3: letters with combining marks (Hindi, decomposed é) are rejected | correctness | Ran `validateNickname("हिन्दी")` and `("Rene\u0301e")` | confirmed | `code/validate.js:9`: both `BAD_NICKNAME`; my 4.3 wording "accepts letters of any alphabet" is too broad |
 
 ### 6.3 The first fix
 
