@@ -10,7 +10,9 @@ const NICK_PATTERN = /^[\p{L}\p{N}]+(?: [\p{L}\p{N}]+)*$/u;
 
 function validateNickname(raw) {
   const value = String(raw ?? "").trim();
-  if (value.length < NICK_MIN || value.length > NICK_MAX || !NICK_PATTERN.test(value)) {
+  // count characters (code points), not UTF-16 units: "𝐀" is one character, not two
+  const length = [...value].length;
+  if (length < NICK_MIN || length > NICK_MAX || !NICK_PATTERN.test(value)) {
     return { ok: false, error: "BAD_NICKNAME" };
   }
   return { ok: true, value };

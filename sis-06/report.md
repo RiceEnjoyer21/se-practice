@@ -406,21 +406,76 @@ evidence names a file in `code/` or a test case (T1…).
 
 ### 6.3 The first fix
 
-**Finding:** #?
+**Finding:** #1
 
 **What I changed, and why:**
+
+`validateNickname` compared `value.length`, which counts UTF-16 code units, so a letter outside the
+Basic Multilingual Plane counted as two characters: a one-letter nickname `𝐀` was accepted and a
+valid 11-letter one was rejected, against the "2-20 characters" rule of section 2.3. It now counts
+code points with `[...value].length`. The regular expression and the messages are unchanged.
 
 The diff (`git diff`), or `not feasible` and why:
 
 ```text
-(paste here)
+diff --git a/sis-06/code/validate.js b/sis-06/code/validate.js
+index 82d7361..cc2cb64 100644
+--- a/sis-06/code/validate.js
++++ b/sis-06/code/validate.js
+@@ -10,7 +10,9 @@ const NICK_PATTERN = /^[\p{L}\p{N}]+(?: [\p{L}\p{N}]+)*$/u;
+ 
+ function validateNickname(raw) {
+   const value = String(raw ?? "").trim();
+-  if (value.length < NICK_MIN || value.length > NICK_MAX || !NICK_PATTERN.test(value)) {
++  // count characters (code points), not UTF-16 units: "𝐀" is one character, not two
++  const length = [...value].length;
++  if (length < NICK_MIN || length > NICK_MAX || !NICK_PATTERN.test(value)) {
+     return { ok: false, error: "BAD_NICKNAME" };
+   }
+   return { ok: true, value };
 ```
 
 The re-test (the real output, or the T-cases run again and their results):
 
 ```text
-(paste here)
+$ node -e "...validateNickname with 1, 2, 11, 20, 21 x U+1D400..."
+ 1 x 𝐀 -> ok: false
+ 2 x 𝐀 -> ok: true
+11 x 𝐀 -> ok: true
+20 x 𝐀 -> ok: true
+21 x 𝐀 -> ok: false
+$ node selfcheck.js   (T1-T8 again)
+T1 normal
+  "Aida", "2" -> Booked 2 seat(s) for Aida. Seats left: 18 [seatsLeft=18]
+T2 boundary
+  "Bek", "1" -> Booked 1 seat(s) for Bek. Seats left: 19 [seatsLeft=19]
+  "Cara", "4" -> Booked 4 seat(s) for Cara. Seats left: 15 [seatsLeft=15]
+T3 boundary
+  "Dana", "0" -> Choose 1 to 4 seats. [seatsLeft=20]
+  "Dana", "5" -> Choose 1 to 4 seats. [seatsLeft=20]
+T4 invalid
+  "Erik", "2.5" -> Choose 1 to 4 seats. [seatsLeft=20]
+  "Erik", "abc" -> Choose 1 to 4 seats. [seatsLeft=20]
+  "Erik", "" -> Choose 1 to 4 seats. [seatsLeft=20]
+T5 invalid
+  "", "1" -> Enter a nickname of 2-20 letters or digits. [seatsLeft=20]
+  "A", "1" -> Enter a nickname of 2-20 letters or digits. [seatsLeft=20]
+  "<b>x</b>", "1" -> Enter a nickname of 2-20 letters or digits. [seatsLeft=20]
+  "ABCDEFGHIJKLMNOPQRSTU", "1" -> Enter a nickname of 2-20 letters or digits. [seatsLeft=20]
+T6 repeated
+  "Aida", "2" -> Booked 2 seat(s) for Aida. Seats left: 18 [seatsLeft=18]
+  "aida", "1" -> This nickname already has a booking. [seatsLeft=18]
+  "Aida", "2" -> This nickname already has a booking. [seatsLeft=18]
+  bookings: [{"nickname":"Aida","seats":2}]
+T7 error
+  "Zed", "4" -> Not enough seats: only 3 left. [seatsLeft=3]
+  Zed in list: false
+T8 error
+  "Late", "1" -> Not enough seats: only 0 left. [seatsLeft=0]
 ```
+
+Result: 1 x `𝐀` is now rejected, 2, 11 and 20 are accepted, 21 is rejected; T1-T8 print the same
+results as before the fix (still PASS).
 
 ### 6.4 The second fix
 
