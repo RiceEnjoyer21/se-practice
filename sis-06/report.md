@@ -1,7 +1,7 @@
-# SIS #06 — Report
+Може# SIS #06 — Report
 
 **Name:** Abylaikhan Orynbassar
-**Group:** 
+**Group:** Monday, 16:00-19:00
 **Date:** 2026-12-07
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
@@ -774,9 +774,11 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 ### 8.3 My selection
 
-**Selected:** code-based / low-code
+**Selected:** code-based
 
 <!-- At least 40 words: why, for THIS feature, from the evidence above. Write below this line -->
+
+I selected the code-based implementation because it provides more flexibility and control over the feature. Both implementations passed all eight test cases, but the code-based version is easier to customize, maintain and extend. Its validation, core logic and user interface are separated into three files, which makes changes easier to manage. It also supports Unicode letter classes without manually listing every alphabet. The low-code version is simpler to start with, but its nested formulas are harder to maintain, and the exported Excel file does not preserve all functionality. Both approaches cost $0, but for this particular feature, the code-based solution is more reliable and suitable for future improvements.
 
 ---
 
@@ -793,12 +795,14 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 ### 9.2 Release decision
 
-**Decision:** Ready / Ready with conditions / Not ready
+**Decision:** Ready with conditions
 
 <!-- Keep one answer above. Ready is not allowed while a code-based case in section 5 is FAIL.
      Then at least 30 words: why, naming the findings or test cases it rests on. -->
 
 <!-- Write your justification below this line -->
+
+The code-based implementation is ready for a limited demonstration because all eight test cases (T1-T8) pass, and the two selected fixes have been verified. However, it still has some limitations. Finding 3 shows that visually similar nicknames can bypass the duplicate check, while findings 2, 4 and 8 identify remaining validation and code-quality issues. The application also stores bookings only in page memory, so data is lost after reloading. Before using it for a real club event, I would improve nickname validation, fix the remaining code issues and consider adding persistent storage and user identification.
 
 ---
 
@@ -812,7 +816,15 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 <!-- Write your reflection below this line -->
 
-**Next improvement:**
+During this project, I learned that AI coding assistants can speed up implementation, but their output should never be accepted without verification. Claude Code helped me organize the application into separate files, implement the validation rules and create the initial self-check script. It also performed an independent code review and identified several problems that were not covered by my original tests.
+
+Some of its findings were especially useful. For example, it discovered that JavaScript's `value.length` counts UTF-16 code units rather than Unicode characters. I verified this with special Unicode letters and fixed the problem by using `[...value].length`. Another important finding was that the original `selfcheck.js` only printed results without checking whether they were correct. I added assertions so that the script now reports PASS or FAIL and returns a non-zero exit code when a test fails.
+
+I also checked the suggested changes myself using Git diffs, Node.js commands and all eight test cases. The review identified additional issues, including lookalike nicknames and Unicode validation limitations, which I have not fixed yet.
+
+Overall, AI was useful as a coding assistant and reviewer, but testing and making the final engineering decisions remained my responsibility.
+
+**Next improvement:** I would improve Unicode nickname validation, prevent visually similar duplicate nicknames, add persistent storage and expand automated tests.
 
 ---
 
@@ -824,25 +836,25 @@ At least **two** complete exchanges.
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| Verification sources | |
+| Tool and date | Claude Code, VS Code extension, 2026-12-07 (implementation session) |
+| Exact model | claude-opus-5-5 |
+| Prompt (summary) | Follow `sis-06/README.md`: fill sections 1-2 and the test cases, implement the contract of 2.3 in plain HTML/JS with validation, logic and output separated, and give me Google Sheets formulas for the same rules; stop before every commit so I commit myself |
+| Output I used | `code/validate.js`, `logic.js`, `ui.js`, `index.html`, `selfcheck.js`, `code/README.md`; the formulas for C2, D2, E2, I2, K2/L2 in `lowcode/configuration.md`; drafts of the report tables |
+| Problems I found in it | The multi-line D2 formula split into 14 cells when pasted; the `;` / `{C\E}` version for my locale was wrong (my sheet uses `,`, the array gave a syntax error); `\p{L}` in `REGEXMATCH` gave #REF! *not a regular expression*; the formulas were not filled down, so row 3 stayed empty in T2; `logic.js:6` used implicit globals (found later by the review, finding 4) |
+| Changes I made | Pasted one-line formulas, replaced `\p{L}` with an explicit list of Latin, Cyrillic and Kazakh letters, split the booking list into two `FILTER` formulas, filled C2:E2 down to row 100; recorded every workaround in section 4.3 |
+| Verification sources | T1-T8 run by me in Chrome and in Google Sheets (`evidence/*.png`), `node selfcheck.js` output, `git diff` before each commit, the checker `python tests/check_sis.py` |
 
 ### 11.2 Exchange 2
 
 | | |
 | --- | --- |
-| Tool and date | |
-| Exact model | |
-| Prompt (summary) | |
-| Output I used | |
-| Problems I found in it | |
-| Changes I made | |
-| Verification sources | |
+| Tool and date | Claude Code, VS Code extension, new session in Plan mode, 2026-12-07 (review session) |
+| Exact model | claude-opus-5-5 |
+| Prompt (summary) | Read-only review of `sis-06/code/` against report 2.3 and 5, in five areas (correctness, security, maintainability, testing, failure handling), with file:line and reproduction steps for each issue; no file changes; run `git status` at the end (full text in 6.1) |
+| Output I used | Findings C1, C2, C3, C4, C5, C6, P4, P5 (my findings 1-8 in 6.2); C1 and C6 became fixes 1 and 2; C7 (setup results ignored) was covered by fix 2 |
+| Problems I found in it | Its summary calls the "no real test" issue C8, but in the body it is C6; the C6 reproduction says it prints `exit=0` while `echo $?` prints just `0`; C2 and C4 are not contract violations but depend on how 2.3 is read; P4 (`id="module"`) could not be reproduced with the current page |
+| Changes I made | None to the review text (pasted unedited, only indented); I re-ran every claimed reproduction myself before labelling it, and wrote my own labels, which differ from its own where I could reproduce a "potential" issue (P5 -> confirmed) |
+| Verification sources | `node -e` reproductions of findings 1-8 (outputs quoted in 6.2), `git status` before and after the review (clean), `node selfcheck.js` exit codes before and after fix 2 |
 
 ### 11.3 Checks I am keeping as FAIL or ERROR
 
@@ -850,4 +862,4 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| none | The last run of `python tests/check_sis.py` is 22 PASS, 0 FAIL, 0 ERROR |
