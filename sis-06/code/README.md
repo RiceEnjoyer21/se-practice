@@ -8,7 +8,7 @@ Plain HTML + JavaScript, no framework and no third-party dependencies.
 | `logic.js` | core logic: duplicate check, capacity check, new state |
 | `ui.js` | user-facing output: message texts and page rendering |
 | `index.html` | the page that loads the three scripts |
-| `selfcheck.js` | runs the T1-T8 inputs through the logic in Node and prints the results |
+| `selfcheck.js` | runs the T1-T8 inputs through the logic in Node, compares them with the expected results, prints PASS/FAIL per case and exits with code 1 on any mismatch |
 
 ## Build and run
 

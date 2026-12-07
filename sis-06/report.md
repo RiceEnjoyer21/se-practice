@@ -479,21 +479,216 @@ results as before the fix (still PASS).
 
 ### 6.4 The second fix
 
-**Finding:** #?
+**Finding:** #5
 
 **What I changed, and why:**
+
+`selfcheck.js` only printed what the code returned and always exited with code 0, so a changed
+message or a wrong counter would go unnoticed unless I read every line by eye. Now every call is
+compared with the expected message and seatsLeft from section 5, every case prints PASS or FAIL, the
+setup bookings of T7/T8 must all be accepted (the reviewer's C7), and the script exits with code 1
+when anything does not match. No production file (`validate.js`, `logic.js`, `ui.js`) was changed.
 
 The diff (`git diff`), or `not feasible` and why:
 
 ```text
-(paste here)
+diff --git a/sis-06/code/selfcheck.js b/sis-06/code/selfcheck.js
+index b1eb7d8..39d1d63 100644
+--- a/sis-06/code/selfcheck.js
++++ b/sis-06/code/selfcheck.js
+@@ -1,50 +1,91 @@
+-// selfcheck.js - runs the T1-T8 inputs from report.md section 5 through logic + output
+-// and prints what the implementation actually returns. Run: node selfcheck.js
++// selfcheck.js - runs the T1-T8 inputs from report.md section 5 through logic + output,
++// compares every message and seatsLeft with the expected result, prints PASS/FAIL per case
++// and exits with code 1 if any check fails. Run: node selfcheck.js
+ const { createEvent, book } = require("./logic.js");
+ const { formatResult } = require("./ui.js");
+ 
+-function run(state, nick, seats) {
++let failures = 0;
++let caseFailed = false;
++
++function check(label, actual, expected) {
++  if (actual !== expected) {
++    caseFailed = true;
++    console.log(`  MISMATCH ${label}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
++  }
++}
++
++function run(state, nick, seats, expectedMessage, expectedLeft) {
+   const r = book(state, nick, seats);
+-  console.log(`  ${JSON.stringify(nick)}, ${JSON.stringify(seats)} -> ${formatResult(r)} [seatsLeft=${r.state.seatsLeft}]`);
++  const message = formatResult(r);
++  console.log(`  ${JSON.stringify(nick)}, ${JSON.stringify(seats)} -> ${message} [seatsLeft=${r.state.seatsLeft}]`);
++  check(`message for ${JSON.stringify(nick)}`, message, expectedMessage);
++  check(`seatsLeft after ${JSON.stringify(nick)}`, r.state.seatsLeft, expectedLeft);
+   return r.state;
+ }
+ 
++// setup bookings for T7/T8: every one of them must be accepted, or the case starts from a wrong state
+ function fill(state, list) {
+-  for (const [n, s] of list) state = book(state, n, s).state;
++  for (const [n, s] of list) {
++    const r = book(state, n, s);
++    check(`setup booking ${n}`, r.ok, true);
++    state = r.state;
++  }
+   return state;
+ }
+ 
+-let s;
+-console.log("T1 normal");
+-run(createEvent(), "Aida", "2");
++function testCase(id, body) {
++  caseFailed = false;
++  console.log(id);
++  body();
++  console.log(`  => ${caseFailed ? "FAIL" : "PASS"}`);
++  if (caseFailed) failures += 1;
++}
++
++const SEATS_MSG = "Choose 1 to 4 seats.";
++const NICK_MSG = "Enter a nickname of 2-20 letters or digits.";
++const DUP_MSG = "This nickname already has a booking.";
++
++testCase("T1 normal", () => {
++  run(createEvent(), "Aida", "2", "Booked 2 seat(s) for Aida. Seats left: 18", 18);
++});
++
++testCase("T2 boundary", () => {
++  const s = run(createEvent(), "Bek", "1", "Booked 1 seat(s) for Bek. Seats left: 19", 19);
++  run(s, "Cara", "4", "Booked 4 seat(s) for Cara. Seats left: 15", 15);
++});
+ 
+-console.log("T2 boundary");
+-s = run(createEvent(), "Bek", "1");
+-run(s, "Cara", "4");
++testCase("T3 boundary", () => {
++  const s = run(createEvent(), "Dana", "0", SEATS_MSG, 20);
++  run(s, "Dana", "5", SEATS_MSG, 20);
++});
+ 
+-console.log("T3 boundary");
+-s = run(createEvent(), "Dana", "0");
+-run(s, "Dana", "5");
++testCase("T4 invalid", () => {
++  let s = createEvent();
++  for (const v of ["2.5", "abc", ""]) s = run(s, "Erik", v, SEATS_MSG, 20);
++});
+ 
+-console.log("T4 invalid");
+-s = createEvent();
+-for (const v of ["2.5", "abc", ""]) s = run(s, "Erik", v);
++testCase("T5 invalid", () => {
++  let s = createEvent();
++  for (const v of ["", "A", "<b>x</b>", "ABCDEFGHIJKLMNOPQRSTU"]) s = run(s, v, "1", NICK_MSG, 20);
++});
+ 
+-console.log("T5 invalid");
+-s = createEvent();
+-for (const v of ["", "A", "<b>x</b>", "ABCDEFGHIJKLMNOPQRSTU"]) s = run(s, v, "1");
++testCase("T6 repeated", () => {
++  let s = run(createEvent(), "Aida", "2", "Booked 2 seat(s) for Aida. Seats left: 18", 18);
++  s = run(s, "aida", "1", DUP_MSG, 18);
++  s = run(s, "Aida", "2", DUP_MSG, 18);
++  check("number of bookings", s.bookings.length, 1);
++});
+ 
+-console.log("T6 repeated");
+-s = run(createEvent(), "Aida", "2");
+-s = run(s, "aida", "1");
+-s = run(s, "Aida", "2");
+-console.log(`  bookings: ${JSON.stringify(s.bookings)}`);
++testCase("T7 error", () => {
++  let s = fill(createEvent(), [["U1", "4"], ["U2", "4"], ["U3", "4"], ["U4", "4"], ["U5", "1"]]);
++  s = run(s, "Zed", "4", "Not enough seats: only 3 left.", 3);
++  check("Zed in list", s.bookings.some((b) => b.nickname === "Zed"), false);
++});
+ 
+-console.log("T7 error");
+-s = fill(createEvent(), [["U1", "4"], ["U2", "4"], ["U3", "4"], ["U4", "4"], ["U5", "1"]]);
+-s = run(s, "Zed", "4");
+-console.log(`  Zed in list: ${s.bookings.some((b) => b.nickname === "Zed")}`);
++testCase("T8 error", () => {
++  const s = fill(createEvent(), [["U1", "4"], ["U2", "4"], ["U3", "4"], ["U4", "4"], ["U5", "4"]]);
++  run(s, "Late", "1", "Not enough seats: only 0 left.", 0);
++});
+ 
+-console.log("T8 error");
+-s = fill(createEvent(), [["U1", "4"], ["U2", "4"], ["U3", "4"], ["U4", "4"], ["U5", "4"]]);
+-run(s, "Late", "1");
++console.log(`\n${8 - failures}/8 cases PASS`);
++process.exitCode = failures === 0 ? 0 : 1;
 ```
 
 The re-test (the real output, or the T-cases run again and their results):
 
 ```text
-(paste here)
+$ node selfcheck.js; echo "exit code: $?"
+T1 normal
+  "Aida", "2" -> Booked 2 seat(s) for Aida. Seats left: 18 [seatsLeft=18]
+  => PASS
+T2 boundary
+  "Bek", "1" -> Booked 1 seat(s) for Bek. Seats left: 19 [seatsLeft=19]
+  "Cara", "4" -> Booked 4 seat(s) for Cara. Seats left: 15 [seatsLeft=15]
+  => PASS
+T3 boundary
+  "Dana", "0" -> Choose 1 to 4 seats. [seatsLeft=20]
+  "Dana", "5" -> Choose 1 to 4 seats. [seatsLeft=20]
+  => PASS
+T4 invalid
+  "Erik", "2.5" -> Choose 1 to 4 seats. [seatsLeft=20]
+  "Erik", "abc" -> Choose 1 to 4 seats. [seatsLeft=20]
+  "Erik", "" -> Choose 1 to 4 seats. [seatsLeft=20]
+  => PASS
+T5 invalid
+  "", "1" -> Enter a nickname of 2-20 letters or digits. [seatsLeft=20]
+  "A", "1" -> Enter a nickname of 2-20 letters or digits. [seatsLeft=20]
+  "<b>x</b>", "1" -> Enter a nickname of 2-20 letters or digits. [seatsLeft=20]
+  "ABCDEFGHIJKLMNOPQRSTU", "1" -> Enter a nickname of 2-20 letters or digits. [seatsLeft=20]
+  => PASS
+T6 repeated
+  "Aida", "2" -> Booked 2 seat(s) for Aida. Seats left: 18 [seatsLeft=18]
+  "aida", "1" -> This nickname already has a booking. [seatsLeft=18]
+  "Aida", "2" -> This nickname already has a booking. [seatsLeft=18]
+  => PASS
+T7 error
+  "Zed", "4" -> Not enough seats: only 3 left. [seatsLeft=3]
+  => PASS
+T8 error
+  "Late", "1" -> Not enough seats: only 0 left. [seatsLeft=0]
+  => PASS
+
+8/8 cases PASS
+exit code: 0
+
+$ node -e "<formatResult of ui.js replaced in memory so NOT_ENOUGH prints No seats.>; require(\"./selfcheck.js\")" | grep -E "^T|MISMATCH|=>|cases"
+T1 normal
+  => PASS
+T2 boundary
+  => PASS
+T3 boundary
+  => PASS
+T4 invalid
+  => PASS
+T5 invalid
+  => PASS
+T6 repeated
+  => PASS
+T7 error
+  MISMATCH message for "Zed": expected "Not enough seats: only 3 left.", got "No seats."
+  => FAIL
+T8 error
+  MISMATCH message for "Late": expected "Not enough seats: only 0 left.", got "No seats."
+  => FAIL
+6/8 cases PASS
+exit code: 1
 ```
+
+Result: on the real code all eight cases PASS with exit code 0. To prove that the check now catches a
+regression, the second run replaces `formatResult` in memory only (no file changed) so that the
+"not enough seats" message differs: T7 and T8 are reported as FAIL and the exit code is 1.
 
 ---
 
