@@ -749,10 +749,15 @@ generated change with `git diff` before committing, and no secrets exist in the 
 
 | Phase | Code-based | Low-code |
 | --- | --- | --- |
-| Setup | | |
-| Implementation | | |
-| Debugging | | |
-| Testing | | |
+| Setup | 5 | 5 |
+| Implementation | 6 | 6 |
+| Debugging | 5 | 6 |
+| Testing | 10 | 10 |
+
+These are **my estimates, written down after the work**, not stopwatch measurements: each phase took
+about 5-6 minutes and testing about 10. Low-code debugging is the one I remember as longer: the formula
+split into rows when pasted, `{C\E}` array syntax and `\p{L}` failed, and the formulas were not filled
+down to row 3 (visible in the T2 run).
 
 ### 8.2 Comparison matrix
 
@@ -760,12 +765,12 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 | Criterion | Code-based | Low-code | Evidence |
 | --- | --- | --- | --- |
-| Test pass count | | | |
-| Customization | | | |
-| Maintainability | | | |
-| Security controls | | | |
-| Portability / versioning | | | |
-| Cost | | | |
+| Test pass count | 8/8 | 8/8 | Section 5: both sides PASS on T1-T8; code side re-run automatically by `node selfcheck.js` (8/8, exit code 0 after fix 2) |
+| Customization | Any rule, message or layout can be changed; Unicode letter classes available | Limited to what formulas can express: no submit button, no Unicode classes, no array literal in my locale | Code: fix 1 was a 2-line change in `validate.js`. Sheets: `\p{L}` rejected as *not a regular expression*, so the letter list had to be typed out (section 4.3); a request is a row, not a click |
+| Maintainability | Three files with one job each, 2 automated checks per call in `selfcheck.js` | One ~600-character nested `IF` copied into 99 rows of column D | Code: validation / logic / output in `validate.js` / `logic.js` / `ui.js` (section 3.1). Sheets: a formula change must be pasted and filled down again; forgetting that left row 3 empty during T2 |
+| Security controls | Allow-list validation, output via `textContent`, state only changeable through the form | Same validation in the formula, but no protection of rules or state | Code: SAST 0 dangerous sinks (7.3). Sheets: any editor can overwrite D/E/I1 or delete rows; no protected ranges (7.2 Permissions: issue); sharing kept Restricted |
+| Portability / versioning | Plain text in git; runs in any browser and in Node | Lives in Google's service; export loses the rules | Code: both fixes are visible as `git diff` in 6.3-6.4. Sheets: `.xlsx` export wraps `LET`/`FILTER` in `__xludf.DUMMYFUNCTION` (no recalculation in Excel), formulas tracked only by hand in `lowcode/configuration.md` |
+| Cost | $0 | $0 | Code: no dependencies, no hosting, runs from `file://`. Sheets: free Google account, nothing paid |
 
 ### 8.3 My selection
 
@@ -781,10 +786,10 @@ Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table 
 
 | | |
 | --- | --- |
-| Confirmed defects | |
-| Fixes | |
-| Remaining limitations | |
-| Residual security risks | |
+| Confirmed defects | Findings 1 (length in UTF-16 units), 2 (`\p{N}` accepts `½`), 3 (lookalike nicknames), 4 (implicit globals in `logic.js`), 5 (`selfcheck.js` had no assertions), 7 (`book` trusts its state), 8 (combining marks rejected). Finding 6 stays plausible. None of them broke T1-T8 |
+| Fixes | Finding 1: length counted in code points (`validate.js`, 6.3). Finding 5: `selfcheck.js` compares every message and seatsLeft and exits 1 on mismatch (6.4). T1-T8 still 8/8 PASS |
+| Remaining limitations | Findings 2, 4, 7, 8 not fixed; state is in page memory and lost on reload; no cancel/edit; the low-code version accepts only Latin, Cyrillic and Kazakh letters while the code accepts any `\p{L}`; in Sheets a request is a row, not a form submit |
+| Residual security risks | Lookalike nicknames let one person take more than 4 seats (finding 3); no identity check, so anyone at the device can book under any nickname; in Sheets every editor can change the rules or the counter (7.2) |
 
 ### 9.2 Release decision
 
