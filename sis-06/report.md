@@ -92,21 +92,29 @@ The file in `code/` for each part (add the function name if you like: `code/logi
 
 | Part | File in `code/` | What it does |
 | --- | --- | --- |
-| Input validation | | |
-| Core logic | | |
-| User-facing output | | |
+| Input validation | `code/validate.js`: `validateNickname`, `validateSeats` | Rules R1 and R2: trims the nickname and checks 2-20 letters/digits/single spaces; checks that seats is a whole number 1-4. Returns `{ ok, value }` or `{ ok: false, error }`, no DOM, no state |
+| Core logic | `code/logic.js`: `createEvent`, `book` | Rules R3 and R4: case-insensitive duplicate check, capacity check, then returns a NEW state with seatsLeft reduced and the booking added; a rejected request returns the old state unchanged |
+| User-facing output | `code/ui.js`: `formatResult`, `render` | Turns a result into the exact contract message, draws the counter, the message and the booking list with `textContent` only (no `innerHTML`) |
 
 ### 3.2 Build and run
 
 The commands, exactly as in `code/README.md`:
 
 ```text
-(paste here)
+cd sis-06/code
+start index.html
+node selfcheck.js
 ```
 
 ### 3.3 Demonstration
 
 <!-- Name the screenshot(s) in evidence/ (code-....png) and say what each shows. Write below this line -->
+
+- `evidence/code-booked.png`: the page in Chrome after T1 (`Aida`, `2`): green message *Booked 2 seat(s)
+  for Aida. Seats left: 18*, counter 18, Aida in the booking list.
+- `evidence/code-errors.png`: the page after a rejected request (T6 duplicate `aida`): red message
+  *This nickname already has a booking.*, counter unchanged.
+- `evidence/code-selfcheck.png`: the terminal output of `node selfcheck.js` for T1-T8.
 
 ### 3.4 AI prompts, edits and my own decisions
 
@@ -115,9 +123,11 @@ The commands, exactly as in `code/README.md`:
 
 | # | Kind | What | Why |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
+| 1 | prompt | Asked Claude Code to implement the contract of section 2.3 in plain HTML/JS with validation, logic and output in three separate files, plus a Node script that runs the T1-T8 inputs | The structure is required by Task 2, and a script lets me re-run all eight cases after every fix |
+| 2 | decision | Plain JavaScript with no framework and no npm packages | The feature is one form; no dependencies means nothing to install for the grader and nothing for SCA to flag |
+| 3 | decision | Messages live only in `ui.js`; `validate.js` and `logic.js` return error codes | Keeps the output separate from the logic, so the texts can change without touching the rules |
+| 4 | decision | State only in page memory (no localStorage, no server) | Matches the scope in section 2.1; persistence is listed as out of scope |
+| 5 | edit | Checked the generated code against the contract line by line and ran `node selfcheck.js`; compared every printed message with section 2.3 | I do not accept the AI output without running it against my own test cases |
 
 ---
 
@@ -165,14 +175,14 @@ At least eight cases, T1–T8, written **before** either version was built. **Ca
 
 | ID | Category | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | normal | Fresh event (20 left). `Aida`, `2` | Booked 2 seat(s) for Aida. Seats left: 18 | | | | |
-| T2 | boundary | Fresh event. `Bek`, `1`; then `Cara`, `4` | Both accepted: Seats left: 19, then Seats left: 15 | | | | |
-| T3 | boundary | Fresh event. `Dana`, `0`; then `Dana`, `5` | Both rejected: Choose 1 to 4 seats. Seats left stays 20 | | | | |
-| T4 | invalid | Fresh event. `Erik` with seats `2.5`, then `abc`, then empty | Each rejected: Choose 1 to 4 seats. Seats left stays 20 | | | | |
-| T5 | invalid | Fresh event. Seats `1` with nickname empty, then `A`, then `<b>x</b>`, then 21 letters `ABCDEFGHIJKLMNOPQRSTU` | Each rejected: Enter a nickname of 2-20 letters or digits. Seats left stays 20; the tag is never rendered as HTML | | | | |
-| T6 | repeated | Fresh event. `Aida`, `2`; then `aida`, `1` (also: pressing Book twice for the same request) | First accepted (18 left); second: This nickname already has a booking. Seats left stays 18, one Aida row in the list | | | | |
-| T7 | error | Book `U1`..`U4` with 4 seats each and `U5` with 1 (3 left); then `Zed`, `4` | Not enough seats: only 3 left. Seats left stays 3, Zed not in the list | | | | |
-| T8 | error | Event full (20 booked, e.g. U1..U5 with 4 each); then `Late`, `1` | Not enough seats: only 0 left. Seats left stays 0 | | | | |
+| T1 | normal | Fresh event (20 left). `Aida`, `2` | Booked 2 seat(s) for Aida. Seats left: 18 | `Booked 2 seat(s) for Aida. Seats left: 18`, counter 18 | PASS | | |
+| T2 | boundary | Fresh event. `Bek`, `1`; then `Cara`, `4` | Both accepted: Seats left: 19, then Seats left: 15 | `Booked 1 seat(s) for Bek. Seats left: 19`, then `Booked 4 seat(s) for Cara. Seats left: 15` | PASS | | |
+| T3 | boundary | Fresh event. `Dana`, `0`; then `Dana`, `5` | Both rejected: Choose 1 to 4 seats. Seats left stays 20 | `Choose 1 to 4 seats.` twice, seatsLeft=20 | PASS | | |
+| T4 | invalid | Fresh event. `Erik` with seats `2.5`, then `abc`, then empty | Each rejected: Choose 1 to 4 seats. Seats left stays 20 | `Choose 1 to 4 seats.` for all three, seatsLeft=20 | PASS | | |
+| T5 | invalid | Fresh event. Seats `1` with nickname empty, then `A`, then `<b>x</b>`, then 21 letters `ABCDEFGHIJKLMNOPQRSTU` | Each rejected: Enter a nickname of 2-20 letters or digits. Seats left stays 20; the tag is never rendered as HTML | `Enter a nickname of 2-20 letters or digits.` for all four, seatsLeft=20, tag shown as text | PASS | | |
+| T6 | repeated | Fresh event. `Aida`, `2`; then `aida`, `1` (also: pressing Book twice for the same request) | First accepted (18 left); second: This nickname already has a booking. Seats left stays 18, one Aida row in the list | `Booked ... Seats left: 18`, then `This nickname already has a booking.` for `aida` and for a second `Aida`; seatsLeft=18, one Aida row | PASS | | |
+| T7 | error | Book `U1`..`U4` with 4 seats each and `U5` with 1 (3 left); then `Zed`, `4` | Not enough seats: only 3 left. Seats left stays 3, Zed not in the list | `Not enough seats: only 3 left.`, seatsLeft=3, Zed not in list | PASS | | |
+| T8 | error | Event full (20 booked, e.g. U1..U5 with 4 each); then `Late`, `1` | Not enough seats: only 0 left. Seats left stays 0 | `Not enough seats: only 0 left.`, seatsLeft=0 | PASS | | |
 
 ---
 

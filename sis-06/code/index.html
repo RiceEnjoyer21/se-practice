@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Club Event Seat Booker</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 520px; margin: 40px auto; padding: 0 16px; color: #222; }
+    h1 { font-size: 1.4rem; }
+    .counter { font-size: 1.1rem; margin: 12px 0; }
+    form { display: grid; gap: 10px; padding: 16px; border: 1px solid #ccc; border-radius: 8px; }
+    label { display: grid; gap: 4px; }
+    input { padding: 6px 8px; font-size: 1rem; }
+    button { padding: 8px; font-size: 1rem; cursor: pointer; }
+    .msg { margin: 14px 0; padding: 10px; border-radius: 6px; min-height: 1.2em; }
+    .msg.ok { background: #e6f4ea; color: #1e6b34; }
+    .msg.error { background: #fdecea; color: #8a1c13; }
+  </style>
+</head>
+<body>
+  <h1>Board-games club evening - seat booking</h1>
+  <p class="counter">Seats left: <strong id="seats-left">20</strong> of <span id="capacity">20</span></p>
+
+  <form id="booking-form" novalidate>
+    <label>Nickname (2-20 letters or digits)
+      <input name="nickname" autocomplete="off">
+    </label>
+    <label>Seats (1 to 4)
+      <input name="seats" inputmode="numeric" autocomplete="off">
+    </label>
+    <button type="submit">Book</button>
+  </form>
+
+  <p id="message" class="msg" role="status" aria-live="polite"></p>
+
+  <h2>Bookings</h2>
+  <ol id="bookings"></ol>
+
+  <script src="validate.js"></script>
+  <script src="logic.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
