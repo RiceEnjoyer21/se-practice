@@ -698,10 +698,10 @@ regression, the second run replaces `formatResult` in memory only (no file chang
 
 | Element | For this application |
 | --- | --- |
-| Assets | |
-| Trust boundaries | |
-| Attack surfaces | |
-| Likely misuse | |
+| Assets | The seats-left counter and the booking list (who got which seats), the booking rules themselves (R1-R4: in Sheets they are editable formulas), the fairness of "one booking per nickname" |
+| Trust boundaries | Code: between the text a member types into the two inputs and `validate.js`; everything after validation runs in the same browser tab and is trusted. Low-code: between whoever has edit access to the spreadsheet and the sheet; an editor can type inputs AND change formulas, the counter or the capacity cell |
+| Attack surfaces | Code: the `nickname` and `seats` inputs and the message/list rendering. Low-code: cells A and B, every formula cell (C, D, E, I1, I2, K, L), the sharing settings of the spreadsheet, and the `.xlsx`/`.csv` exports |
+| Likely misuse | A member books more than 4 seats by using lookalike or slightly different nicknames (finding 3: `Аida` with Cyrillic А); HTML/script typed into the nickname to get it rendered; in Sheets an editor overwrites a result or the capacity cell, or deletes rows so the counter goes back up; sharing the sheet "anyone with the link" so strangers can edit |
 
 ### 7.2 Inspection
 
@@ -709,24 +709,37 @@ regression, the second run replaces `formatResult` in memory only (no file chang
 
 | Area | What I inspected | Result | Evidence |
 | --- | --- | --- | --- |
-| Input / output handling | | | |
-| Injection or XSS | | | |
-| Permissions | | | |
-| Public sharing | | | |
-| Secrets | | | |
+| Input / output handling | `code/validate.js` (allow-list pattern, length 2-20, seats `^\d+$` 1-4) and `code/ui.js` (output only via `textContent`); the D formula in Sheets | ok | Hostile inputs (below, 7.3 DAST) are all rejected with the contract message and seatsLeft stays 20; a 100 000-character nickname and a 100 000-digit seats value are rejected in 1 ms. Lookalike nicknames still pass (finding 3), recorded as a residual risk |
+| Injection or XSS | Searched `code/` for `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, `new Function`; checked how `<b>x</b>` and `<script>` are shown | ok | 0 matches (only the comment in `ui.js:2`); user text is written with `textContent` in `ui.js:30` and `ui.js:36`; `<script>alert(1)</script>` is rejected by R1; in Sheets `<b>x</b>` is shown as plain text (T5, `evidence/lowcode-t5.png`) |
+| Permissions | Who can change the rules and the state in each version | issue | Code: the state lives in one browser tab; a user can only change it through the form (no server, nothing shared). Low-code: anyone with edit access can overwrite a formula in D/E or the capacity in I1, or delete rows to free seats; no protected ranges are configured. Today only the owner has access, so the risk appears as soon as the sheet is shared for editing |
+| Public sharing | The Google Sheets "Share" dialog; the code version is not deployed anywhere | ok | General access: Restricted (only the owner); not published to the web; the code version runs only from `file://` on my machine |
+| Secrets | `code/`, `lowcode/`, the Sheets file: keys, tokens, passwords, personal data | ok | No API keys or network calls (`fetch` / `XMLHttpRequest`: 0 matches); the checker's C2 key scan passes; only fictional nicknames (Aida, Bek, U1...) are used |
 
 ### 7.3 SAST, DAST and SCA
 
 | Kind | What it is, in my words | What I applied to this project | Result |
 | --- | --- | --- | --- |
-| SAST | | | |
-| DAST | | | |
-| SCA | | | |
+| SAST | Reading the source code without running it, looking for dangerous patterns such as HTML sinks, `eval` or string-built queries | `grep -nE "innerHTML\|outerHTML\|insertAdjacentHTML\|document\.write\|eval\(\|new Function\|localStorage\|fetch\(\|XMLHttpRequest" *.js *.html` in `code/`, plus reading `ui.js` for every place user text reaches the page | 0 matches; all 4 DOM writes in `ui.js` (lines 23, 24, 30, 36) use `textContent`. The AI review (finding 4, implicit globals in `logic.js:6`) is the only code-quality issue found this way |
+| DAST | Running my own app and feeding it hostile or extreme input to see what it actually does | `node -e` through `book` + `formatResult`: `<script>alert(1)</script>`, `<img src=x onerror=alert(1)>`, seats `-1`, `1e1`, `9999999999999999999999`, a 100 000-char nickname, a 100 000-digit seats value, a right-to-left override `Ai‮da`, `=HYPERLINK("x")`; in the browser and in Sheets: `<b>x</b>` (T5) | Every hostile input rejected with the right contract message, seatsLeft unchanged, each in <= 1 ms; `<b>x</b>` shown as text, never as HTML, on both sides. Only my own page and my own spreadsheet were tested |
+| SCA | Checking the third-party libraries a project depends on for known vulnerabilities | Looked for `package.json` / lock files and external `<script src>`; Google Sheets is a hosted service with nothing installed | n/a: no third-party dependencies (`package.json` does not exist; `index.html` loads only its own three scripts), so `npm audit` has nothing to audit |
 
 ### 7.4 Agent tool permissions and prompt-injection exposure
 
 <!-- At least 30 words: what the coding assistant could read, run and change, and where text a
      user types could reach a model as instructions. Write below this line -->
+
+**Implementation session** (Claude Code in VS Code, claude-opus-5-5, auto mode): it could read every
+file of my `se-practice` working folder, run shell commands (node, python, git status/diff) and create
+and edit files there. It could not commit or push: I did every commit myself after reading the diff,
+and it never had access to my Google account, so the spreadsheet was built by me by hand.
+**Review session**: a new session in Plan mode: read and run only, no edits; `git status` was clean
+afterwards.
+
+**Prompt injection:** the feature itself has no LLM, so a nickname typed by a user never reaches a
+model. The exposure is on the development side: the assistant reads `report.md`, code comments,
+screenshots and anything I paste (for example the review answer or a CSV export), so instructions
+hidden in such text could steer it. Mitigations: the review ran read-only, I compared every
+generated change with `git diff` before committing, and no secrets exist in the folder it can read.
 
 ---
 
