@@ -137,10 +137,10 @@ node selfcheck.js
 
 | | |
 | --- | --- |
-| Platform | |
-| Plan (`free` and its name) | |
-| Built-in AI used? (`no` / `yes`: what it generated) | |
-| Export in `lowcode/` (the file names, or `none`: see `lowcode/README.md`) | |
+| Platform | Google Sheets (one spreadsheet, sheet `Bookings`) |
+| Plan (`free` and its name) | free Google account |
+| Built-in AI used? (`no` / `yes`: what it generated) | no (Gemini in Sheets was not used; the formulas were drafted with Claude Code, see section 11) |
+| Export in `lowcode/` (the file names, or `none`: see `lowcode/README.md`) | `lowcode/seat-booker.xlsx` (Excel export; the Sheets-only formulas are wrapped in `__xludf.DUMMYFUNCTION`), `lowcode/bookings.csv` (values of the empty sheet: the layout), `lowcode/configuration.md` (every formula and cell as text) |
 
 ### 4.2 Configuration
 
@@ -148,22 +148,36 @@ How each part of the contract (§2.3) is configured in the builder.
 
 | Part | How I configured it |
 | --- | --- |
-| Inputs | |
-| Rules | |
-| Outputs | |
-| Sample data | |
-| Expressions | |
+| Inputs | One row per request in sheet `Bookings`: column A `Nickname`, column B `Seats`, typed by the user in order |
+| Rules | R1-R4 as one nested `IF` in column D, in the contract order; R3 checks only accepted rows above the current one, R4 uses seats left before the current row |
+| Outputs | Column D shows the exact contract message; I2 `Seats left` = capacity minus the sum of column E; K:L lists accepted bookings with `FILTER`; green/red conditional formatting on D |
+| Sample data | The fictional nicknames of section 2.3 and T1-T8 (`Aida`, `Bek`, `Cara`, `U1`-`U5`...); capacity 20 in I1 |
+| Expressions | `TRIM`, `LEN`, `REGEXMATCH` (explicit letter list, see `lowcode/configuration.md`, and `^[0-9]+$`), `TO_TEXT`, `VALUE`, `COUNTIFS` (duplicate), `SUM` (seats left), `LET`, `FILTER`; full text in `lowcode/configuration.md` |
 
 ### 4.3 Restrictions and workarounds
 
 | Restriction | Workaround |
 | --- | --- |
-| | |
+| A sheet has no "Book" button or submit event: every row is recalculated live, there is no single request that can be accepted or rejected | Each request is a new row; a row's result depends only on the rows above it, so the order of rows plays the role of the order of clicks |
+| A rejected row stays visible in the sheet (it cannot "change nothing" by disappearing) | Rejected rows get 0 in `Booked seats`, so they do not change the counter or the booking list; the counter and list are the state |
+| Built-in Data validation rejects input with its own message, not the contract's | Not used for A and B; the contract messages come from the formula in D instead |
+| Sheets turns a typed `2.5` into a number and `abc` into text | `TO_TEXT` + `REGEXMATCH("^[0-9]+$")` treats both the same way as the code version |
+| Sheets' regex engine rejects Unicode classes: `REGEXMATCH` with `\p{L}` returned *not a regular expression* (#REF!) | Listed the allowed letters explicitly (Latin, Russian Cyrillic, Kazakh letters, 0-9). Difference: the code version accepts letters of any alphabet (e.g. Greek), the low-code version only these |
+| The Excel export is not a working copy: `LET` and `FILTER` formulas are exported as `__xludf.DUMMYFUNCTION(...)` with a cached value, so the rules do not run in Excel | None inside the platform; the formula text is kept in `lowcode/configuration.md`, and the sheet itself stays the only working version |
+| No real version history in git: the export is a binary `.xlsx` | `configuration.md` keeps every formula as text, so changes show in `git diff` |
 
 ### 4.4 Incomplete, mocked or simulated
 
 <!-- Everything in the low-code version that is incomplete, mocked or simulated, clearly labelled.
      "None" only if it is true. Write below this line -->
+
+- **Different interaction (not simulated):** there is no form and no Book button; the user types a
+  request as a new row. A "double click" (T6) is modelled as typing the same request in two rows.
+- **Fresh event per test:** resetting the event means deleting rows A2:B100 by hand. This is a manual
+  reset step, not part of the feature.
+- **Concurrency is not handled:** two people editing the sheet at once could both type rows; there
+  is no locking. Not tested.
+- Nothing in the low-code version is mocked: every result in column D is produced by the formulas.
 
 ---
 
@@ -175,14 +189,14 @@ At least eight cases, T1–T8, written **before** either version was built. **Ca
 
 | ID | Category | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | normal | Fresh event (20 left). `Aida`, `2` | Booked 2 seat(s) for Aida. Seats left: 18 | `Booked 2 seat(s) for Aida. Seats left: 18`, counter 18 | PASS | | |
-| T2 | boundary | Fresh event. `Bek`, `1`; then `Cara`, `4` | Both accepted: Seats left: 19, then Seats left: 15 | `Booked 1 seat(s) for Bek. Seats left: 19`, then `Booked 4 seat(s) for Cara. Seats left: 15` | PASS | | |
-| T3 | boundary | Fresh event. `Dana`, `0`; then `Dana`, `5` | Both rejected: Choose 1 to 4 seats. Seats left stays 20 | `Choose 1 to 4 seats.` twice, seatsLeft=20 | PASS | | |
-| T4 | invalid | Fresh event. `Erik` with seats `2.5`, then `abc`, then empty | Each rejected: Choose 1 to 4 seats. Seats left stays 20 | `Choose 1 to 4 seats.` for all three, seatsLeft=20 | PASS | | |
-| T5 | invalid | Fresh event. Seats `1` with nickname empty, then `A`, then `<b>x</b>`, then 21 letters `ABCDEFGHIJKLMNOPQRSTU` | Each rejected: Enter a nickname of 2-20 letters or digits. Seats left stays 20; the tag is never rendered as HTML | `Enter a nickname of 2-20 letters or digits.` for all four, seatsLeft=20, tag shown as text | PASS | | |
-| T6 | repeated | Fresh event. `Aida`, `2`; then `aida`, `1` (also: pressing Book twice for the same request) | First accepted (18 left); second: This nickname already has a booking. Seats left stays 18, one Aida row in the list | `Booked ... Seats left: 18`, then `This nickname already has a booking.` for `aida` and for a second `Aida`; seatsLeft=18, one Aida row | PASS | | |
-| T7 | error | Book `U1`..`U4` with 4 seats each and `U5` with 1 (3 left); then `Zed`, `4` | Not enough seats: only 3 left. Seats left stays 3, Zed not in the list | `Not enough seats: only 3 left.`, seatsLeft=3, Zed not in list | PASS | | |
-| T8 | error | Event full (20 booked, e.g. U1..U5 with 4 each); then `Late`, `1` | Not enough seats: only 0 left. Seats left stays 0 | `Not enough seats: only 0 left.`, seatsLeft=0 | PASS | | |
+| T1 | normal | Fresh event (20 left). `Aida`, `2` | Booked 2 seat(s) for Aida. Seats left: 18 | `Booked 2 seat(s) for Aida. Seats left: 18`, counter 18 | PASS | D2 `Booked 2 seat(s) for Aida. Seats left: 18`, I2 = 18, K2:L2 `Aida 2` (`evidence/lowcode-booked.png`) | PASS |
+| T2 | boundary | Fresh event. `Bek`, `1`; then `Cara`, `4` | Both accepted: Seats left: 19, then Seats left: 15 | `Booked 1 seat(s) for Bek. Seats left: 19`, then `Booked 4 seat(s) for Cara. Seats left: 15` | PASS | D2 `Booked 1 seat(s) for Bek. Seats left: 19`, D3 `Booked 4 seat(s) for Cara. Seats left: 15`, I2 = 15 (`evidence/lowcode-t2.png`) | PASS |
+| T3 | boundary | Fresh event. `Dana`, `0`; then `Dana`, `5` | Both rejected: Choose 1 to 4 seats. Seats left stays 20 | `Choose 1 to 4 seats.` twice, seatsLeft=20 | PASS | D2 and D3 both `Choose 1 to 4 seats.`, E = 0, I2 = 20, list empty (`evidence/lowcode-t3.png`) | PASS |
+| T4 | invalid | Fresh event. `Erik` with seats `2.5`, then `abc`, then empty | Each rejected: Choose 1 to 4 seats. Seats left stays 20 | `Choose 1 to 4 seats.` for all three, seatsLeft=20 | PASS | D2 (`2.5`, stored as a number), D3 (`2,5`, kept as text), D4 (`abc`), D5 (empty) all `Choose 1 to 4 seats.`, E = 0, I2 = 20 (`evidence/lowcode-t4.png`) | PASS |
+| T5 | invalid | Fresh event. Seats `1` with nickname empty, then `A`, then `<b>x</b>`, then 21 letters `ABCDEFGHIJKLMNOPQRSTU` | Each rejected: Enter a nickname of 2-20 letters or digits. Seats left stays 20; the tag is never rendered as HTML | `Enter a nickname of 2-20 letters or digits.` for all four, seatsLeft=20, tag shown as text | PASS | D2-D5 all `Enter a nickname of 2-20 letters or digits.`, E = 0, I2 = 20; `<b>x</b>` shown as plain text in A4/C4, not as bold HTML (`evidence/lowcode-t5.png`) | PASS |
+| T6 | repeated | Fresh event. `Aida`, `2`; then `aida`, `1` (also: pressing Book twice for the same request) | First accepted (18 left); second: This nickname already has a booking. Seats left stays 18, one Aida row in the list | `Booked ... Seats left: 18`, then `This nickname already has a booking.` for `aida` and for a second `Aida`; seatsLeft=18, one Aida row | PASS | D2 `Booked 2 seat(s) for Aida. Seats left: 18`; D3 (`aida`) and D4 (`Aida` again) `This nickname already has a booking.`; I2 = 18, one Aida row in K:L (`evidence/lowcode-t6.png`) | PASS |
+| T7 | error | Book `U1`..`U4` with 4 seats each and `U5` with 1 (3 left); then `Zed`, `4` | Not enough seats: only 3 left. Seats left stays 3, Zed not in the list | `Not enough seats: only 3 left.`, seatsLeft=3, Zed not in list | PASS | U1-U5 booked (D6 `... Seats left: 3`); D7 `Not enough seats: only 3 left.`, I2 = 3, Zed not in K:L (`evidence/lowcode-t7.png`) | PASS |
+| T8 | error | Event full (20 booked, e.g. U1..U5 with 4 each); then `Late`, `1` | Not enough seats: only 0 left. Seats left stays 0 | `Not enough seats: only 0 left.`, seatsLeft=0 | PASS | U1-U5 booked (D6 `... Seats left: 0`); D7 `Not enough seats: only 0 left.`, I2 = 0 (`evidence/lowcode-t8.png`) | PASS |
 
 ---
 
