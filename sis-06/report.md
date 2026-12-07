@@ -1,0 +1,391 @@
+# SIS #06 — Report
+
+**Name:** Abylaikhan Orynbassar
+**Group:** 
+**Date:** 2026-12-07
+
+Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
+grader find your answers by them. You can add rows to any table, but never remove its header.
+
+---
+
+## 1. Setup
+
+| | |
+| --- | --- |
+| Application (name, and what it does in one line) | Club Event Seat Booker: members of a student club reserve seats for one club event with a fixed capacity of 20 |
+| The feature (one line) | Book 1 to 4 seats under a nickname, reject invalid input, duplicate nicknames and requests larger than the seats left |
+| Starting version (`new`, or the commit hash of the unchanged starting version) | new |
+| Code-based stack (language, framework) | JavaScript (plain HTML + CSS + JS, no framework, no dependencies); Node.js only for a small self-check script |
+| Low-code platform and plan | Google Sheets (formulas + data validation), free Google account |
+| Assistant (tool) | Claude Code (VS Code extension) |
+| Exact model (with its version, or `not displayed`) | claude-opus-5-5 (Claude Opus 5.5) |
+| Environment (OS, browser, editor, runtime versions) | Windows 11 Home 10.0.26300; Google Chrome; VS Code; Node.js v22.14.0; Python 3.13.2 |
+
+---
+
+## 2. Task 1 — baseline and requirements
+
+### 2.1 User, problem, feature and scope
+
+<!-- 150-250 words: who uses it, what problem it solves, what the feature does, what is in scope
+     and what is out of scope. Write below this line -->
+
+The user is a member of a small student club (for example, a board-games club) who wants to come to
+the next club evening. The organizer has one room with exactly 20 seats. Today seats are booked in a
+group chat, so the organizer counts messages by hand, people book twice, someone asks for ten seats
+for friends, and the room ends up overbooked.
+
+The feature is **seat booking for one event**. A member types a nickname and the number of seats
+(1 to 4) and presses *Book*. If the request is valid and enough seats are left, the booking is saved,
+a confirmation with the number of seats left is shown, and the counter goes down. If the input is
+invalid, the nickname already has a booking, or there are not enough seats, the user sees a clear
+message and nothing changes.
+
+In scope: the nickname and seat validation, the 1-4 seat limit, one booking per nickname
+(case-insensitive), the capacity limit of 20, the seats-left counter, the error messages, and the
+list of accepted bookings for the current session.
+
+Out of scope: user accounts and login, real names or student IDs (only fictional nicknames are used),
+cancelling or editing a booking, several events, payments, e-mail notifications, and storage on a
+server. The code-based version keeps its data in the page memory only.
+
+### 2.2 Acceptance criteria
+
+Four to six, AC1–AC6. **Kind:** `normal`, `invalid input` or `failure`. At least one `invalid input`
+and one `failure`.
+
+| ID | Observable criterion | Kind | How I check it |
+| --- | --- | --- | --- |
+| AC1 | With 20 seats left, nickname `Aida` and seats `2` shows *Booked 2 seat(s) for Aida. Seats left: 18*, the counter shows 18 and Aida appears in the booking list | normal | T1, T2 |
+| AC2 | Seats that are not a whole number from 1 to 4 (`0`, `5`, `2.5`, `abc`, empty) show *Choose 1 to 4 seats.*; the counter and the list do not change | invalid input | T3, T4 |
+| AC3 | A nickname that is empty, shorter than 2 or longer than 20 characters, or contains anything but letters, digits and spaces shows *Enter a nickname of 2-20 letters or digits.*; nothing changes | invalid input | T5 |
+| AC4 | A second booking for a nickname that already has one (same name in any letter case) shows *This nickname already has a booking.*; the first booking stays as it was | failure | T6 |
+| AC5 | A request for more seats than are left shows *Not enough seats: only N left.* (N = seats left, also 0 when the event is full); the counter does not change | failure | T7, T8 |
+
+### 2.3 Feature contract
+
+| Part | Specification |
+| --- | --- |
+| Inputs (types, allowed ranges) | `nickname`: text; leading and trailing spaces are trimmed; after trimming 2-20 characters, only letters, digits and single spaces. `seats`: text typed by the user that must be a whole number from 1 to 4 (no decimals, no signs, no letters). State: `capacity` = 20 (fixed), `seatsLeft` (starts at 20), the list of accepted bookings (nickname, seats). |
+| Outputs | On success: the message *Booked N seat(s) for NICKNAME. Seats left: X*, the seats-left counter updated to X, and a new row (nickname, seats) in the booking list. On rejection: exactly one error message (below), counter and list unchanged. |
+| Rules | Checked in this order, the first failing rule wins: R1 the nickname is valid; R2 seats is a whole number 1-4; R3 no existing booking has the same nickname (compared trimmed and case-insensitive); R4 seats <= seatsLeft. If all pass: seatsLeft = seatsLeft - seats and the booking is stored. A rejected request never changes the state. |
+| Error feedback | R1: *Enter a nickname of 2-20 letters or digits.* R2: *Choose 1 to 4 seats.* R3: *This nickname already has a booking.* R4: *Not enough seats: only N left.* (N = current seatsLeft) |
+
+Example data, at least three rows:
+
+| # | Input | Expected result |
+| --- | --- | --- |
+| 1 | seatsLeft 20; nickname `Aida`, seats `2` | Booked 2 seat(s) for Aida. Seats left: 18 |
+| 2 | seatsLeft 18, Aida booked; nickname `aida`, seats `1` | This nickname already has a booking. (seatsLeft stays 18) |
+| 3 | seatsLeft 20; nickname `Bek`, seats `5` | Choose 1 to 4 seats. (seatsLeft stays 20) |
+| 4 | seatsLeft 3; nickname `Zed`, seats `4` | Not enough seats: only 3 left. (seatsLeft stays 3) |
+| 5 | seatsLeft 20; nickname `A`, seats `1` | Enter a nickname of 2-20 letters or digits. (seatsLeft stays 20) |
+
+---
+
+## 3. Task 2 — code-based implementation
+
+### 3.1 Structure
+
+The file in `code/` for each part (add the function name if you like: `code/logic.js: decide`).
+
+| Part | File in `code/` | What it does |
+| --- | --- | --- |
+| Input validation | | |
+| Core logic | | |
+| User-facing output | | |
+
+### 3.2 Build and run
+
+The commands, exactly as in `code/README.md`:
+
+```text
+(paste here)
+```
+
+### 3.3 Demonstration
+
+<!-- Name the screenshot(s) in evidence/ (code-....png) and say what each shows. Write below this line -->
+
+### 3.4 AI prompts, edits and my own decisions
+
+**Kind:** `prompt` (what you asked), `edit` (a substantive change to the AI's output) or `decision`
+(a choice you made yourself). At least three rows, at least one `prompt` and one `decision`.
+
+| # | Kind | What | Why |
+| --- | --- | --- | --- |
+| 1 | | | |
+| 2 | | | |
+| 3 | | | |
+
+---
+
+## 4. Task 3 — low-code implementation
+
+### 4.1 Platform
+
+| | |
+| --- | --- |
+| Platform | |
+| Plan (`free` and its name) | |
+| Built-in AI used? (`no` / `yes`: what it generated) | |
+| Export in `lowcode/` (the file names, or `none`: see `lowcode/README.md`) | |
+
+### 4.2 Configuration
+
+How each part of the contract (§2.3) is configured in the builder.
+
+| Part | How I configured it |
+| --- | --- |
+| Inputs | |
+| Rules | |
+| Outputs | |
+| Sample data | |
+| Expressions | |
+
+### 4.3 Restrictions and workarounds
+
+| Restriction | Workaround |
+| --- | --- |
+| | |
+
+### 4.4 Incomplete, mocked or simulated
+
+<!-- Everything in the low-code version that is incomplete, mocked or simulated, clearly labelled.
+     "None" only if it is true. Write below this line -->
+
+---
+
+## 5. Task 4 — common test suite
+
+At least eight cases, T1–T8, written **before** either version was built. **Category:** `normal`,
+`boundary`, `invalid`, `repeated`, `error`, every one at least once. **Verdict:** `PASS`, `FAIL`,
+`SIMULATED` or `NOT RUN`. A simulated result is never `PASS`.
+
+| ID | Category | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | normal | Fresh event (20 left). `Aida`, `2` | Booked 2 seat(s) for Aida. Seats left: 18 | | | | |
+| T2 | boundary | Fresh event. `Bek`, `1`; then `Cara`, `4` | Both accepted: Seats left: 19, then Seats left: 15 | | | | |
+| T3 | boundary | Fresh event. `Dana`, `0`; then `Dana`, `5` | Both rejected: Choose 1 to 4 seats. Seats left stays 20 | | | | |
+| T4 | invalid | Fresh event. `Erik` with seats `2.5`, then `abc`, then empty | Each rejected: Choose 1 to 4 seats. Seats left stays 20 | | | | |
+| T5 | invalid | Fresh event. Seats `1` with nickname empty, then `A`, then `<b>x</b>`, then 21 letters `ABCDEFGHIJKLMNOPQRSTU` | Each rejected: Enter a nickname of 2-20 letters or digits. Seats left stays 20; the tag is never rendered as HTML | | | | |
+| T6 | repeated | Fresh event. `Aida`, `2`; then `aida`, `1` (also: pressing Book twice for the same request) | First accepted (18 left); second: This nickname already has a booking. Seats left stays 18, one Aida row in the list | | | | |
+| T7 | error | Book `U1`..`U4` with 4 seats each and `U5` with 1 (3 left); then `Zed`, `4` | Not enough seats: only 3 left. Seats left stays 3, Zed not in the list | | | | |
+| T8 | error | Event full (20 booked, e.g. U1..U5 with 4 each); then `Late`, `1` | Not enough seats: only 0 left. Seats left stays 0 | | | | |
+
+---
+
+## 6. Task 5 — agentic code review
+
+### 6.1 The review
+
+How you made sure the assistant made no automatic changes, and what it was given:
+
+<!-- Write below this line -->
+
+What you sent, exactly:
+
+```text
+(paste here)
+```
+
+The answer, pasted unedited:
+
+```text
+(paste here)
+```
+
+### 6.2 The findings, investigated
+
+At least **five**. **Area:** `correctness`, `security`, `maintainability`, `testing` or
+`failure handling`. **Label:** `confirmed`, `plausible` or `unsupported`. A confirmed finding's
+evidence names a file in `code/` or a test case (T1…).
+
+| # | Finding (short) | Area | What I opened or ran | Label | Evidence or why not |
+| --- | --- | --- | --- | --- | --- |
+| 1 | | | | | |
+| 2 | | | | | |
+| 3 | | | | | |
+| 4 | | | | | |
+| 5 | | | | | |
+
+### 6.3 The first fix
+
+**Finding:** #?
+
+**What I changed, and why:**
+
+The diff (`git diff`), or `not feasible` and why:
+
+```text
+(paste here)
+```
+
+The re-test (the real output, or the T-cases run again and their results):
+
+```text
+(paste here)
+```
+
+### 6.4 The second fix
+
+**Finding:** #?
+
+**What I changed, and why:**
+
+The diff (`git diff`), or `not feasible` and why:
+
+```text
+(paste here)
+```
+
+The re-test (the real output, or the T-cases run again and their results):
+
+```text
+(paste here)
+```
+
+---
+
+## 7. Task 6 — security assessment
+
+### 7.1 Threat model
+
+| Element | For this application |
+| --- | --- |
+| Assets | |
+| Trust boundaries | |
+| Attack surfaces | |
+| Likely misuse | |
+
+### 7.2 Inspection
+
+**Result:** `ok`, `issue` or `n/a`.
+
+| Area | What I inspected | Result | Evidence |
+| --- | --- | --- | --- |
+| Input / output handling | | | |
+| Injection or XSS | | | |
+| Permissions | | | |
+| Public sharing | | | |
+| Secrets | | | |
+
+### 7.3 SAST, DAST and SCA
+
+| Kind | What it is, in my words | What I applied to this project | Result |
+| --- | --- | --- | --- |
+| SAST | | | |
+| DAST | | | |
+| SCA | | | |
+
+### 7.4 Agent tool permissions and prompt-injection exposure
+
+<!-- At least 30 words: what the coding assistant could read, run and change, and where text a
+     user types could reach a model as instructions. Write below this line -->
+
+---
+
+## 8. Task 7 — compare the approaches
+
+### 8.1 Time, in minutes
+
+| Phase | Code-based | Low-code |
+| --- | --- | --- |
+| Setup | | |
+| Implementation | | |
+| Debugging | | |
+| Testing | | |
+
+### 8.2 Comparison matrix
+
+Evidence, not opinions. **Test pass count** as `N/M`, exactly as your §5 table counts it.
+
+| Criterion | Code-based | Low-code | Evidence |
+| --- | --- | --- | --- |
+| Test pass count | | | |
+| Customization | | | |
+| Maintainability | | | |
+| Security controls | | | |
+| Portability / versioning | | | |
+| Cost | | | |
+
+### 8.3 My selection
+
+**Selected:** code-based / low-code
+
+<!-- At least 40 words: why, for THIS feature, from the evidence above. Write below this line -->
+
+---
+
+## 9. Task 8 — final engineering decision
+
+### 9.1 Summary
+
+| | |
+| --- | --- |
+| Confirmed defects | |
+| Fixes | |
+| Remaining limitations | |
+| Residual security risks | |
+
+### 9.2 Release decision
+
+**Decision:** Ready / Ready with conditions / Not ready
+
+<!-- Keep one answer above. Ready is not allowed while a code-based case in section 5 is FAIL.
+     Then at least 30 words: why, naming the findings or test cases it rests on. -->
+
+<!-- Write your justification below this line -->
+
+---
+
+## 10. Reflection
+
+<!-- 150-200 words, in your own words, without the assistant: how useful the AI was, which of its
+     suggestions were wrong, and what you verified yourself.
+     Worthless: "The AI was very helpful and saved me a lot of time."
+     Worth everything: "Claude (claude-sonnet-5-5) found that seats=2.5 was accepted (finding 1,
+     confirmed by T5). It also claimed the counter could go negative; T7 showed it cannot." -->
+
+<!-- Write your reflection below this line -->
+
+**Next improvement:**
+
+---
+
+## 11. AI evidence appendix
+
+At least **two** complete exchanges.
+
+### 11.1 Exchange 1
+
+| | |
+| --- | --- |
+| Tool and date | |
+| Exact model | |
+| Prompt (summary) | |
+| Output I used | |
+| Problems I found in it | |
+| Changes I made | |
+| Verification sources | |
+
+### 11.2 Exchange 2
+
+| | |
+| --- | --- |
+| Tool and date | |
+| Exact model | |
+| Prompt (summary) | |
+| Output I used | |
+| Problems I found in it | |
+| Changes I made | |
+| Verification sources | |
+
+### 11.3 Checks I am keeping as FAIL or ERROR
+
+Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run is clean.
+
+| Check | Why it stays |
+| --- | --- |
+| | |
