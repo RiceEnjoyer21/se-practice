@@ -53,7 +53,11 @@ export function validateRequest(input: Pick<CheckInput, 'start' | 'durationMinut
 
   // Rule 3: too_long - more than 120 minutes.
   if (durationMinutes > MAX_DURATION_MINUTES) {
-    return reject('too_long', 'A booking can last at most 120 minutes.');
+    return reject(
+      'too_long',
+      `${durationMinutes} minutes is too long: a booking can last at most ${MAX_DURATION_MINUTES} minutes. ` +
+        `Choose ${MAX_DURATION_MINUTES} minutes or less, or split the booking.`,
+    );
   }
 
   return { ok: true, request: { startMin, endMin, nowMin, durationMinutes } };
