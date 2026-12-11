@@ -131,3 +131,27 @@ describe('the three parts', () => {
     expect(new Set(codes).size).toBe(6);
   });
 });
+
+// Week 13, issue #21: pin the 121-minute message from issue #20 (README §3.3 of Week 13).
+describe('Week 13 regression: the 121-minute message', () => {
+  it('C3: 121 minutes is too_long and says the limit', () => {
+    const result = check('11:30', '121');
+    expect(result.isAvailable).toBe(false);
+    expect(result.reasonCode).toBe('too_long');
+    expect(result.message).toContain('120 minutes'); // the limit
+    expect(result.message).toContain('121'); // what the student entered
+    expect(result.message).toMatch(/choose 120 minutes or less|split the booking/i); // what to do
+    expect(result.message).toBe(
+      '121 minutes is too long: a booking can last at most 120 minutes. ' +
+        'Choose 120 minutes or less, or split the booking.',
+    );
+  });
+
+  it('C2: 120 minutes, the limit, is still available', () => {
+    expect(check('11:30', '120')).toEqual({
+      isAvailable: true,
+      reasonCode: 'available',
+      message: 'Room A-101 is available 11:30-13:30.',
+    });
+  });
+});
