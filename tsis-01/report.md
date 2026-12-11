@@ -598,7 +598,7 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | | |
 | --- | --- |
 | Public URL (https://…) | https://abylaikhan-portfolio.site.je |
-| Final commit | TODO: hash of the release commit (recorded at the tag) |
+| Final commit | b2df52f (tagged `tsis-01-release`; the site files on the host are this version) |
 | Release tag | tsis-01-release |
 | Launch date | 2026-12-11 |
 | Hosting limitations | InfinityFree free plan. It answers 403 Forbidden for `.webp` files (T-10), so the HVAC animation is a GIF. It sends a JavaScript check to clients that are not browsers, so `curl` and other scripts cannot fetch the pages: automated tests ran on a local copy, and the deployed site was checked by hand (§9.2). No SSH or git deploy: files are uploaded by hand through the File Manager, so a forgotten file shows the old version (this happened once, see §7). It is not known whether the host allows `mod_headers`, so the security headers are inside `<IfModule>` and may be absent. The free subdomain `site.je` is the host's, not my own domain |
@@ -622,7 +622,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| none | The last run of `python tests/check_tsis.py` passes all 26 checks |
 
 ---
 
