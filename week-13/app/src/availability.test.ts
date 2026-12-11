@@ -147,6 +147,15 @@ describe('Week 13 regression: the 121-minute message', () => {
     );
   });
 
+  it('150 minutes is too_long and the message shows the duration entered', () => {
+    const result = check('11:30', '150');
+    expect(result.reasonCode).toBe('too_long');
+    expect(result.message).toBe(
+      '150 minutes is too long: a booking can last at most 120 minutes. ' +
+        'Choose 120 minutes or less, or split the booking.',
+    );
+  });
+
   it('C2: 120 minutes, the limit, is still available', () => {
     expect(check('11:30', '120')).toEqual({
       isAvailable: true,
