@@ -40,10 +40,19 @@
 html {
   scroll-behavior: smooth;
   image-rendering: pixelated;
+  /* T-15 (iPhone XS, Safari): horizontal scrolling that Chromium does not show
+     at 320-414 px. Stop iOS from enlarging the text on its own, and clip any
+     sideways overflow. "clip" (unlike "hidden") makes no scroll container, so
+     the sticky header keeps working; "hidden" is the fallback for old Safari. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
+  overflow-x: clip;
   background: var(--wood-950);
   color: var(--paper);
   font-family: var(--font-mono);

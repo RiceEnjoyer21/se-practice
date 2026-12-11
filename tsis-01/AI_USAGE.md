@@ -6,10 +6,10 @@ including anything an AI tool produced. Every claim on your website is yours.
 
 | Tool / platform | Exact model / plan | Used for | Which files it touched |
 | --- | --- | --- | --- |
-| | | first version (Task 4) | |
-| | | agentic review (Task 7) | |
-| | | translations (Task 5), if any | |
-| | | | |
+| Bolt.new | Free plan; agent mode "Bolt Agent Standard"; model not displayed | first version (Task 4), then two redesign prompts (pixel-art western theme, saloon interior): Exchanges 1–3 | Every file in `site/` at ea7486d, 6c64b8f and b24e575: pages, `css/style.css`, `js/*.js`, `lang/*.js`, `README.md`, `AGENTS.md`, `.htaccess` |
+| Claude Code in VS Code | Claude Opus 5.5 (claude-opus-5-5) | agentic review (Task 7): read-only review (Exchange 4), then the fixes I accepted (§8.3) | review: none; fixes: `site/js/i18n.js`, `search.js`, `menu.js`, `scene.js`, `site/lang/*.js`, `site/index.html`, `site/privacy.html`, `site/.htaccess`, `site/README.md`, `site/AGENTS.md` |
+| Bolt.new (same as above) | Free plan, model not displayed | translations (Task 5): the kk and ru texts in the first version, from my English content; I reviewed them, and a friend from a Kazakh-language school checked the Kazakh version (§6.2, §7.4) | `site/lang/kk.js`, `site/lang/ru.js` |
+| Claude Code in VS Code | Claude Opus 5.5 (claude-opus-5-5) | Guiding me through the TSIS steps; putting my answers (written in Russian) into the report in English; checking my requirements for contradictions (Exchange 5); writing the Bolt.new prompts with me; the PlantUML diagrams; the saloon backdrop generator; removing Bolt.new leftovers; re-encoding the HVAC animation as GIF (Exchange 6); layout fixes (overflow at 320–360 px, media frame), the video autoplay; writing and running the automated tests T-01…T-17 and T-08 in Edge and Chrome (Exchange 7) | `report.md`, `ai-evidence.md` (pasting the exchanges), `design/*`, `site/css/style.css`, `site/index.html`, `site/privacy.html`, `site/js/scene.js`, `site/media/hvac-td3-day.gif`, `site/fonts/` (font and licence added) |
 
 **I used only free plans and free tokens; I bought no subscription, host or domain:** yes / no
 

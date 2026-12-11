@@ -437,13 +437,14 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 | T-08 | browser compatibility | Run one DevTools-protocol script in both browsers: load index.html and privacy.html in kk/ru/en collecting console errors; T-01; switch kk/ru/en; burger menu at 800 px (open, Escape, focus) and hidden at 1600 px; T-06 search; T-05; T-07; T-09; overflow at 320/768/1440 px in three languages; T-12 reduced motion; compare the outputs | the same results in both browsers, 0 console errors | 13 of 13 checks PASS in both, the two outputs identical except the version line; 0 console errors. (The first run gave FAIL for the burger in both browsers: my test expected no burger at 1440 px, but the design shows it below 1480 px; I corrected the test to 1600 px and re-ran.) Limitation: both are Chromium engines; another engine is covered by the phone test T-15 | PASS | Local copy of site/, headless Microsoft Edge 158.0.4370.61 and Google Chrome 157.0.8103.81, Windows 11; run by Claude Code (Exchange 7 in ai-evidence.md) |
 | T-09 | error handling | Delete the Kazakh key `home.cta` at run time, switch RU → KZ | the element falls back to English, never empty | the element shows "See projects" | PASS | Local copy of site/, headless Microsoft Edge (Chromium), Windows 11; run by Claude Code with a test script |
 | T-10 | deployed-site | Open the Featured work card on the public URL after the first upload of the HVAC animation | the animation shows | `media/hvac-td3-day.webp` answered 403 Forbidden (InfinityFree blocks .webp); the alt text was shown instead of the image | FAIL | Public URL, Chrome, Windows 11 (observed by me) |
-| T-11 | deployed-site | TODO (you): open http://abylaikhan-portfolio.site.je/ (without s) | redirect to https://, valid certificate (padlock) | TODO (you) | TODO | Public URL |
+| T-11 | deployed-site | Open http://abylaikhan-portfolio.site.je/ (without s) | redirect to https://, valid certificate (padlock) | redirected to https://, the padlock is shown | PASS | Public URL, Google Chrome on Windows 11; run by me |
 | T-12 | accessibility | Read the computed `animation-name` of the fan and the smoke with and without `--force-prefers-reduced-motion` | animations run normally and stop under reduced motion | without the flag: sl-fan, sl-smoke; with the flag: none, none | PASS | Local copy of site/, headless Microsoft Edge (Chromium), Windows 11; run by Claude Code with a test script |
 | T-13 | responsive layout | Repeat T-04 after the CSS fix (wrapping header, smaller h2 below 768 px), in Kazakh and English | no horizontal scrolling | 320: 305 = 305 (kk and en), 360: 345 = 345 | PASS | Local copy of site/, headless Microsoft Edge (Chromium), Windows 11; run by Claude Code with a test script |
-| T-14 | deployed-site | TODO (you): on the public URL click every nav link, switch KZ / RU / EN in the middle of the page, open Privacy from the footer, click a "Code" link | every path works, the page stays in place, Privacy opens in the chosen language, GitHub opens in a new tab | TODO (you) | TODO | Public URL |
-| T-15 | responsive layout | TODO (you): open the public URL on your phone, open the burger menu, scroll the whole page | menu opens with all links, no horizontal scrolling | TODO (you) | TODO | TODO (you): phone model, browser |
-| T-16 | deployed-site | TODO (you): after the GIF fix, reload the Featured work card on the public URL | the HVAC animation plays | TODO (you) | TODO | Public URL |
+| T-14 | deployed-site | On the public URL click every nav link, switch KZ / RU / EN in the middle of the page, open Privacy from the footer, click a "Code" link | every path works, the page stays in place, Privacy opens in the chosen language, GitHub opens in a new tab | every path worked as expected (screenshots evidence/lang-kk.png, lang-ru.png, lang-en.png) | PASS | Public URL, Google Chrome on Windows 11; run by me |
+| T-15 | responsive layout | Open the public URL on my phone, open the burger menu, scroll the whole page | menu opens with all links, no horizontal scrolling | the menu opens; **the page can be scrolled sideways** (evidence/launch-mobile.png). Chromium at 320, 360, 375, 390 and 414 px shows no overflow, so the cause is specific to Safari; fixed in `css/style.css` (`html`: `text-size-adjust: 100%`, `overflow-x: clip`; `body`: `overflow-x: clip`), re-test T-18 | FAIL | Public URL, iPhone XS, Safari; run by me |
+| T-16 | deployed-site | After the GIF fix, reload the Featured work card on the public URL | the HVAC animation plays; the video has the frame and starts by itself when on screen | the GIF plays, the frame shows, the video starts by itself | PASS | Public URL, Google Chrome on Windows 11; run by me |
 | T-17 | accessibility | Scroll the featured video into view and away again, with and without `--force-prefers-reduced-motion`, and read `paused` and `readyState` | off screen nothing is loaded; in view it plays muted; out of view it pauses; under reduced motion it never starts | without the flag: off screen paused, readyState 0; in view playing, readyState 4; scrolled away paused. With the flag: paused and readyState 0 all the time | PASS | Local copy of site/, headless Microsoft Edge (Chromium) driven over the DevTools protocol in real time, Windows 11; run by Claude Code |
+| T-18 | responsive layout | Repeat T-15 after the Safari fix: open the public URL on the iPhone, scroll the whole page sideways and down | no horizontal scrolling; the header stays at the top while scrolling | TODO (you) | TODO | Public URL, iPhone XS, Safari |
 
 ### 7.3 Automated checks
 
@@ -596,12 +597,12 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | | |
 | --- | --- |
-| Public URL (https://…) | |
-| Final commit | |
-| Release tag | |
-| Launch date | |
-| Hosting limitations | |
-| Known limitations | |
+| Public URL (https://…) | https://abylaikhan-portfolio.site.je |
+| Final commit | TODO: hash of the release commit (recorded at the tag) |
+| Release tag | tsis-01-release |
+| Launch date | 2026-12-11 |
+| Hosting limitations | InfinityFree free plan. It answers 403 Forbidden for `.webp` files (T-10), so the HVAC animation is a GIF. It sends a JavaScript check to clients that are not browsers, so `curl` and other scripts cannot fetch the pages: automated tests ran on a local copy, and the deployed site was checked by hand (§9.2). No SSH or git deploy: files are uploaded by hand through the File Manager, so a forgotten file shows the old version (this happened once, see §7). It is not known whether the host allows `mod_headers`, so the security headers are inside `<IfModule>` and may be absent. The free subdomain `site.je` is the host's, not my own domain |
+| Known limitations | The 73 KB saloon backdrop is inline SVG in both pages instead of one cached file (review finding R5, rejected for now). The MD video is 2.5 MB; it loads only when it comes on screen. Without JavaScript the site shows English only (design decision 3). Automated browser tests covered two Chromium browsers (T-08); another engine only on my phone (T-15). The check that the page does not jump when the language changes was not measurable in headless mode (scrollY stayed 0) |
 
 ### 9.2 Checks on the deployed site
 
@@ -609,11 +610,11 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | Check | Result | Note |
 | --- | --- | --- |
-| Every language | | |
-| Every navigation path | | |
-| Every asset (images, fonts, styles) | | |
-| Every form | | |
-| Mobile layout | | |
+| Every language | PASS | kk, ru and en switch on the public URL; Kazakh letters display in the pixel font (T-14, §6.2, evidence/lang-*.png) |
+| Every navigation path | PASS | every nav link, Privacy from the footer, the "Code" links; http:// redirects to https:// (T-11, T-14) |
+| Every asset (images, fonts, styles) | PASS | styles, the pixel font, the saloon backdrop, the HVAC GIF and the MD video load (T-16); the WebP failed before and was replaced (T-10) |
+| Every form | TODO (you): the project search on the public URL: "PyTorch", then "a", then Reset | |
+| Mobile layout | TODO (you): result of T-18 | T-15 FAIL on iPhone XS Safari (sideways scrolling), fixed in css/style.css; re-test T-18 |
 
 ### 9.3 Checks I am keeping as FAIL or ERROR
 
