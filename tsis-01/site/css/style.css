@@ -1,8 +1,9 @@
 /* ==========================================================================
-   Pixel-art western town at night — theme
-   Fonts: "Press Start 2P" (fonts/PressStart2P-Regular.ttf, SIL OFL 1.1, see
-   fonts/OFL.txt) for display text; monospace stack for long text.
-   Every text/background pair below is kept at >= 4.5:1 contrast.
+   Inside the saloon — pixel-art western theme, second redesign
+   Fixed SVG backdrop of a saloon interior behind everything; all content on
+   solid dark-wood panels. Font: "Press Start 2P" (fonts/PressStart2P-
+   Regular.ttf, SIL OFL 1.1, fonts/OFL.txt), font-display: swap.
+   All text/background pairs >= 4.5:1 contrast.
    ========================================================================== */
 
 @font-face {
@@ -14,31 +15,24 @@
 }
 
 :root {
-  /* night palette */
-  --night-900: #131a33;   /* deep indigo sky */
-  --night-800: #1a2350;
-  --night-700: #2c2550;   /* far mesas */
-  --night-600: #3a2f56;   /* near mesas, dusty purple */
-  --sand-500: #c99e5f;   /* warm ground */
-  --sand-400: #d9b98a;
-  --sand-300: #e8d3a9;   /* worn paper */
-  --wood-700: #6b4a2b;
-  --wood-600: #7d5a36;
+  --night: #131a33;
+  --wall-wood: #241610;
+  --wood-950: #1c1108;  /* darkest wood */
+  --wood-900: #2b1d10;
+  --wood-800: #3a2515;
+  --wood-700: #54381f;
+  --wood-600: #6b4a2b;
   --wood-500: #8a6742;
-  --wood-900: #3a2817;   /* dark wood panels */
-  --wood-950: #241811;
-  --amber: #ffb000;      /* neon accent */
+  --amber: #ffb000;
   --amber-soft: #ffcf6b;
-  --saloon-red: #e05252; /* saloon red (text-safe on dark) */
-  --saloon-red-deep: #b03636;
-  --cactus: #6fcf8f;     /* cactus green (light enough on dark) */
-  --ink: #241811;        /* text on paper */
-  --paper-text: #f4e9d0; /* text on dark wood */
+  --saloon-red: #e05252;
+  --cactus: #6fcf8f;
+  --paper: #f3e5c8;      /* body text on dark wood */
+  --paper-dim: #d9c39a;  /* meta text on dark wood */
+  --ink: #1c1108;        /* text on paper surfaces */
 
   --font-pixel: "Press Start 2P", monospace;
   --font-mono: "Courier New", ui-monospace, monospace;
-
-  --px: 4px;             /* hard pixel unit */
 }
 
 * { box-sizing: border-box; }
@@ -50,34 +44,32 @@ html {
 
 body {
   margin: 0;
-  background: var(--night-900);
-  color: var(--paper-text);
+  background: var(--wood-950);
+  color: var(--paper);
   font-family: var(--font-mono);
   font-size: 16px;
   line-height: 1.6;
   image-rendering: pixelated;
 }
 
-h1, h2, h3, .btn, .chip, .logo-badge, .burger, .lang-switch button,
-.plank-heading, .sign-word, .search-input::placeholder {
+h1, h2, h3, h4,
+.btn, .chip, .logo-badge, .burger, .lang-switch button,
+.plank-heading, .sign-word {
   font-family: var(--font-pixel);
   letter-spacing: 0;
+  line-height: 1.6;
 }
 
-h1, h2, h3 { line-height: 1.6; margin: 0; }
-
-h1 { font-size: 22px; }
-h2 { font-size: 18px; }
-h3 { font-size: 13px; line-height: 1.6; }
+h1 { font-size: 22px; margin: 0 0 12px; }
+h2 { font-size: 18px; margin: 0; }
+h3 { font-size: 13px; margin: 16px 0 8px; }
+h4 { font-size: 12px; margin: 0 0 8px; }
 
 p { margin: 0 0 16px; font-size: 16px; }
-
-ul { line-height: 1.6; }
 
 a { color: var(--amber-soft); text-decoration-thickness: 2px; }
 a:hover { color: #ffe08a; }
 
-/* Pixel focus ring — always visible */
 :focus-visible {
   outline: 4px solid var(--amber);
   outline-offset: 2px;
@@ -85,22 +77,25 @@ a:hover { color: #ffe08a; }
 
 ::selection { background: var(--amber); color: var(--wood-950); }
 
-/* Pixel scrollbar (optional decoration, progressive enhancement) */
 @supports (scrollbar-color: red blue) {
-  html {
-    scrollbar-color: var(--wood-500) var(--wood-950);
-  }
+  html { scrollbar-color: var(--wood-500) var(--wood-950); }
 }
 
 /* --------------------------------------------------------------------------
-   Pixel building blocks
+   Fixed saloon backdrop (behind everything)
    -------------------------------------------------------------------------- */
-
-.pixel-frame {
-  border: 4px solid var(--wood-950);
-  box-shadow:
-    0 0 0 4px var(--wood-700),
-    8px 8px 0 0 rgba(0, 0, 0, 0.45);
+.saloon-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--wood-950);
+}
+.backdrop-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
 }
 
 /* --------------------------------------------------------------------------
@@ -121,15 +116,15 @@ a:hover { color: #ffe08a; }
 .skip-link:focus { left: 8px; top: 8px; }
 
 /* --------------------------------------------------------------------------
-   Header: dark wooden bar
+   Header
    -------------------------------------------------------------------------- */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 50;
   background: var(--wood-950);
-  border-bottom: 4px solid var(--wood-700);
-  box-shadow: 0 4px 0 0 rgba(0, 0, 0, 0.4);
+  border-bottom: 4px solid var(--wood-600);
+  box-shadow: 0 4px 0 0 rgba(0, 0, 0, 0.5);
 }
 
 .header-inner {
@@ -140,23 +135,22 @@ a:hover { color: #ffe08a; }
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
 }
 
 .logo { text-decoration: none; }
-
 .logo-badge {
   display: inline-block;
   font-size: 12px;
   color: var(--amber);
   background: var(--wood-900);
-  border: 4px solid var(--wood-700);
+  border: 4px solid var(--wood-600);
   box-shadow: 4px 4px 0 0 #000;
   padding: 8px 10px;
   line-height: 1;
 }
 .logo:hover .logo-badge { color: #ffe08a; border-color: var(--amber); }
 
+/* one row only from 1480 px; burger below */
 .main-nav ul {
   list-style: none;
   display: flex;
@@ -165,37 +159,28 @@ a:hover { color: #ffe08a; }
   margin: 0;
   padding: 0;
 }
-
 .main-nav a {
   display: block;
-  font-family: var(--font-pixel);
-  font-size: 10px;
-  line-height: 1.6;
-  padding: 8px 10px;
-  color: var(--sand-300);
+  font-size: 11px;
+  padding: 8px 8px;
+  color: var(--paper-dim);
   text-decoration: none;
   border: 4px solid transparent;
 }
 .main-nav a:hover {
   color: var(--amber);
   background: var(--wood-900);
-  border-color: var(--wood-700);
+  border-color: var(--wood-600);
 }
 
-.lang-switch {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
+.lang-switch { display: flex; gap: 6px; align-items: center; }
 .lang-switch .sep { color: var(--wood-500); }
-
 .lang-switch button {
   font-size: 10px;
-  line-height: 1.6;
   padding: 8px 10px;
-  color: var(--sand-400);
+  color: var(--paper-dim);
   background: var(--wood-900);
-  border: 4px solid var(--wood-700);
+  border: 4px solid var(--wood-600);
   box-shadow: 3px 3px 0 0 #000;
   cursor: pointer;
 }
@@ -207,19 +192,18 @@ a:hover { color: #ffe08a; }
 .lang-switch button:hover { border-color: var(--amber); }
 
 .burger {
-  display: none;
+  display: block;
   font-size: 10px;
-  line-height: 1.6;
-  color: var(--sand-300);
+  color: var(--paper-dim);
   background: var(--wood-900);
-  border: 4px solid var(--wood-700);
+  border: 4px solid var(--wood-600);
   box-shadow: 3px 3px 0 0 #000;
   padding: 8px 12px;
   cursor: pointer;
 }
 
 /* --------------------------------------------------------------------------
-   Layout
+   Content panels: solid dark wood, 4 px pixel borders, hard offset shadow
    -------------------------------------------------------------------------- */
 main {
   max-width: 1120px;
@@ -227,41 +211,25 @@ main {
   padding: 24px 16px 64px;
 }
 
+.pixel-panel {
+  background: var(--wood-900);
+  color: var(--paper);
+  border: 4px solid var(--wood-950);
+  box-shadow:
+    inset 0 0 0 4px var(--wood-700),
+    8px 8px 0 0 rgba(0, 0, 0, 0.55);
+}
+
 .section {
-  margin: 0 0 56px;
+  margin: 0 0 48px;
   padding: 24px;
   scroll-margin-top: 110px;
 }
 
-/* Worn-paper section panels with stepped pixel corners */
-.paper-panel {
-  background:
-    repeating-conic-gradient(var(--sand-300) 0% 25%, var(--sand-400) 0% 50%) 0 0 / 8px 8px,
-    var(--sand-300);
-  background-blend-mode: multiply;
-  color: var(--ink);
-  border: 4px solid var(--wood-950);
-  box-shadow:
-    inset 0 0 0 4px var(--sand-500),
-    8px 8px 0 0 rgba(0, 0, 0, 0.5);
-  position: relative;
+.paper-panel, .ledger-page, .plain-list li, .edu-list li {
+  background: var(--wood-800);
+  color: var(--paper);
 }
-
-/* stepped pixel corners (no border-radius anywhere) */
-.paper-panel::before,
-.paper-panel::after {
-  content: "";
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  background: var(--night-900);
-  pointer-events: none;
-}
-.paper-panel::before { top: -4px; left: -4px; }
-.paper-panel::after { bottom: -4px; right: -4px; }
-
-.paper-panel a { color: var(--saloon-red-deep); }
-.paper-panel a:hover { color: var(--wood-950); }
 
 /* --------------------------------------------------------------------------
    Wooden plank section headings with nail dots + pixel icon
@@ -281,14 +249,13 @@ main {
   position: relative;
   image-rendering: pixelated;
 }
-
 .plank-heading::before,
 .plank-heading::after {
   content: "";
   position: absolute;
   width: 4px;
   height: 4px;
-  background: var(--sand-400);
+  background: var(--paper-dim);
   box-shadow: 0 0 0 1px var(--wood-950);
   top: 6px;
 }
@@ -297,7 +264,7 @@ main {
 
 .plank-heading h1,
 .plank-heading h2 {
-  color: var(--sand-300);
+  color: var(--paper);
   text-shadow: 2px 2px 0 var(--wood-950);
 }
 
@@ -308,61 +275,48 @@ main {
   image-rendering: pixelated;
 }
 
-h3 { color: var(--wood-950); }
-.paper-panel h3 { text-shadow: 1px 1px 0 var(--sand-400); }
-
 /* --------------------------------------------------------------------------
-   HERO: pixel saloon scene behind a dark wooden text panel
+   HERO: hanging saloon sign above a dark text panel
    -------------------------------------------------------------------------- */
 .hero {
   position: relative;
-  overflow: hidden;
-  margin: 0 0 56px;
-  border: 4px solid var(--wood-950);
-  box-shadow: 8px 8px 0 0 rgba(0, 0, 0, 0.5);
-  background: var(--night-900);
+  margin: 0 0 48px;
+  padding: 24px 16px 0;
+  text-align: center;
 }
 
-/* The scene fills the right part of the hero so the text panel on the left
-   never covers the hanging sign (fix after the first visual check). */
-.hero-scene {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 38%;
+.hero-sign {
+  position: relative;
+  width: 160px;
+  margin: 0 auto 24px;
+  transform-origin: 80px 0;
+  animation: sign-swing 6s steps(24) infinite;
 }
-.scene-svg {
-  width: 100%;
-  height: 100%;
+.sign-svg {
   display: block;
+  width: 100%;
   image-rendering: pixelated;
 }
-
 .sign-word {
-  font-family: var(--font-pixel);
-  font-size: 13px;
-  line-height: 26px;
-  text-align: center;
+  position: absolute;
+  top: 24px;
+  left: 26px;
+  width: 108px;
+  height: 24px;
+  display: block;
+  font-size: 12px;
+  line-height: 24px;
   color: var(--amber);
   text-shadow: 2px 2px 0 var(--wood-950);
-  width: 114px;
-  height: 26px;
   overflow: hidden;
   white-space: nowrap;
 }
 
-/* gentle swing of the hanging sign */
-.sign-swing {
-  transform-origin: 160px 52px;
-  animation: sign-swing 6s steps(24) infinite;
-}
 @keyframes sign-swing {
   0%, 100% { transform: rotate(-2deg); }
   50% { transform: rotate(2deg); }
 }
 
-/* marquee bulbs chase */
 .b1, .b3, .b5, .b7 { animation: bulb 1.2s steps(1) infinite; }
 .b2, .b4, .b6, .b8 { animation: bulb 1.2s steps(1) infinite 0.6s; }
 @keyframes bulb {
@@ -370,7 +324,6 @@ h3 { color: var(--wood-950); }
   50% { opacity: 0.25; }
 }
 
-/* neon flicker (triggered by js/scene.js) */
 .neon { opacity: 1; }
 .neon.is-flicker { animation: neon-flicker 0.35s steps(2) 2; }
 @keyframes neon-flicker {
@@ -378,78 +331,27 @@ h3 { color: var(--wood-950); }
   50% { opacity: 0.2; }
 }
 
-/* twinkling stars */
-.s1 { animation: twinkle 1.6s steps(1) infinite; }
-.s2 { animation: twinkle 2.1s steps(1) infinite 0.5s; }
-.s3 { animation: twinkle 2.6s steps(1) infinite 1s; }
-@keyframes twinkle {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
-}
-
-/* lantern glow pulse */
-.lantern-glow { animation: glow 2.4s steps(4) infinite; }
-@keyframes glow {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
-}
-
-/* swinging half-doors */
-.swing-doors {
-  transform-origin: 161px 120px;
-  animation: doors 4s steps(12) infinite;
-}
-@keyframes doors {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(3deg); }
-  75% { transform: rotate(-3deg); }
-}
-
-/* tumbleweed crossing the ground every ~12s */
-.tumbleweed {
-  animation: tumble 12s linear infinite;
-  transform-origin: center;
-}
-@keyframes tumble {
-  0% { transform: translate(-10px, 138px) rotate(0deg); opacity: 1; }
-  48% { opacity: 1; }
-  52% { transform: translate(330px, 138px) rotate(1440deg); opacity: 0; }
-  100% { transform: translate(330px, 138px) rotate(1440deg); opacity: 0; }
-}
-
-/* hero text panel */
 .hero-panel {
-  position: relative;
-  z-index: 1;
-  max-width: 40%;
-  min-width: 360px;
-  margin: 48px 24px;
+  max-width: 640px;
+  margin: 0 auto;
   padding: 24px;
-  background: rgba(36, 24, 17, 0.94);
-  border: 4px solid var(--wood-700);
-  box-shadow:
-    inset 0 0 0 4px var(--wood-950),
-    8px 8px 0 0 rgba(0, 0, 0, 0.55);
+  text-align: left;
+  background: var(--wood-900);
 }
-
-.hero-panel h1 { color: var(--amber); text-shadow: 3px 3px 0 var(--wood-950); margin-bottom: 12px; }
+.hero-panel h1 { color: var(--amber); text-shadow: 3px 3px 0 var(--wood-950); }
 .hero-panel .role {
-  font-family: var(--font-pixel);
-  font-size: 10px;
-  line-height: 1.8;
-  color: var(--sand-300);
+  font-size: 12px;
+  color: var(--paper-dim);
   margin-bottom: 16px;
 }
-.hero-panel p { color: var(--paper-text); }
 .hero-panel .btn { margin-top: 8px; }
 
 /* --------------------------------------------------------------------------
-   Buttons: chunky pixel buttons
+   Buttons
    -------------------------------------------------------------------------- */
 .btn {
   display: inline-block;
   font-size: 10px;
-  line-height: 1.6;
   padding: 12px 16px;
   color: var(--wood-950);
   background: var(--amber);
@@ -461,25 +363,11 @@ h3 { color: var(--wood-950); }
 }
 .btn:hover { background: var(--amber-soft); color: var(--wood-950); }
 .btn:active { transform: translate(0, 2px); box-shadow: 4px 2px 0 0 #000; }
-.btn:focus-visible { outline: 4px solid var(--sand-300); outline-offset: 2px; }
+.btn:focus-visible { outline: 4px solid var(--paper-dim); outline-offset: 2px; }
 
 /* --------------------------------------------------------------------------
-   About
+   About / generic lists
    -------------------------------------------------------------------------- */
-.about-grid {
-  display: grid;
-  grid-template-columns: 220px 1fr;
-  gap: 24px;
-  align-items: start;
-}
-.about-photo {
-  width: 100%;
-  border: 4px solid var(--wood-950);
-  box-shadow: 6px 6px 0 0 var(--wood-700);
-  background: var(--sand-500);
-  image-rendering: pixelated;
-}
-
 .edu-list,
 .plain-list {
   list-style: none;
@@ -490,12 +378,10 @@ h3 { color: var(--wood-950); }
 .plain-list li {
   padding: 10px 12px;
   margin-bottom: 10px;
-  background: var(--sand-300);
   border: 4px solid var(--wood-950);
-  box-shadow: 4px 4px 0 0 var(--wood-700);
-  color: var(--ink);
+  box-shadow: 4px 4px 0 0 rgba(0, 0, 0, 0.45);
 }
-.edu-list li { border-left-width: 12px; border-left-color: var(--saloon-red-deep); }
+.edu-list li { border-left-width: 12px; border-left-color: var(--saloon-red); }
 .plain-list a { font-family: var(--font-pixel); font-size: 10px; }
 
 /* --------------------------------------------------------------------------
@@ -504,10 +390,8 @@ h3 { color: var(--wood-950); }
 .ledger-page {
   padding: 16px;
   margin-bottom: 20px;
-  background: var(--sand-300);
   border: 4px solid var(--wood-950);
-  box-shadow: 6px 6px 0 0 var(--wood-700);
-  color: var(--ink);
+  box-shadow: 6px 6px 0 0 rgba(0, 0, 0, 0.5);
   position: relative;
 }
 .ledger-page::before {
@@ -520,15 +404,16 @@ h3 { color: var(--wood-950); }
   height: 8px;
   background: var(--wood-950);
 }
-.ledger-page .meta {
+.ledger-page .meta,
+.project-card .meta {
   font-size: 12px;
-  color: var(--saloon-red-deep);
+  color: var(--paper-dim);
 }
 .ledger-page ul { padding-left: 20px; margin: 0 0 12px; }
-.ledger-page .note { font-size: 12px; color: var(--wood-700); }
+.ledger-page .note { font-size: 12px; color: var(--paper-dim); }
 
 /* --------------------------------------------------------------------------
-   Skills: pixel tags / bullet-cartridge chips
+   Skills: bullet-cartridge chips
    -------------------------------------------------------------------------- */
 .skill-group { margin-bottom: 24px; }
 .skill-group ul {
@@ -543,15 +428,13 @@ h3 { color: var(--wood-950); }
 .chip {
   display: inline-block;
   font-size: 10px;
-  line-height: 1.6;
   padding: 8px 12px 8px 18px;
   position: relative;
-  color: var(--wood-950);
-  background: var(--sand-400);
+  color: var(--paper);
+  background: var(--wood-800);
   border: 4px solid var(--wood-950);
-  box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.4);
+  box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.45);
 }
-/* cartridge tip */
 .chip::before {
   content: "";
   position: absolute;
@@ -564,8 +447,46 @@ h3 { color: var(--wood-950); }
 }
 
 /* --------------------------------------------------------------------------
-   Projects: wanted-poster cards
+   Projects: featured work + wanted-poster cards + search
    -------------------------------------------------------------------------- */
+.featured { margin-bottom: 24px; }
+.featured-heading { color: var(--paper); margin: 0 0 12px; }
+.featured-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+.featured-card {
+  padding: 16px;
+  background: var(--wood-800);
+  border: 4px solid var(--wood-950);
+  box-shadow:
+    inset 0 0 0 4px var(--wood-600),
+    6px 6px 0 0 rgba(0, 0, 0, 0.5);
+}
+.featured-card h4 { color: var(--amber); }
+.featured-card p { font-size: 14px; }
+
+.featured-media {
+  border: 4px solid var(--wood-950);
+  box-shadow: inset 0 0 0 2px var(--wood-600);
+  margin-bottom: 12px;
+  background: var(--night);
+}
+.featured-media img,
+.featured-media video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #ffffff;
+}
+.featured-media figcaption {
+  font-size: 13px;
+  color: var(--paper-dim);
+  padding: 6px 8px;
+}
+.featured-media { margin: 0 0 12px; }
+
 .project-search {
   display: flex;
   flex-wrap: wrap;
@@ -573,31 +494,30 @@ h3 { color: var(--wood-950); }
   align-items: center;
   padding: 16px;
   margin-bottom: 24px;
-  background: var(--wood-900);
+  background: var(--wood-800);
   border: 4px solid var(--wood-950);
   box-shadow: 6px 6px 0 0 rgba(0, 0, 0, 0.5);
-  color: var(--paper-text);
 }
-.project-search label { font-size: 10px; width: 100%; }
+.project-search label { font-size: 10px; width: 100%; color: var(--paper); }
 .project-search input {
   flex: 1 1 220px;
   padding: 10px 12px;
   font-family: var(--font-mono);
   font-size: 16px;
-  color: var(--ink);
-  background: var(--sand-300);
+  color: var(--paper);
+  background: var(--wood-950);
   border: 4px solid var(--wood-950);
+  box-shadow: inset 0 0 0 2px var(--wood-600);
 }
+.project-search input::placeholder { color: var(--paper-dim); }
 .search-message {
   width: 100%;
   margin: 0;
-  font-family: var(--font-mono);
   font-size: 16px;
-  color: var(--saloon-red);
+  color: var(--amber-soft);
   font-weight: 700;
   min-height: 1.6em;
 }
-.project-search .search-message { color: var(--saloon-red); }
 
 .project-grid {
   display: grid;
@@ -608,30 +528,27 @@ h3 { color: var(--wood-950); }
 .project-card {
   position: relative;
   padding: 24px 16px 16px;
-  background:
-    repeating-conic-gradient(var(--sand-300) 0% 25%, var(--sand-400) 0% 50%) 0 0 / 8px 8px,
-    var(--sand-300);
-  background-blend-mode: multiply;
-  color: var(--ink);
+  background: var(--wood-800);
+  color: var(--paper);
   border: 4px solid var(--wood-950);
-  box-shadow: 6px 6px 0 0 rgba(0, 0, 0, 0.5);
+  box-shadow:
+    inset 0 0 0 2px var(--wood-600),
+    6px 6px 0 0 rgba(0, 0, 0, 0.5);
   display: flex;
   flex-direction: column;
 }
-/* torn pixel edges */
 .project-card::before,
 .project-card::after {
   content: "";
   position: absolute;
   width: 8px;
   height: 8px;
-  background: var(--night-900);
+  background: var(--wood-950);
   pointer-events: none;
 }
 .project-card::before { top: -4px; left: -4px; }
 .project-card::after { bottom: -4px; right: -4px; }
 
-/* nail at the top */
 .poster-nail {
   position: absolute;
   top: 6px;
@@ -639,20 +556,13 @@ h3 { color: var(--wood-950); }
   margin-left: -4px;
   width: 8px;
   height: 8px;
-  background: var(--sand-400);
+  background: var(--paper-dim);
   box-shadow: 0 0 0 2px var(--wood-950);
 }
 
-.project-card .meta { font-size: 12px; color: var(--saloon-red-deep); }
-.project-card .tags {
-  margin-top: auto;
-  padding-top: 12px;
-}
-.project-card .tags .chip { background: var(--sand-300); }
-.project-card .btn {
-  align-self: flex-start;
-  margin-top: 12px;
-}
+.project-card h4 { color: var(--amber); }
+.project-card .tags { margin-top: auto; padding-top: 12px; }
+.project-card .btn { align-self: flex-start; margin-top: 12px; }
 
 /* --------------------------------------------------------------------------
    Contact
@@ -660,48 +570,29 @@ h3 { color: var(--wood-950); }
 .contact-links { display: flex; gap: 16px; flex-wrap: wrap; }
 
 /* --------------------------------------------------------------------------
-   Footer: pixel ground strip with sand + cactus
+   Footer
    -------------------------------------------------------------------------- */
 .site-footer {
   background: var(--wood-950);
-  border-top: 4px solid var(--wood-700);
-  padding: 0 16px 24px;
+  border-top: 4px solid var(--wood-600);
+  padding: 16px;
   text-align: center;
-  color: var(--sand-400);
+  color: var(--paper-dim);
 }
-
-.footer-ground {
-  height: 28px;
-  background:
-    repeating-linear-gradient(90deg,
-      var(--sand-500) 0 28px, var(--sand-400) 28px 32px);
-  border-bottom: 4px solid var(--wood-950);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-.footer-cactus {
-  width: 24px;
-  height: 28px;
-  image-rendering: pixelated;
-  transform: translateY(-4px);
-}
-
 .footer-links {
   display: flex;
   justify-content: center;
   gap: 24px;
   flex-wrap: wrap;
-  margin: 16px 0 8px;
+  margin-bottom: 8px;
 }
 .footer-links a {
   font-family: var(--font-pixel);
   font-size: 10px;
-  color: var(--sand-300);
+  color: var(--paper-dim);
 }
 .footer-links a:hover { color: var(--amber); }
-
-.site-footer p { font-size: 12px; margin: 0; color: var(--sand-400); }
+.site-footer p { font-size: 12px; margin: 0; }
 
 /* --------------------------------------------------------------------------
    Privacy page
@@ -709,56 +600,109 @@ h3 { color: var(--wood-950); }
 .privacy-page { max-width: 760px; }
 
 /* --------------------------------------------------------------------------
+   Backdrop scene animations (CSS only, steps()); classes sl-* belong to the
+   generated saloon interior in index.html
+   -------------------------------------------------------------------------- */
+.saloon-backdrop g { transform-box: fill-box; }
+
+.sl-lamp { animation: sl-flicker 2.2s steps(3) infinite; }
+.sl-lamp.l2 { animation-duration: 2.9s; animation-delay: 0.7s; }
+.sl-flame { animation: sl-flicker 1.4s steps(2) infinite; }
+@keyframes sl-flicker { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+
+.sl-glow { animation: sl-glow 2.6s steps(4) infinite; }
+.sl-glow.g2 { animation-delay: 0.9s; }
+@keyframes sl-glow { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+.sl-fan { transform-origin: center; animation: sl-fan 0.8s steps(4) infinite; }
+@keyframes sl-fan { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.2); } }
+
+.sl-polish { animation: sl-polish 1.6s steps(4) infinite; }
+@keyframes sl-polish {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-1px, -1px); }
+  50% { transform: translate(-2px, 0); }
+  75% { transform: translate(-1px, 1px); }
+}
+
+.sl-keys { animation: sl-keys 0.6s steps(2) infinite; }
+@keyframes sl-keys { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1px); } }
+
+/* two cowboys talk: they lean in turn, speech bubbles alternate */
+.sl-cowboy-a { animation: sl-nod-a 6s steps(6) infinite; }
+.sl-cowboy-b { animation: sl-nod-b 6s steps(6) infinite; }
+@keyframes sl-nod-a { 0%, 40%, 100% { transform: translateY(0); } 10%, 30% { transform: translateY(-1px); } }
+@keyframes sl-nod-b { 0%, 50%, 100% { transform: translateY(0); } 60%, 80% { transform: translateY(-1px); } }
+.sl-bubble-a { animation: sl-bubble-a 6s steps(1) infinite; }
+.sl-bubble-b { animation: sl-bubble-b 6s steps(1) infinite; }
+@keyframes sl-bubble-a { 0%, 40% { opacity: 1; } 45%, 100% { opacity: 0; } }
+@keyframes sl-bubble-b { 0%, 50% { opacity: 0; } 55%, 90% { opacity: 1; } 95%, 100% { opacity: 0; } }
+
+/* cigar and pipe smoke rises in pixel puffs */
+.sl-smoke { opacity: 0; animation: sl-smoke 3s steps(6) infinite; }
+.sl-smoke.s2 { animation-delay: 1s; }
+.sl-smoke.s3 { animation-delay: 2s; }
+.sl-smoke.p { animation-duration: 3.6s; }
+@keyframes sl-smoke {
+  0% { transform: translate(0, 0); opacity: 0.7; }
+  50% { transform: translate(2px, -8px); opacity: 0.4; }
+  100% { transform: translate(-1px, -16px); opacity: 0; }
+}
+
+.sl-doors { transform-origin: center; animation: sl-doors 5s steps(5) infinite; }
+@keyframes sl-doors { 0%, 70%, 100% { transform: scaleX(1); } 80% { transform: scaleX(0.85); } 90% { transform: scaleX(0.95); } }
+
+.sl-tail { transform-origin: top center; animation: sl-tail 2s steps(4) infinite; }
+@keyframes sl-tail { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-25deg); } }
+
+/* the sleeping dog's zzz */
+.sl-z { opacity: 0; animation: sl-z 4s steps(4) infinite; }
+.sl-z.z2 { animation-delay: 2s; }
+@keyframes sl-z { 0% { transform: translate(0, 0); opacity: 0; } 25% { opacity: 0.8; } 100% { transform: translate(3px, -8px); opacity: 0; } }
+
+.sl-dust { animation: sl-dust 8s steps(8) infinite; }
+.sl-dust.d2 { animation-duration: 10s; animation-delay: 2s; }
+.sl-dust.d3 { animation-duration: 12s; animation-delay: 4s; }
+@keyframes sl-dust { 0%, 100% { transform: translate(0, 0); opacity: 0.7; } 50% { transform: translate(4px, 10px); opacity: 0.3; } }
+
+/* --------------------------------------------------------------------------
    Responsive
    -------------------------------------------------------------------------- */
-/* Nine nav links in the pixel font do not fit in one row below ~1480 px (the Kazakh labels are the longest),
-   so the burger menu takes over there (it wrapped onto a second row before). */
 @media (max-width: 1479px) {
-  .burger { display: block; }
-
+  /* burger menu handles navigation below 1480 px */
   .main-nav {
     display: none;
     width: 100%;
     flex-basis: 100%;
-    order: 10;
   }
   .main-nav.is-open { display: block; }
   .main-nav ul { flex-direction: column; padding: 8px 0 16px; }
   .main-nav a { padding: 10px 12px; }
 }
 
+@media (min-width: 1480px) {
+  .burger { display: none; }
+}
+
 @media (max-width: 767px) {
-  /* scene as a band on top, the text panel below it */
-  .hero-scene { position: relative; left: 0; height: 220px; }
-  .hero-panel { min-width: 0; }
-
-  .about-grid { grid-template-columns: 1fr; }
   .about-photo { max-width: 240px; }
-
-  .hero-panel { margin: 32px 12px; max-width: none; }
+  .hero-panel { padding: 16px; }
   h1 { font-size: 18px; }
-
-  /* simplify the scene: hide far layers and small props, keep sign + saloon */
-  .mesa-far,
-  .mesa-near,
-  .tumbleweed,
-  .cactus,
-  .hat,
-  .barrel { display: none; }
+  .featured-grid { grid-template-columns: 1fr; }
+  .project-grid { grid-template-columns: 1fr; }
+  /* the backdrop SVG scales (preserveAspectRatio slice) and never overflows */
+  .saloon-backdrop { position: fixed; }
 }
 
 /* --------------------------------------------------------------------------
-   Reduced motion: the scene freezes
+   Reduced motion: the whole saloon freezes
    -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .sign-swing,
+  .hero-sign,
   .b1, .b2, .b3, .b4, .b5, .b6, .b7, .b8,
-  .s1, .s2, .s3,
-  .lantern-glow,
-  .swing-doors,
-  .tumbleweed,
-  .neon.is-flicker {
+  .neon.is-flicker,
+  .saloon-backdrop * {
     animation: none !important;
   }
   .btn:active { transform: none; }

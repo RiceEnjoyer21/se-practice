@@ -24,7 +24,7 @@ js/search.js        client-side project search
 lang/kk.js          Kazakh texts
 lang/ru.js          Russian texts
 lang/en.js          English texts (fallback)
-img/photo.jpg       add your photo here yourself
+img/                empty (no raster images are used anywhere)
 fonts/              put the "Press Start 2P" webfont here (see Licences)
 README.md           this file
 AGENTS.md           scope and conventions for future AI agents
@@ -50,7 +50,8 @@ python -m http.server 8000
    `index.html`, `privacy.html`, `.htaccess`).
 3. Make sure `.htaccess` was uploaded (hidden files are sometimes skipped by
    FTP tools) — it redirects HTTP visitors to HTTPS.
-4. Add `img/photo.jpg` before going live, so the About section shows the photo.
+4. If you want the pixel headings, upload `fonts/PressStart2P-Regular.ttf`
+   (SIL OFL 1.1) and `fonts/OFL.txt`; until then a monospace fallback is used.
 5. Visit your domain over HTTPS and check both pages in all three languages.
 
 ## Licences and content notes
@@ -63,3 +64,13 @@ python -m http.server 8000
   projects by Orynbassar Abylaikhan; do not reuse the texts without permission.
 - No personal data (phone, e-mail, student ID, grades, date of birth, address)
   is published anywhere on the site, by design.
+
+## Saloon backdrop and media
+
+- The saloon interior behind both pages is an inline SVG generated from ASCII pixel maps by
+  `tsis-01/design/gen_saloon.py` (run `python gen_saloon.py saloon.svg`, then paste the `<svg
+  class="backdrop-svg">` element into `index.html` and `privacy.html`). Its animations are the
+  `sl-*` rules in `css/style.css`; all of them stop under `prefers-reduced-motion`.
+- `media/hvac-td3-day.webp` (226 KB) is my own HVAC simulation animation, converted from a 2.2 MB
+  GIF. `media/md-ubiquitin.mp4` (2.5 MB) is my own molecular dynamics video; it uses
+  `preload="none"`, so it is downloaded only when the visitor presses Play.

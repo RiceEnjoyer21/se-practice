@@ -155,7 +155,10 @@ language version exists (`n/a` for an image without text).
 | Interests & Plans sections | yes | yes | yes | My own text; owner: me | Own work |
 | Contact section (GitHub, LinkedIn links) | yes | yes | yes | My own profiles | Own accounts |
 | Privacy Statement page | yes | yes | yes | My own text; owner: me | Own work |
-| Photo of me on Charles Bridge, Prague (About section) | n/a | n/a | n/a | My own photo, taken during my academic mobility; photographer: a friend | The friend who took it agreed to publication; only I am in the photo; EXIF metadata removed |
+| Photo of me on Charles Bridge, Prague | n/a | n/a | n/a | My own photo, taken by a friend during my academic mobility | Used at CP3, removed in the third design iteration (see §3.2); not on the released site |
+| Saloon interior backdrop (pixel-art SVG, animated with CSS) on both pages | n/a | n/a | n/a | Drawn as ASCII pixel maps and generated into SVG with a script by Claude Code (Opus 5.5) at my request; no reference image copied; owner: me | Own work (AI-assisted); no third-party art |
+| HVAC animation `media/hvac-td3-day.webp` (Featured work) | yes (alt) | yes (alt) | yes (alt) | My own output from my AlphaCenter HVAC project (`building_td3_day.gif`), converted to WebP 640×360 | Own work; task project, not under NDA |
+| MD video `media/md-ubiquitin.mp4` (Featured work) | yes (label) | yes (label) | yes (label) | My own molecular dynamics visualisation | Own work |
 | Pixel font | n/a | n/a | n/a | TODO: chosen at CP2 (must support Kazakh letters) | TODO: licence (e.g. SIL OFL 1.1), self-hosted |
 | External links: github.com/RiceEnjoyer21 (2 repos), github.com/BAITC-Hacks (2 hackathon repos), github.com/zhaqsylyqq/resume_analyzer | n/a | n/a | n/a | GitHub repositories; owners: me, the hackathon organisation, my teammate | Public repositories, linked not copied; the teammate's repo is a team project I worked on |
 | External link: linkedin.com/in/old-rice-73820a343 | n/a | n/a | n/a | My LinkedIn profile | Own account |
@@ -171,7 +174,7 @@ language version exists (`n/a` for an image without text).
 | Previous school (KGU Lyceum No. 71) | public | Required content; a school name identifies no one by itself |
 | GitHub and LinkedIn profiles | public | Professional contact channels I control and can close |
 | Completed subjects | public | Listed by name only, without any grade |
-| Photo of myself | public | A recruiter can match the profile to a face; only I am in it, no home or school location is visible, EXIF (GPS) metadata is stripped |
+| Photo of myself | omitted | Published at CP3 (compressed, EXIF stripped), then removed: at 220 px it looked low quality, and the site does not need a face; a pixel avatar may replace it later |
 | Phone number | omitted | Forbidden by the brief; not needed when LinkedIn and GitHub exist |
 | Personal e-mail and university e-mail | omitted | Spam and phishing risk; LinkedIn is enough for contact |
 | Telegram | omitted | Could expose my phone number; not a professional channel |
@@ -354,7 +357,7 @@ looked.
 
 | Looked for | What I found and removed |
 | --- | --- |
-| Unused code | Listed every file of the export and opened each config file. Removed the leftovers of the Bolt.new Vite starter: `.gitignore` (Vite template), the empty `public/` folder, `.bolt/` (platform metadata, `"template": "vite"`), the empty `.gitkeep` files. In `index.html` removed `focusable="false"` from a `<div>` (an SVG-only attribute, invalid on a div). |
+| Unused code | Third iteration: the export again brought `.bolt/`, `.gitignore`, `package-lock.json`, `public/`, `.gitkeep` files (removed again), `img/photo.jpg` was no longer referenced (removed), and the CSS of the two replaced SVG illustrations (`.featured-svg`, `.setpoint`, `.win-lit`, `.thermo-mercury`, `.aa`) and of the old backdrop was deleted with them. First iteration: listed every file of the export and opened each config file. Removed the leftovers of the Bolt.new Vite starter: `.gitignore` (Vite template), the empty `public/` folder, `.bolt/` (platform metadata, `"template": "vite"`), the empty `.gitkeep` files. In `index.html` removed `focusable="false"` from a `<div>` (an SVG-only attribute, invalid on a div). |
 | Placeholder text | `grep -rniE "lorem|ipsum|john doe|jane|example\.com|todo|your name"` over `site/` (html, js, md): none found. |
 | Fabricated claims | Read every text in `lang/en.js` against my CV and the prompt; checked every number (5-zone, 21–24%, 18 simulations, 11 error types, 75% → 89%, BLEU 44.4, 53K pairs): all come from my CV, none invented. The HackAlem AI Guinness record is stated as the event's record. None found. |
 | Exposed secrets | `grep` for e-mail addresses and phone-like numbers over `site/`: only an SVG `viewBox` matched; no keys, tokens or passwords; checker W2 and W3 PASS. None found. |

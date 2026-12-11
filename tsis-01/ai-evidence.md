@@ -246,21 +246,74 @@ Nothing about the content, languages, search, menu or privacy behaviour changed.
 
 | | |
 | --- | --- |
-| Phase (planning / implementation / testing / debugging / refactoring / review) | |
-| Tool and model | |
-| Date | |
-| Context given (files, requirements, constraints) | |
+| Phase (planning / implementation / testing / debugging / refactoring / review) | implementation |
+| Tool and model | Bolt.new (free plan), agent mode "Bolt Agent Standard"; model not displayed |
+| Date | 2026-12-11 |
+| Context given (files, requirements, constraints) | The project after Exchange 2 open in Bolt.new; what must stay (ids, i18n keys, scripts, font, privacy rules); the readability defect I saw on my phone (meta text on the sand checkerboard); the header fix made after CP3 (burger below 1480 px), so the export would not undo it; the rule that no starter files may come back. |
 
 ### Prompt
 
 ```text
-(paste here)
+Second redesign. Keep everything that works: section ids, data-i18n keys and texts, js/i18n.js, js/search.js, js/menu.js behaviour, the content, privacy rules, the Press Start 2P @font-face (fonts/PressStart2P-Regular.ttf), no npm, no CDN, no external images. Change the presentation as follows.
+
+1. BACKGROUND: THE INSIDE OF A SALOON, FIXED BEHIND THE WHOLE PAGE
+- Replace the outdoor hero scene with one large pixel-art scene of the INSIDE of a western saloon at night, drawn by you as inline SVG on a small grid (shape-rendering="crispEdges", aria-hidden="true"), placed in a position: fixed layer behind all content (it stays still while the page scrolls; z-index below everything).
+- Warm dark palette: dark wood browns, deep plum shadows, amber lamp light. Details, as many as you can draw: a long bar counter with stools, shelves of bottles behind the bar, a big mirror, hanging oil lamps, a ceiling fan, a piano in the corner, round tables with chairs, a poker table with cards and chips, a mounted pair of horns, a "WANTED" poster (blank, no faces), a dart board, swinging doors with moonlight behind them, a sleeping dog, a cat on the bar.
+- People as small pixel silhouettes (no real or game characters): a bartender polishing a glass, two cowboys at a table talking (their heads/hands move a little), a poker player, a piano player.
+- Animations (CSS only, steps() timing, transform/opacity): smoke rising in pixel puffs from a cigar and a pipe; lamp light flickering; the fan turning; the bartender's arm moving; speech bubbles with "..." and "!" appearing in turn over the talking cowboys; the swinging doors swaying; the cat's tail moving; dust specks floating in the lamp light.
+- prefers-reduced-motion: reduce -> every animation stops, the scene stays static.
+- On phones keep the scene but scale it to cover the screen; no horizontal scrolling.
+
+2. READABILITY OVER THE SCENE
+- All content sits on solid dark-wood panels (no checkerboard pattern behind text), 4 px pixel borders, hard offset shadow.
+- Body text #f3e5c8-ish on dark wood; every text/background pair >= 4.5:1, including small meta lines (dates, "team of 3", tags) - no red or brown text on sand/brown backgrounds.
+
+3. HERO
+- No photo and no outdoor scene. The hero is a dark panel with my name, role, intro and the "See projects" button, plus the hanging saloon sign with the i18n key hero.sign (chasing marquee bulbs, gentle swing) above the panel.
+
+4. ABOUT
+- Remove the photo and img/photo.jpg completely (no <img> in About). Keep the bio, education and coursework.
+
+5. FEATURED WORK
+- Inside #projects, above the search form, add a "Featured work" row with two larger cards: "HVAC control with deep RL" and "Molecular dynamics digital twin". Each has a pixel-framed media box (an animated pixel illustration drawn in SVG: a building with a thermometer and a moving setpoint line for HVAC; a wobbling pixel protein ribbon for MD), a 2-line description using the existing texts, and tags. New texts go into all three lang files with new keys (featured.heading, featured.hvac.title, featured.hvac.desc, featured.md.title, featured.md.desc) in Kazakh, Russian and English.
+
+6. HEADER (keep this fix)
+- Header max-width 1600 px; the nine nav links stay in one row only from 1480 px; below 1480 px the burger menu is used (the Kazakh labels are long).
+
+7. DO NOT add package.json, package-lock.json, .gitignore, public/ or any other starter file. Keep the HTML valid (no focusable attribute on div elements), keep all alt texts, aria attributes and the skip link. Update AGENTS.md (design conventions). Output all changed files completely.
 ```
 
 ### Response
 
 ```text
-(paste here)
+Now the big pass: new fixed saloon-interior backdrop, hero sign, featured work, dark wood panels, and the 1480px header breakpoint. Starting with the language keys and the two pages.
+
+
+8
+0123456789
+actions taken
+All checks pass. One cleanup: the README still tells you to add img/photo.jpg, which the redesign removed — updating that.
+
+
+Edited
+README.md
+Redesign portfolio with saloon theme
+Version 3 at Dec 11 8:48 PM
+
+Bookmark
+
+Publish site
+The second redesign is complete and verified — all translation keys (including the five new "Featured work" keys) exist in Kazakh, Russian and English, both pages have exactly one h1, and there are no raster images or invalid focusable attributes anywhere.
+
+What changed:
+
+The backdrop is now the inside of a saloon: a large, detailed pixel SVG — bar counter with stools, two shelves of colourful bottles, a big mirror, flickering oil lamps, a turning ceiling fan, a piano with a player, a poker table with cards and chips, mounted horns, a blank WANTED poster, a dart board, swinging doors with moonlight behind them, a sleeping dog, and a cat on the bar — fixed behind the whole page while it scrolls. Pixel-silhouette patrons come alive: the bartender polishes a glass, two cowboys talk with alternating "..." and "!" speech bubbles, cigar and pipe smoke rises, and dust drifts through the lamplight. Everything freezes under reduced-motion and the scene simply scales to cover phones.
+Readability: all content sits on solid dark-wood panels with 4 px pixel borders and hard shadows; body text is warm cream on dark brown, and meta lines (dates, team sizes, tags) use the soft sand tone — no red or brown text on light backgrounds.
+Hero: no photo, no outdoor scene — just the swinging sign with chasing marquee bulbs and the translated "SALOON"/"САЛУН" word above a dark panel with your name, role, intro and the See projects button.
+About: the photo is gone entirely.
+Featured work: two larger cards at the top of Projects, each with an animated pixel illustration — a building with a glowing window cycle, moving thermometer and stepping setpoint line for HVAC; a wobbling protein ribbon of green pixel beads for the molecular dynamics work — plus two-line descriptions and tags.
+Header: the nine links stay on one row only from 1480 px wide; below that the burger menu takes over, which keeps the long Kazakh labels comfortable.
+The font file (fonts/PressStart2P-Regular.ttf plus fonts/OFL.txt) is still yours to add — until then the monospace fallback shows.
 ```
 
 ### My evaluation

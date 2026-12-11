@@ -127,6 +127,14 @@ window.I18N.en = {
   "proj4.t2": "Stable-Baselines3",
   "proj4.t3": "Reinforcement Learning",
 
+  "featured.heading": "Featured work",
+  "featured.hvac.title": "HVAC control with deep RL",
+  "featured.hvac.desc": "SAC, PPO and TD3 agents with a custom reward for a 5-zone office in EnergyPlus; residual agents cut energy 21–24% vs. the baseline over a test year.",
+  "featured.md.title": "Molecular dynamics digital twin",
+  "featured.md.desc": "Molecular dynamics stress tests of the protein angiogenin H13A with GROMACS; 18 simulations that each change one condition (temperature, pressure, salts, pH, urea, ethanol).",
+  "featured.hvac.alt": "Animation of one simulated day: the standard controller and the TD3 residual agent side by side, with zone temperatures and HVAC electricity use.",
+  "featured.md.label": "Video: molecular dynamics trajectory of the protein ubiquitin.",
+
   "act.heading": "Activities",
   "act1": "Decentrathon 6.0 hackathon — participant (team project Qazaq Loc QA).",
   "act2": "HackAlem AI hackathon — participant. The event set the Guinness World Records title for \"Most Participants in an Agentic AI Hackathon\".",

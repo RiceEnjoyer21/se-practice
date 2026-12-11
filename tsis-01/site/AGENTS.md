@@ -26,25 +26,29 @@ Validate markup with the W3C validator (https://validator.w3.org/) — target is
   through `data-i18n` / `data-i18n-attr` attributes. The HTML holds no visible
   text of its own except as a fallback. New texts go into ALL THREE language
   files (kk, ru, en) with the same key; English is the fallback for missing keys.
-- `js/i18n.js` picks the language: `?lang=` URL param > localStorage key
-  `"lang"` > browser language > `"en"`. It must not reload the page, must set
-  `<html lang>`, `<title>`, meta description, update `?lang=` with
-  `history.replaceState`, and keep working if localStorage throws.
+- Header: max-width 1600 px. The nine nav links stay in one row only from
+  1480 px; below 1480 px the nav collapses into the burger (Kazakh labels are
+  long) — `aria-expanded`, `aria-controls`, closes after a link click.
 - Links between the two pages keep the current language (via `?lang=`,
   handled by i18n.js).
-- Styling is CSS only, pixel-art flavour: a pixel-art western town at night —
-  deep indigo/navy sky, dusty purple mesas, warm sand ground, wood browns, with
-  glowing amber (#ffb000-ish) and saloon-red neon accents plus a small cactus
-  green. Crisp edges only: `shape-rendering="crispEdges"` on inline SVG, 4 px
-  hard stepped borders, hard offset shadows, `image-rendering: pixelated`; no
-  blur, no rounded corners, no gradients except the stepped sky. Every
-  text/background pair >= 4.5:1, visible amber pixel focus outlines,
-  skip-to-content link, `prefers-reduced-motion` respected (all animations
-  stop).
-- Decorative graphics are inline SVG drawn on a small grid (hero saloon scene,
-  plank-heading icons, footer cactus), always `aria-hidden="true"
-  focusable="false"`; `js/scene.js` only randomizes the neon flicker timing.
-  All animation is CSS transform/opacity with `steps()` timing.
+- Styling is CSS only, pixel-art flavour: the inside of a western saloon at
+  night. A large decorative inline SVG of the saloon interior (bar, shelves of
+  bottles, mirror, oil lamps, ceiling fan, piano, poker table, mounted horns,
+  blank WANTED poster, dart board, swinging doors with moonlight, sleeping dog,
+  cat on the bar, pixel silhouette people, smoke, dust) sits in a
+  `position: fixed` layer behind all content (`.saloon-backdrop`, z-index -1).
+  Warm dark palette: dark wood browns, deep plum shadows, amber lamp light.
+  Crisp edges only: `shape-rendering="crispEdges"` on inline SVG, 4 px hard
+  stepped borders, hard offset shadows, `image-rendering: pixelated`; no blur,
+  no rounded corners, no gradients except the plank-heading wood stripes.
+  Every text/background pair >= 4.5:1 (body text `--paper` on dark wood; meta
+  lines use `--paper-dim`, never red/brown on sand). All content sits on solid
+  dark-wood panels (`.pixel-panel`), never directly on the scene.
+- Decorative graphics are inline SVG drawn on a small grid (backdrop, hero
+  sign, plank-heading icons, featured-work illustrations), always
+  `aria-hidden="true" focusable="false"`; `js/scene.js` only randomizes the
+  neon flicker timing. All animation is CSS transform/opacity with `steps()`
+  timing, and `prefers-reduced-motion: reduce` stops every animation.
 - Fonts: display text (headings, nav links, buttons, chips, labels, the saloon
   sign) uses `"Press Start 2P", monospace`, loaded with `@font-face` from
   `fonts/PressStart2P-Regular.ttf` (SIL OFL 1.1, `fonts/OFL.txt`),
@@ -52,8 +56,12 @@ Validate markup with the W3C validator (https://validator.w3.org/) — target is
   headings, line-height >= 1.6, letter-spacing 0. Paragraphs and long
   descriptions use `"Courier New", ui-monospace, monospace` at 16 px,
   line-height 1.6.
-- Images: reference `img/photo.jpg` with a meaningful alt and
-  `loading="lazy"`. Never use game names, logos or images.
+- `js/i18n.js` picks the language: `?lang=` URL param > localStorage key
+  `"lang"` > browser language > `"en"`. It must not reload the page, must set
+  `<html lang>`, `<title>`, meta description, update `?lang=` with
+  `history.replaceState`, and keep working if localStorage throws.
+- No `<img>` anywhere: the About section has no photo (removed in the second
+  redesign), and no raster images exist except none at all.
 
 ## Privacy rules (must hold)
 
