@@ -71,6 +71,6 @@ python -m http.server 8000
   `tsis-01/design/gen_saloon.py` (run `python gen_saloon.py saloon.svg`, then paste the `<svg
   class="backdrop-svg">` element into `index.html` and `privacy.html`). Its animations are the
   `sl-*` rules in `css/style.css`; all of them stop under `prefers-reduced-motion`.
-- `media/hvac-td3-day.webp` (226 KB) is my own HVAC simulation animation, converted from a 2.2 MB
-  GIF. `media/md-ubiquitin.mp4` (2.5 MB) is my own molecular dynamics video; it uses
+- `media/hvac-td3-day.gif` (372 KB, 640×360, 64 colours) is my own HVAC simulation animation,
+  reduced from a 2.2 MB GIF (InfinityFree answers 403 Forbidden for `.webp` files, so WebP is not used). `media/md-ubiquitin.mp4` (2.5 MB) is my own molecular dynamics video; it uses
   `preload="none"`, so it is downloaded only when the visitor presses Play.

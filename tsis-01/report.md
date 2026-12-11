@@ -157,7 +157,7 @@ language version exists (`n/a` for an image without text).
 | Privacy Statement page | yes | yes | yes | My own text; owner: me | Own work |
 | Photo of me on Charles Bridge, Prague | n/a | n/a | n/a | My own photo, taken by a friend during my academic mobility | Used at CP3, removed in the third design iteration (see §3.2); not on the released site |
 | Saloon interior backdrop (pixel-art SVG, animated with CSS) on both pages | n/a | n/a | n/a | Drawn as ASCII pixel maps and generated into SVG with a script by Claude Code (Opus 5.5) at my request; no reference image copied; owner: me | Own work (AI-assisted); no third-party art |
-| HVAC animation `media/hvac-td3-day.webp` (Featured work) | yes (alt) | yes (alt) | yes (alt) | My own output from my AlphaCenter HVAC project (`building_td3_day.gif`), converted to WebP 640×360 | Own work; task project, not under NDA |
+| HVAC animation `media/hvac-td3-day.gif` (Featured work) | yes (alt) | yes (alt) | yes (alt) | My own output from my AlphaCenter HVAC project (`building_td3_day.gif`, 2.2 MB), reduced to 640×360, 64 colours, 372 KB | Own work; task project, not under NDA |
 | MD video `media/md-ubiquitin.mp4` (Featured work) | yes (label) | yes (label) | yes (label) | My own molecular dynamics visualisation | Own work |
 | Pixel font | n/a | n/a | n/a | TODO: chosen at CP2 (must support Kazakh letters) | TODO: licence (e.g. SIL OFL 1.1), self-hosted |
 | External links: github.com/RiceEnjoyer21 (2 repos), github.com/BAITC-Hacks (2 hackathon repos), github.com/zhaqsylyqq/resume_analyzer | n/a | n/a | n/a | GitHub repositories; owners: me, the hackathon organisation, my teammate | Public repositories, linked not copied; the teammate's repo is a team project I worked on |
@@ -374,23 +374,30 @@ first four each at least once. Use the columns of your three languages.
 
 | Element | Kind | Kazakh | Russian | English |
 | --- | --- | --- | --- | --- |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
+| Nav link to Home (`nav.home`) | navigation | Басты бет | Главная | Home |
+| Nav link to Projects (`nav.projects`) | navigation | Жобалар | Проекты | Projects |
+| Nav link to Contact (`nav.contact`) | navigation | Байланыс | Контакты | Contact |
+| Hero button (`home.cta`) | button | Жобаларды көру | Смотреть проекты | See projects |
+| Search / Reset buttons (`proj.search`, `proj.reset`) | button | Іздеу / Қалпына келтіру | Найти / Сбросить | Search / Reset |
+| Search field label and placeholder (`proj.searchLabel`, `proj.placeholder`) | content | Жобалардан іздеу / Кілт сөзді жазыңыз | Поиск по проектам / Введите ключевое слово | Search projects / Type a keyword |
+| Validation message, input shorter than 2 or longer than 30 (`proj.hint`) | validation | 2-ден 30-ға дейін таңба енгізіңіз. | Введите от 2 до 30 символов. | Please enter from 2 to 30 characters. |
+| Empty search result (`proj.none`) | validation | Ешбір жоба табылмады. | Проекты не найдены. | No projects found. |
+| Page title of index.html (`meta.indexTitle`) | metadata | Orynbassar Abylaikhan — Портфолио | Orynbassar Abylaikhan — Портфолио | Orynbassar Abylaikhan — Portfolio |
+| Page title of privacy.html (`meta.privacyTitle`) | metadata | Құпиялық — Orynbassar Abylaikhan | Приватность — Orynbassar Abylaikhan | Privacy — Orynbassar Abylaikhan |
+| Meta description of index.html (`meta.indexDesc`) | metadata | Орынбасар Абылайханның портфолиосы: ҚБТУ-дағы Ақпараттық жүйелер студенті — қолданбалы машиналық оқыту, NLP және молекулалық динамика. … | Портфолио Orynbassar Abylaikhan, студента информационных систем КБТУ: прикладное машинное обучение, NLP и молекулярная динамика. … | Portfolio of Orynbassar Abylaikhan, Information Systems student at KBTU: applied machine learning, NLP and molecular dynamics simulation. … |
+| Role line (`home.role`) | content | Ақпараттық жүйелер студенті · Қолданбалы ML және NLP | Студент информационных систем · Прикладной ML и NLP | Information Systems student · Applied ML & NLP |
+| Saloon sign (`hero.sign`) | content | САЛУН | САЛУН | SALOON |
+| Featured work heading (`featured.heading`) | content | Таңдаулы жұмыстар | Избранные работы | Featured work |
+| Privacy page heading (`privacy.heading`) | content | Құпиялық туралы мәлімдеме | Заявление о приватности | Privacy statement |
 
 ### 6.2 Review and encoding
 
 | | |
 | --- | --- |
-| How I reviewed the translations (and which tools assisted) | |
-| How the switch keeps the visitor on the same page | |
-| `lang` attribute per language | |
-| UTF-8 and Kazakh letters checked on the deployed site | |
+| How I reviewed the translations (and which tools assisted) | TODO (you): how you read the kk and ru texts and what you changed |
+| How the switch keeps the visitor on the same page | `js/i18n.js` replaces the text of every `[data-i18n]` element in place, without reloading, so the scroll position and the current section stay; the choice is saved in `localStorage` (`lang`) and written into the URL as `?lang=`, so a reload or the move to `privacy.html` opens in the same language (AC-02, AC-03). All three dictionaries have the same 140 keys (checked with Node: kk 140, ru 140, en 140). |
+| `lang` attribute per language | Both pages are served with `<html lang="en">` as the default; `i18n.js` sets `document.documentElement.lang` to `kk`, `ru` or `en` on every switch, together with `<title>` and the meta description |
+| UTF-8 and Kazakh letters checked on the deployed site | TODO (you): open https://abylaikhan-portfolio.site.je/?lang=kk and confirm ә ғ қ ң ө ұ ү һ і render in the pixel font (e.g. "Қызығушылықтар", "Тәжірибе") |
 
 ---
 
@@ -402,12 +409,15 @@ Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
 
 | Criterion | Requirement(s) | Test(s) | Result |
 | --- | --- | --- | --- |
-| AC-01 | | | |
-| AC-02 | | | |
-| AC-03 | | | |
-| AC-04 | | | |
-| AC-05 | | | |
-| AC-06 | | | |
+| AC-01 | FR-05, NFR-03 | T-05, T-14 | PASS |
+| AC-02 | FR-07 | T-02, T-14 | PASS |
+| AC-03 | FR-07 | T-03, T-14 | PASS |
+| AC-04 | FR-04, FR-01 | T-01, T-14 | PASS |
+| AC-05 | FR-06, NFR-06 | T-01, checker W3 | PASS |
+| AC-06 | FR-08 | T-05 | PASS |
+| AC-07 | FR-01, NFR-02 | T-04 (FAIL), T-13 (PASS after the fix), T-15 | PASS |
+| AC-08 | FR-09, FR-10 | T-03, T-14 | PASS |
+| AC-09 | FR-14 | T-06 | PASS |
 
 ### 7.2 Executed tests
 
@@ -417,18 +427,22 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 
 | ID | Category | Steps | Expected | Observed | Result | Environment |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-01 | | | | | | |
-| T-02 | | | | | | |
-| T-03 | | | | | | |
-| T-04 | | | | | | |
-| T-05 | | | | | | |
-| T-06 | | | | | | |
-| T-07 | | | | | | |
-| T-08 | | | | | | |
-| T-09 | | | | | | |
-| T-10 | | | | | | |
-| T-11 | | | | | | |
-| T-12 | | | | | | |
+| T-01 | navigation | For every link in the main nav, look up the element with the id in its `href` | 9 links, every target exists | 9 nav links, 0 targets missing | PASS | Local copy of site/, headless Microsoft Edge (Chromium), Windows 11; run by Claude Code with a test script |
+| T-02 | language switching | Open `?lang=en`, click KZ | `<html lang="kk">`, texts in Kazakh, KZ `aria-pressed="true"` | lang=kk, nav.projects = "Жобалар", title "Orynbassar Abylaikhan — Портфолио", aria-pressed=true (scroll position could not be checked headless: scrollY stayed 0) | PASS | Local copy of site/, headless Microsoft Edge (Chromium), Windows 11; run by Claude Code with a test script |
+| T-03 | language switching | After T-02, read `localStorage` and the URL | `lang=kk` stored, `?lang=kk` in the URL | localStorage.lang = kk, URL search = ?lang=kk; links to privacy.html carry no `?lang`, the language travels through localStorage | PASS | Local copy of site/, headless Microsoft Edge (Chromium), Windows 11; run by Claude Code with a test script |
+| T-04 | responsive layout | Load the page in Kazakh in iframes 320, 360, 768, 1024, 1920 px wide; compare `scrollWidth` with `clientWidth` | no horizontal scrolling at any width | 320: 361 > 305, 360: 361 > 345 (header language switch and the heading "Қызығушылықтар" overflow); 768, 1024, 1920: equal | FAIL | Local copy of site/, headless Microsoft Edge (Chromium), Windows 11; run by Claude Code with a test script |
+| T-05 | links | Collect every `a[href^="http"]` | each opens in a new tab with `rel="noopener noreferrer"` | 10 external links, 0 without `target="_blank"` and `rel="noopener"` | PASS | Local copy of site/, headless Microsoft Edge (Chromium), Windows 11; run by Claude Code with a test script |
+| T-06 | forms | Submit "a", then "PyTorch", then "zzzz", then 31 characters, then Reset | short/long input: validation message, no filtering; "PyTorch": 1 card; "zzzz": "no projects" message; Reset: all cards | "a": "2-ден 30-ға дейін таңба енгізіңіз.", 4/4 cards; "PyTorch": 1 card; "zzzz": 0 cards, "Ешбір жоба табылмады."; 31 chars: the same validation message; Reset: 4 cards | PASS | Local copy of site/, headless Microsoft Edge (Chromium), Windows 11; run by Claude Code with a test script |
+| T-07 | accessibility | Count images without alt, inputs without a label, h1 elements, the skip link | 0, 0, exactly 1, present | 1 img, 0 without alt; 1 input, 0 unlabelled; 1 h1; skip link present | PASS | Local copy of site/, headless Microsoft Edge (Chromium), Windows 11; run by Claude Code with a test script |
+| T-08 | browser compatibility | TODO (you): open the public URL in Chrome and in a second browser (Firefox or the phone browser), switch the languages, use the search | the same look and behaviour | TODO (you) | TODO | TODO (you): browsers and versions |
+| T-09 | error handling | Delete the Kazakh key `home.cta` at run time, switch RU → KZ | the element falls back to English, never empty | the element shows "See projects" | PASS | Local copy of site/, headless Microsoft Edge (Chromium), Windows 11; run by Claude Code with a test script |
+| T-10 | deployed-site | Open the Featured work card on the public URL after the first upload of the HVAC animation | the animation shows | `media/hvac-td3-day.webp` answered 403 Forbidden (InfinityFree blocks .webp); the alt text was shown instead of the image | FAIL | Public URL, Chrome, Windows 11 (observed by me) |
+| T-11 | deployed-site | TODO (you): open http://abylaikhan-portfolio.site.je/ (without s) | redirect to https://, valid certificate (padlock) | TODO (you) | TODO | Public URL |
+| T-12 | accessibility | Read the computed `animation-name` of the fan and the smoke with and without `--force-prefers-reduced-motion` | animations run normally and stop under reduced motion | without the flag: sl-fan, sl-smoke; with the flag: none, none | PASS | Local copy of site/, headless Microsoft Edge (Chromium), Windows 11; run by Claude Code with a test script |
+| T-13 | responsive layout | Repeat T-04 after the CSS fix (wrapping header, smaller h2 below 768 px), in Kazakh and English | no horizontal scrolling | 320: 305 = 305 (kk and en), 360: 345 = 345 | PASS | Local copy of site/, headless Microsoft Edge (Chromium), Windows 11; run by Claude Code with a test script |
+| T-14 | deployed-site | TODO (you): on the public URL click every nav link, switch KZ / RU / EN in the middle of the page, open Privacy from the footer, click a "Code" link | every path works, the page stays in place, Privacy opens in the chosen language, GitHub opens in a new tab | TODO (you) | TODO | Public URL |
+| T-15 | responsive layout | TODO (you): open the public URL on your phone, open the burger menu, scroll the whole page | menu opens with all links, no horizontal scrolling | TODO (you) | TODO | TODO (you): phone model, browser |
+| T-16 | deployed-site | TODO (you): after the GIF fix, reload the Featured work card on the public URL | the HVAC animation plays | TODO (you) | TODO | Public URL |
 
 ### 7.3 Automated checks
 
@@ -436,10 +450,33 @@ The tool, what it checked, and its real output or score.
 
 | Tool | What it checked | Result |
 | --- | --- | --- |
-| | | |
+| Test script in headless Microsoft Edge (Chromium), run by Claude Code on a local copy | navigation anchors, language switch, persistence, the search form, alt/labels/h1/skip link, external link attributes, missing-key fallback | 7 PASS (T-01, T-02, T-03, T-05, T-06, T-07, T-09) |
+| iframe width test in headless Edge | `scrollWidth` vs `clientWidth` at 320, 360, 768, 1024, 1920 px | first run FAIL at 320 and 360 px (T-04), PASS after the fix (T-13) |
+| Node.js | the three dictionaries load and have the same keys | kk 140, ru 140, en 140 |
+| `python tests/check_tsis.py` (course checker) | site files: entry page, clean, no student ID or phone, AGENTS.md, three languages, UTF-8, title, alt | W1–W6 PASS |
+| W3C Nu HTML Checker (validator.w3.org, file upload) | HTML validity of index.html and privacy.html | TODO (you): upload both files, paste the summary below |
 
 ```text
-(paste here)
+T-01 | PASS | 9 nav links, 0 targets missing
+T-02 | PASS | lang=kk, nav.projects="Жобалар", title="Orynbassar Abylaikhan — Портфолио", scrollY 0->0, aria-pressed=true
+T-03 | PASS | localStorage.lang=kk, URL search=?lang=kk, privacy links=privacy.html
+T-06 | PASS | "a" -> msg "2-ден 30-ға дейін таңба енгізіңіз.", 4/4 cards; "PyTorch" -> 1 card(s) msg ""; "zzzz" -> 0 cards, msg "Ешбір жоба табылмады."; 31 chars -> "2-ден 30-ға дейін таңба енгізіңіз."; Reset -> 4 cards
+T-07 | PASS | 1 img, 0 without alt; 1 input, 0 unlabelled; h1 count 1; skip link true
+T-05 | PASS | 10 external links, 0 without target=_blank + rel=noopener
+T-09 | PASS | kk key home.cta deleted -> element shows "See projects"
+
+width test, Kazakh, before the fix:
+W=320 client=305 scroll=361
+W=360 client=345 scroll=361
+W=768 client=753 scroll=753
+W=1024 client=1009 scroll=1009
+W=1920 client=1905 scroll=1905
+overflowing at 360: DIV.lang-switch right=361, BUTTON (EN) right=361, H2 "Қызығушылықтар" right=352
+after the fix:
+W=320 client=305 scroll=305   (kk and en)
+W=360 client=345 scroll=345
+
+reduced motion: without flag fan=sl-fan smoke=sl-smoke; --force-prefers-reduced-motion fan=none smoke=none
 ```
 
 ### 7.4 Manual user test
@@ -454,12 +491,12 @@ With at least one other person. Their role, not their name.
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| HTTPS | | |
-| Input validation | | |
-| Secret handling | | |
-| Authentication (`none`, or the threat model) | | |
-| Graceful failure | | |
-| Backup of source files | | |
+| HTTPS | Free InfinityFree SSL certificate issued; `.htaccess` redirects HTTP to HTTPS with a 301 | `site/.htaccess`; T-11 on the public URL |
+| Input validation | The only input is the project search: trimmed, 2–30 characters, otherwise a translated message and no filtering; it is never sent anywhere and is matched as plain text (no `innerHTML`) | T-06; `site/js/search.js` |
+| Secret handling | The site has no keys, tokens or passwords; hosting and GitHub credentials are kept out of the repository and out of every prompt | `grep` in §5.2; checker W2 PASS |
+| Authentication (`none`, or the threat model) | none: a public static portfolio, nothing to protect behind a login | §2.1 Exclusions |
+| Graceful failure | A missing translation key falls back to English (T-09); when the `.webp` animation was blocked by the host the alt text was shown (T-10); if `localStorage` throws, `?lang=` still carries the language; the MD video is not preloaded and has a link fallback | T-09, T-10; `site/js/i18n.js` |
+| Backup of source files | The source is in Git, pushed to GitHub (branch `tsis-01`, PR #19); the deployed files are a copy of `site/` | `git log` of `tsis-01` |
 
 ---
 

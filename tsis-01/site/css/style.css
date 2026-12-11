@@ -685,6 +685,13 @@ main {
 }
 
 @media (max-width: 767px) {
+  /* T-04 found horizontal scrolling at 320-360 px in Kazakh: the header row
+     and the long plank heading "Қызығушылықтар" were wider than the screen */
+  .header-inner { flex-wrap: wrap; }
+  .lang-switch { gap: 4px; }
+  .lang-switch .sep { display: none; }
+  .lang-switch button { padding: 6px 7px; }
+  h2 { font-size: 14px; overflow-wrap: anywhere; }
   .about-photo { max-width: 240px; }
   .hero-panel { padding: 16px; }
   h1 { font-size: 18px; }
