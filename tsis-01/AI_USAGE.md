@@ -11,28 +11,28 @@ including anything an AI tool produced. Every claim on your website is yours.
 | Bolt.new (same as above) | Free plan, model not displayed | translations (Task 5): the kk and ru texts in the first version, from my English content; I reviewed them, and a friend from a Kazakh-language school checked the Kazakh version (§6.2, §7.4) | `site/lang/kk.js`, `site/lang/ru.js` |
 | Claude Code in VS Code | Claude Opus 5.5 (claude-opus-5-5) | Guiding me through the TSIS steps; putting my answers (written in Russian) into the report in English; checking my requirements for contradictions (Exchange 5); writing the Bolt.new prompts with me; the PlantUML diagrams; the saloon backdrop generator; removing Bolt.new leftovers; re-encoding the HVAC animation as GIF (Exchange 6); layout fixes (overflow at 320–360 px, media frame), the video autoplay; writing and running the automated tests T-01…T-17 and T-08 in Edge and Chrome (Exchange 7) | `report.md`, `ai-evidence.md` (pasting the exchanges), `design/*`, `site/css/style.css`, `site/index.html`, `site/privacy.html`, `site/js/scene.js`, `site/media/hvac-td3-day.gif`, `site/fonts/` (font and licence added) |
 
-**I used only free plans and free tokens; I bought no subscription, host or domain:** yes / no
+**I used only free plans and free tokens; I bought no subscription, host or domain:** yes
 
-**Every fact about me on the website is true, and I checked every sentence the AI wrote about me:** yes / no
+**Every fact about me on the website is true, and I checked every sentence the AI wrote about me:** yes
 
-**No student ID, home address, phone number, grades or documents are published:** yes / no
+**No student ID, home address, phone number, grades or documents are published:** yes 
 
-**I have permission for every photo or detail about another person on the site:** yes / no
+**I have permission for every photo or detail about another person on the site:** yes 
 
-**I reviewed every translation myself; automated translation only assisted:** yes / no
+**I reviewed every translation myself; automated translation only assisted:** yes 
 
-**Every important finding of the agentic review was verified by me before I acted on it:** yes / no
+**Every important finding of the agentic review was verified by me before I acted on it:** yes
 
 **The requirements, the privacy decisions, the design decisions, the test verdicts, the review
-decisions and the reflection are my own judgement, written by me:** yes / no
+decisions and the reflection are my own judgement, written by me:** yes
 
 **Every prompt and response in ai-evidence.md is pasted unedited, and every test result in report.md
-was observed:** yes / no
+was observed:** yes 
 
-**No credentials of any kind (hosting, e-mail, platform, test accounts) are anywhere in `tsis-01/`:** yes / no
+**No credentials of any kind (hosting, e-mail, platform, test accounts) are anywhere in `tsis-01/`:** yes 
 
-**Anything I accepted from the AI without fully understanding it:**
+**Anything I accepted from the AI without fully understanding it:** none
 <!-- Name the file and the part. You will be asked to explain your code at the defence. -->
 
-Signed: <your name>
-Date:
+Signed: Abylaikhan Orynbassar
+Date: 11.12.2026

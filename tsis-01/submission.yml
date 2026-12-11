@@ -15,7 +15,7 @@ assignment: "tsis-01"           # do not edit
 
 student:
   name: "Orynbassar Abylaikhan"  # as in the university register
-  student_id:                   # e.g. 00X000000  (here only: never on the website)
+  student_id: "23B031400"                   # e.g. 00X000000  (here only: never on the website)
   group: "CSCI-2208"            # your group code, as in the timetable
   github: "RiceEnjoyer21"       # username only, not a URL
 
@@ -60,10 +60,10 @@ review_findings:
   - "WCAG 2.4.4 and 3.1.2, files site/index.html and site/privacy.html: the logo link named only AO and the language buttons read as KZ/RU/EN (R6, R7); translated aria-label for the logo, full language names with lang on the buttons - accepted"
 
 honesty:
-  free_plans_only:              # yes | no   no subscription, host or domain was bought
-  content_truthful:             # yes | no   every fact about me on the site is true
-  no_private_data_published:    # yes | no   no student ID, address, phone, grades or documents
-  permissions_obtained:         # yes | no   for anything about another person (yes if there is none)
-  translations_reviewed:        # yes | no   I reviewed every language myself
-  runs_unedited:                # yes | no   every prompt, response and result is pasted as it was
-  ai_usage_disclosed:           # yes | no   AI_USAGE.md and ai-evidence.md are complete
+  free_plans_only: yes             # yes | no   no subscription, host or domain was bought
+  content_truthful: yes            # yes | no   every fact about me on the site is true
+  no_private_data_published: yes    # yes | no   no student ID, address, phone, grades or documents
+  permissions_obtained: yes         # yes | no   for anything about another person (yes if there is none)
+  translations_reviewed: yes        # yes | no   I reviewed every language myself
+  runs_unedited: yes               # yes | no   every prompt, response and result is pasted as it was
+  ai_usage_disclosed: yes           # yes | no   AI_USAGE.md and ai-evidence.md are complete
