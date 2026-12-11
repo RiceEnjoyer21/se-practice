@@ -12,7 +12,9 @@
 
     <header class="site-header">
       <div class="header-inner">
-        <a class="logo" href="index.html" aria-label="AO">AO</a>
+        <a class="logo" href="index.html" aria-label="AO">
+          <span class="logo-badge" aria-hidden="true">AO</span>
+        </a>
         <button class="burger" type="button" aria-expanded="false" aria-controls="site-nav" data-i18n="common.menu">Menu</button>
         <nav id="site-nav" class="main-nav" aria-label="Main navigation" data-i18n-attr="aria-label:common.nav">
           <ul>
@@ -33,8 +35,17 @@
     </header>
 
     <main id="main" class="privacy-page">
-      <section class="section pixel-box pixel-corners" aria-labelledby="privacy-heading">
-        <h1 id="privacy-heading" data-i18n="privacy.heading">Privacy statement</h1>
+      <section class="section paper-panel" aria-labelledby="privacy-heading">
+        <div class="plank-heading">
+          <svg class="plank-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+            <rect x="2" y="1" width="8" height="10" fill="#8c6239" />
+            <rect x="2" y="1" width="8" height="2" fill="#a87b4a" />
+            <rect x="4" y="4" width="4" height="1" fill="#d9c39a" />
+            <rect x="4" y="6" width="4" height="1" fill="#d9c39a" />
+            <rect x="4" y="8" width="3" height="1" fill="#d9c39a" />
+          </svg>
+          <h1 id="privacy-heading" data-i18n="privacy.heading">Privacy statement</h1>
+        </div>
         <p data-i18n="privacy.p1"></p>
         <p data-i18n="privacy.p2"></p>
         <p data-i18n="privacy.p3"></p>
@@ -43,6 +54,15 @@
     </main>
 
     <footer class="site-footer">
+      <div class="footer-ground" aria-hidden="true">
+        <svg class="footer-cactus" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 14" shape-rendering="crispEdges" focusable="false">
+          <rect x="5" y="1" width="3" height="12" fill="#3e7d4e" />
+          <rect x="2" y="4" width="3" height="5" fill="#3e7d4e" />
+          <rect x="8" y="6" width="3" height="4" fill="#3e7d4e" />
+          <rect x="2" y="3" width="2" height="2" fill="#3e7d4e" />
+          <rect x="8" y="5" width="2" height="2" fill="#3e7d4e" />
+        </svg>
+      </div>
       <div class="footer-links">
         <a href="https://github.com/RiceEnjoyer21" target="_blank" rel="noopener noreferrer" data-i18n="common.github">GitHub</a>
         <a href="https://www.linkedin.com/in/old-rice-73820a343/" target="_blank" rel="noopener noreferrer" data-i18n="common.linkedin">LinkedIn</a>

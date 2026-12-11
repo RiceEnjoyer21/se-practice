@@ -25,7 +25,7 @@ lang/kk.js          Kazakh texts
 lang/ru.js          Russian texts
 lang/en.js          English texts (fallback)
 img/photo.jpg       add your photo here yourself
-fonts/              put a "PixelHeading" webfont here later (optional)
+fonts/              put the "Press Start 2P" webfont here (see Licences)
 README.md           this file
 AGENTS.md           scope and conventions for future AI agents
 ```
@@ -56,6 +56,9 @@ python -m http.server 8000
 ## Licences and content notes
 
 - Site code: use freely, it is a personal portfolio.
+- The heading font "Press Start 2P" (`fonts/PressStart2P-Regular.ttf`, added by
+  the site owner) is licensed under the SIL Open Font License 1.1; the full
+  licence text ships as `fonts/OFL.txt`.
 - All personal names, project descriptions, numbers and links describe real
   projects by Orynbassar Abylaikhan; do not reuse the texts without permission.
 - No personal data (phone, e-mail, student ID, grades, date of birth, address)

@@ -6,16 +6,15 @@
     <title data-i18n-title="meta.indexTitle">Orynbassar Abylaikhan — Portfolio</title>
     <meta name="description" data-i18n-content="meta.indexDesc" content="Portfolio of Orynbassar Abylaikhan, Information Systems student at KBTU." />
     <link rel="stylesheet" href="css/style.css" />
-    <meta property="og:image" content="https://bolt.new/static/og_default.png">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
   </head>
   <body>
     <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
 
     <header class="site-header">
       <div class="header-inner">
-        <a class="logo" href="index.html" aria-label="AO">AO</a>
+        <a class="logo" href="index.html" aria-label="AO">
+          <span class="logo-badge" aria-hidden="true">AO</span>
+        </a>
         <button class="burger" type="button" aria-expanded="false" aria-controls="site-nav" data-i18n="common.menu">Menu</button>
         <nav id="site-nav" class="main-nav" aria-label="Main navigation" data-i18n-attr="aria-label:common.nav">
           <ul>
@@ -43,16 +42,212 @@
     <main id="main">
       <!-- #home (FR-02) -->
       <section id="home" class="hero" aria-labelledby="home-heading">
-        <h1 id="home-heading" data-i18n="home.name">Orynbassar Abylaikhan</h1>
-        <p class="role" data-i18n="home.role">Information Systems student · Applied ML &amp; NLP</p>
-        <p data-i18n="home.intro1">I build applied machine learning systems: large language models, NLP and reinforcement learning.</p>
-        <p data-i18n="home.intro2">I also run molecular dynamics simulations to study how proteins behave under stress.</p>
-        <a class="btn" href="#projects" data-i18n="home.cta">See projects</a>
+        <div class="hero-scene" aria-hidden="true">
+          <svg class="scene-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" shape-rendering="crispEdges" preserveAspectRatio="xMidYMax slice">
+            <!-- stepped night sky -->
+            <rect x="0" y="0" width="320" height="180" fill="#131a33" />
+            <rect x="0" y="0" width="320" height="12" fill="#1a2350" />
+            <rect x="0" y="12" width="320" height="10" fill="#182046" />
+            <rect x="0" y="22" width="320" height="10" fill="#161c3d" />
+            <rect x="0" y="32" width="320" height="10" fill="#141a35" />
+            <rect x="0" y="42" width="320" height="10" fill="#12172e" />
+
+            <!-- pixel moon -->
+            <g class="moon">
+              <rect x="272" y="14" width="18" height="18" fill="#f4e3b2" />
+              <rect x="270" y="16" width="22" height="14" fill="#f4e3b2" />
+              <rect x="276" y="18" width="4" height="4" fill="#d8c48e" />
+              <rect x="284" y="24" width="4" height="4" fill="#d8c48e" />
+            </g>
+
+            <!-- twinkling pixel stars -->
+            <g class="stars">
+              <rect class="star s1" x="16" y="18" width="3" height="3" fill="#ffd98a" />
+              <rect class="star s2" x="52" y="8" width="3" height="3" fill="#fff3c4" />
+              <rect class="star s3" x="90" y="26" width="3" height="3" fill="#ffd98a" />
+              <rect class="star s1" x="128" y="12" width="3" height="3" fill="#fff3c4" />
+              <rect class="star s2" x="170" y="22" width="3" height="3" fill="#ffd98a" />
+              <rect class="star s3" x="206" y="10" width="3" height="3" fill="#fff3c4" />
+              <rect class="star s1" x="242" y="28" width="3" height="3" fill="#ffd98a" />
+              <rect class="star s2" x="300" y="44" width="3" height="3" fill="#fff3c4" />
+              <rect class="star s3" x="36" y="44" width="3" height="3" fill="#ffd98a" />
+              <rect class="star s2" x="260" y="6" width="3" height="3" fill="#ffd98a" />
+              <rect class="star s1" x="150" y="40" width="3" height="3" fill="#fff3c4" />
+              <rect class="star s3" x="70" y="60" width="3" height="3" fill="#ffd98a" />
+            </g>
+
+            <!-- far mesa layer -->
+            <g class="mesa-far">
+              <path d="M0 96 h24 v-8 h16 v-10 h20 v10 h14 v8 h34 v-6 h18 v-12 h22 v12 h16 v6 h40 v-8 h20 v-10 h18 v10 h16 v8 h62 v84 h-320 z" fill="#2c2550" />
+            </g>
+
+            <!-- near mesa layer -->
+            <g class="mesa-near">
+              <path d="M0 116 h36 v-10 h14 v-14 h26 v14 h12 v10 h44 v-8 h16 v-16 h28 v16 h14 v8 h48 v-12 h18 v-10 h22 v10 h14 v12 h54 v64 h-320 z" fill="#3a2f56" />
+            </g>
+
+            <!-- ground -->
+            <rect x="0" y="150" width="320" height="30" fill="#c99e5f" />
+            <rect x="0" y="150" width="320" height="4" fill="#b9884c" />
+            <rect x="20" y="162" width="12" height="3" fill="#b9884c" />
+            <rect x="120" y="168" width="14" height="3" fill="#b9884c" />
+            <rect x="230" y="160" width="10" height="3" fill="#b9884c" />
+            <rect x="290" y="170" width="12" height="3" fill="#b9884c" />
+
+            <!-- saloon building -->
+            <g class="saloon">
+              <!-- plank wall -->
+              <rect x="60" y="70" width="200" height="80" fill="#6b4a2b" />
+              <rect x="60" y="70" width="200" height="4" fill="#7d5a36" />
+              <rect x="60" y="86" width="200" height="2" fill="#59402a" />
+              <rect x="60" y="102" width="200" height="2" fill="#59402a" />
+              <rect x="60" y="118" width="200" height="2" fill="#59402a" />
+              <rect x="60" y="134" width="200" height="2" fill="#59402a" />
+              <!-- roof edge -->
+              <rect x="56" y="64" width="208" height="6" fill="#4a3320" />
+
+              <!-- lit windows -->
+              <g class="win">
+                <rect x="74" y="92" width="26" height="22" fill="#3a2817" />
+                <rect x="77" y="95" width="20" height="16" fill="#ffb648" />
+                <rect x="86" y="95" width="2" height="16" fill="#3a2817" />
+                <rect x="77" y="102" width="20" height="2" fill="#3a2817" />
+              </g>
+              <g class="win">
+                <rect x="220" y="92" width="26" height="22" fill="#3a2817" />
+                <rect x="223" y="95" width="20" height="16" fill="#ffb648" />
+                <rect x="232" y="95" width="2" height="16" fill="#3a2817" />
+                <rect x="223" y="102" width="20" height="2" fill="#3a2817" />
+              </g>
+
+              <!-- wanted poster (blank) -->
+              <rect x="122" y="96" width="18" height="24" fill="#d9c39a" />
+              <rect x="122" y="96" width="18" height="4" fill="#c2a877" />
+              <rect x="126" y="104" width="10" height="2" fill="#6b5433" />
+              <rect x="126" y="110" width="10" height="2" fill="#6b5433" />
+
+              <!-- door + swinging half-doors -->
+              <rect x="150" y="112" width="22" height="38" fill="#3a2817" />
+              <rect x="153" y="116" width="16" height="34" fill="#54381f" />
+              <g class="swing-doors">
+                <rect x="147" y="120" width="12" height="18" fill="#8a6742" />
+                <rect x="163" y="120" width="12" height="18" fill="#8a6742" />
+                <rect x="147" y="120" width="12" height="2" fill="#a07c50" />
+                <rect x="163" y="120" width="12" height="2" fill="#a07c50" />
+              </g>
+
+              <!-- porch posts -->
+              <rect x="64" y="112" width="6" height="38" fill="#4a3320" />
+              <rect x="252" y="112" width="6" height="38" fill="#4a3320" />
+              <!-- porch roof -->
+              <rect x="58" y="106" width="206" height="6" fill="#4a3320" />
+
+              <!-- lantern by the door -->
+              <g class="lantern">
+                <rect x="180" y="96" width="3" height="6" fill="#2b1d10" />
+                <rect x="176" y="102" width="11" height="13" fill="#2b1d10" />
+                <rect x="178" y="104" width="7" height="9" class="lantern-glow" fill="#ffcf6b" />
+              </g>
+
+              <!-- cowboy hat on hitching rail -->
+              <g class="hat">
+                <rect x="96" y="140" width="24" height="3" fill="#5a3d22" />
+                <rect x="102" y="132" width="12" height="8" fill="#6d4c2a" />
+                <rect x="102" y="138" width="12" height="2" fill="#3f2b17" />
+              </g>
+              <!-- hitching rail -->
+              <rect x="84" y="146" width="90" height="4" fill="#4a3320" />
+              <rect x="88" y="150" width="4" height="14" fill="#4a3320" />
+              <rect x="160" y="150" width="4" height="14" fill="#4a3320" />
+
+              <!-- water barrel -->
+              <g class="barrel">
+                <rect x="212" y="132" width="22" height="26" fill="#5d4327" />
+                <rect x="212" y="138" width="22" height="3" fill="#3f2b17" />
+                <rect x="212" y="150" width="22" height="3" fill="#3f2b17" />
+                <rect x="214" y="130" width="18" height="4" fill="#7a5a35" />
+              </g>
+
+              <!-- cacti -->
+              <g class="cactus">
+                <rect x="18" y="120" width="10" height="34" fill="#3e7d4e" />
+                <rect x="12" y="128" width="6" height="10" fill="#3e7d4e" />
+                <rect x="12" y="124" width="4" height="6" fill="#3e7d4e" />
+                <rect x="28" y="132" width="6" height="12" fill="#3e7d4e" />
+                <rect x="30" y="126" width="4" height="8" fill="#3e7d4e" />
+              </g>
+              <g class="cactus">
+                <rect x="292" y="128" width="8" height="26" fill="#356b43" />
+                <rect x="286" y="136" width="6" height="8" fill="#356b43" />
+                <rect x="300" y="140" width="6" height="8" fill="#356b43" />
+              </g>
+
+              <!-- hanging sign on chains -->
+              <g class="sign-swing">
+                <!-- chains -->
+                <rect x="118" y="52" width="3" height="16" fill="#8b8b9e" />
+                <rect x="201" y="52" width="3" height="16" fill="#8b8b9e" />
+                <!-- sign board -->
+                <rect x="104" y="66" width="114" height="26" fill="#54381f" />
+                <rect x="104" y="66" width="114" height="4" fill="#6d4c2a" />
+                <rect x="104" y="88" width="114" height="4" fill="#3f2b17" />
+                <!-- nail dots -->
+                <rect x="108" y="70" width="3" height="3" fill="#c8b088" />
+                <rect x="211" y="70" width="3" height="3" fill="#c8b088" />
+                <!-- marquee bulbs (chase) -->
+                <g class="bulbs">
+                  <rect class="b1" x="108" y="80" width="5" height="5" fill="#ffb000" />
+                  <rect class="b2" x="122" y="80" width="5" height="5" fill="#7a5410" />
+                  <rect class="b3" x="136" y="80" width="5" height="5" fill="#ffb000" />
+                  <rect class="b4" x="150" y="80" width="5" height="5" fill="#7a5410" />
+                  <rect class="b5" x="164" y="80" width="5" height="5" fill="#ffb000" />
+                  <rect class="b6" x="178" y="80" width="5" height="5" fill="#7a5410" />
+                  <rect class="b7" x="192" y="80" width="5" height="5" fill="#ffb000" />
+                  <rect class="b8" x="206" y="80" width="5" height="5" fill="#7a5410" />
+                </g>
+                <!-- neon outline (flicker) -->
+                <rect class="neon" x="102" y="64" width="118" height="30" fill="none" stroke="#ff5a5a" stroke-width="2" />
+                <!-- the word itself is real HTML text placed over this board -->
+                <foreignObject x="104" y="66" width="114" height="26">
+                  <div xmlns="http://www.w3.org/1999/xhtml" class="sign-word" data-i18n="hero.sign">SALOON</div>
+                </foreignObject>
+              </g>
+
+              <!-- tumbleweed: crosses the ground every ~12s -->
+              <g class="tumbleweed">
+                <rect x="0" y="0" width="4" height="4" fill="#8a6a3d" />
+                <rect x="4" y="4" width="4" height="4" fill="#8a6a3d" />
+                <rect x="-4" y="4" width="4" height="4" fill="#8a6a3d" />
+                <rect x="0" y="8" width="4" height="4" fill="#8a6a3d" />
+                <rect x="0" y="-4" width="4" height="4" fill="#8a6a3d" />
+                <rect x="8" y="0" width="4" height="4" fill="#8a6a3d" />
+                <rect x="-8" y="0" width="4" height="4" fill="#8a6a3d" />
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <div class="hero-panel">
+          <h1 id="home-heading" data-i18n="home.name">Orynbassar Abylaikhan</h1>
+          <p class="role" data-i18n="home.role">Information Systems student · Applied ML &amp; NLP</p>
+          <p data-i18n="home.intro1">I build applied machine learning systems: large language models, NLP and reinforcement learning.</p>
+          <p data-i18n="home.intro2">I also run molecular dynamics simulations to study how proteins behave under stress.</p>
+          <a class="btn" href="#projects" data-i18n="home.cta">See projects</a>
+        </div>
       </section>
 
       <!-- #about (FR-03) -->
-      <section id="about" class="section pixel-box pixel-corners" aria-labelledby="about-heading">
-        <h2 id="about-heading" data-i18n="about.heading">About me</h2>
+      <section id="about" class="section paper-panel" aria-labelledby="about-heading">
+        <div class="plank-heading">
+          <svg class="plank-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+            <rect x="1" y="1" width="10" height="10" fill="#6d4c2a" />
+            <rect x="1" y="1" width="10" height="2" fill="#8a6742" />
+            <rect x="3" y="4" width="6" height="1" fill="#d9c39a" />
+            <rect x="3" y="6" width="6" height="1" fill="#d9c39a" />
+            <rect x="3" y="8" width="4" height="1" fill="#d9c39a" />
+          </svg>
+          <h2 id="about-heading" data-i18n="about.heading">About me</h2>
+        </div>
         <div class="about-grid">
           <img class="about-photo" src="img/photo.jpg" alt="Portrait of Orynbassar Abylaikhan" data-i18n-attr="alt:about.photoAlt" loading="lazy" width="220" height="220" />
           <div>
@@ -70,10 +265,19 @@
       </section>
 
       <!-- #experience (FR-06) -->
-      <section id="experience" class="section pixel-box pixel-corners" aria-labelledby="exp-heading">
-        <h2 id="exp-heading" data-i18n="exp.heading">Experience</h2>
+      <section id="experience" class="section paper-panel" aria-labelledby="exp-heading">
+        <div class="plank-heading">
+          <svg class="plank-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+            <rect x="5" y="0" width="2" height="4" fill="#8a8a9e" />
+            <rect x="1" y="4" width="10" height="7" fill="#8c6239" />
+            <rect x="1" y="4" width="10" height="2" fill="#a87b4a" />
+            <rect x="3" y="7" width="6" height="1" fill="#3a2817" />
+            <rect x="3" y="9" width="6" height="1" fill="#3a2817" />
+          </svg>
+          <h2 id="exp-heading" data-i18n="exp.heading">Experience</h2>
+        </div>
 
-        <article class="job">
+        <article class="ledger-page">
           <h3><span data-i18n="exp1.title">Machine Learning Intern</span> — <span data-i18n="exp1.org">AlphaCenter (R&amp;D Solutions)</span></h3>
           <p class="meta" data-i18n="exp1.period">Jul–Aug 2026</p>
           <ul>
@@ -83,7 +287,7 @@
           <p><a href="https://github.com/RiceEnjoyer21/hvac-drl-function-design" target="_blank" rel="noopener noreferrer" data-i18n="exp1.link">Project repository</a></p>
         </article>
 
-        <article class="job">
+        <article class="ledger-page">
           <h3><span data-i18n="exp2.title">Student Researcher</span> — <span data-i18n="exp2.org">KBTU Digital Twin Research Project</span></h3>
           <p class="meta" data-i18n="exp2.period">Oct 2026 — present</p>
           <ul>
@@ -95,8 +299,17 @@
       </section>
 
       <!-- #skills (FR-04) -->
-      <section id="skills" class="section pixel-box pixel-corners" aria-labelledby="skills-heading">
-        <h2 id="skills-heading" data-i18n="skills.heading">Skills</h2>
+      <section id="skills" class="section paper-panel" aria-labelledby="skills-heading">
+        <div class="plank-heading">
+          <svg class="plank-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+            <rect x="0" y="5" width="12" height="2" fill="#8a8a9e" />
+            <rect x="2" y="3" width="3" height="6" fill="#8c6239" />
+            <rect x="7" y="3" width="3" height="6" fill="#8c6239" />
+            <rect x="2" y="1" width="3" height="2" fill="#a87b4a" />
+            <rect x="7" y="1" width="3" height="2" fill="#a87b4a" />
+          </svg>
+          <h2 id="skills-heading" data-i18n="skills.heading">Skills</h2>
+        </div>
 
         <div class="skill-group">
           <h3 data-i18n="skills.ml">ML &amp; NLP</h3>
@@ -145,8 +358,18 @@
       </section>
 
       <!-- #projects (FR-05, FR-14) -->
-      <section id="projects" class="section pixel-box pixel-corners" aria-labelledby="proj-heading">
-        <h2 id="proj-heading" data-i18n="proj.heading">Projects</h2>
+      <section id="projects" class="section paper-panel" aria-labelledby="proj-heading">
+        <div class="plank-heading">
+          <svg class="plank-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+            <rect x="5" y="0" width="2" height="2" fill="#8a8a9e" />
+            <rect x="1" y="2" width="10" height="9" fill="#d9c39a" />
+            <rect x="1" y="2" width="10" height="2" fill="#c2a877" />
+            <rect x="3" y="5" width="6" height="1" fill="#6b5433" />
+            <rect x="3" y="7" width="6" height="1" fill="#6b5433" />
+            <rect x="3" y="9" width="4" height="1" fill="#6b5433" />
+          </svg>
+          <h2 id="proj-heading" data-i18n="proj.heading">Projects</h2>
+        </div>
 
         <form class="project-search" novalidate>
           <label for="project-search-input" data-i18n="proj.searchLabel">Search projects</label>
@@ -157,7 +380,8 @@
         </form>
 
         <div class="project-grid" id="project-list">
-          <article class="project-card pixel-box">
+          <article class="project-card">
+            <span class="poster-nail" aria-hidden="true"></span>
             <h3 data-i18n="proj1.title">Qazaq Loc QA: LLM Localization Checker</h3>
             <p class="meta" data-i18n="proj1.meta">Decentrathon 6.0, team of 3, Oct 2026</p>
             <p data-i18n="proj1.desc"></p>
@@ -169,7 +393,8 @@
             <a class="btn" href="https://github.com/BAITC-Hacks/hack-e57d5523-low-prior-it" target="_blank" rel="noopener noreferrer" data-i18n="proj.code">Code</a>
           </article>
 
-          <article class="project-card pixel-box">
+          <article class="project-card">
+            <span class="poster-nail" aria-hidden="true"></span>
             <h3 data-i18n="proj2.title">Enbek Screen: LLM Resume Screening RU/KK</h3>
             <p class="meta" data-i18n="proj2.meta">Team of 3, Sep–Nov 2026</p>
             <p data-i18n="proj2.desc"></p>
@@ -182,7 +407,8 @@
             <a class="btn" href="https://github.com/zhaqsylyqq/resume_analyzer" target="_blank" rel="noopener noreferrer" data-i18n="proj.code">Code</a>
           </article>
 
-          <article class="project-card pixel-box">
+          <article class="project-card">
+            <span class="poster-nail" aria-hidden="true"></span>
             <h3 data-i18n="proj3.title">Russian–English Neural Machine Translator</h3>
             <p class="meta" data-i18n="proj3.meta">Personal project, 2026</p>
             <p data-i18n="proj3.desc"></p>
@@ -194,7 +420,8 @@
             <a class="btn" href="https://github.com/RiceEnjoyer21/ru-en-translator-seq2seq" target="_blank" rel="noopener noreferrer" data-i18n="proj.code">Code</a>
           </article>
 
-          <article class="project-card pixel-box">
+          <article class="project-card">
+            <span class="poster-nail" aria-hidden="true"></span>
             <h3 data-i18n="proj4.title">HVAC control with deep RL</h3>
             <p class="meta" data-i18n="proj4.meta">AlphaCenter internship, 2026</p>
             <p data-i18n="proj4.desc"></p>
@@ -209,8 +436,18 @@
       </section>
 
       <!-- #activities (FR-11) -->
-      <section id="activities" class="section pixel-box pixel-corners" aria-labelledby="act-heading">
-        <h2 id="act-heading" data-i18n="act.heading">Activities</h2>
+      <section id="activities" class="section paper-panel" aria-labelledby="act-heading">
+        <div class="plank-heading">
+          <svg class="plank-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+            <rect x="5" y="1" width="2" height="2" fill="#ffb000" />
+            <rect x="2" y="3" width="8" height="2" fill="#ffb000" />
+            <rect x="1" y="5" width="10" height="2" fill="#ffb000" />
+            <rect x="2" y="7" width="8" height="2" fill="#ffb000" />
+            <rect x="5" y="9" width="2" height="2" fill="#ffb000" />
+            <rect x="5" y="4" width="2" height="4" fill="#131a33" />
+          </svg>
+          <h2 id="act-heading" data-i18n="act.heading">Activities</h2>
+        </div>
         <ul class="plain-list">
           <li data-i18n="act1"></li>
           <li>
@@ -222,8 +459,17 @@
       </section>
 
       <!-- #interests (FR-12) -->
-      <section id="interests" class="section pixel-box pixel-corners" aria-labelledby="int-heading">
-        <h2 id="int-heading" data-i18n="int.heading">Interests</h2>
+      <section id="interests" class="section paper-panel" aria-labelledby="int-heading">
+        <div class="plank-heading">
+          <svg class="plank-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+            <rect x="4" y="1" width="4" height="2" fill="#3e7d4e" />
+            <rect x="3" y="3" width="6" height="6" fill="#3e7d4e" />
+            <rect x="1" y="4" width="2" height="4" fill="#3e7d4e" />
+            <rect x="9" y="4" width="2" height="4" fill="#3e7d4e" />
+            <rect x="2" y="9" width="8" height="2" fill="#2c5c39" />
+          </svg>
+          <h2 id="int-heading" data-i18n="int.heading">Interests</h2>
+        </div>
         <ul class="plain-list">
           <li data-i18n="int1">Drawing</li>
           <li data-i18n="int2">Manga and anime</li>
@@ -233,8 +479,18 @@
       </section>
 
       <!-- #plans (FR-13) -->
-      <section id="plans" class="section pixel-box pixel-corners" aria-labelledby="plan-heading">
-        <h2 id="plan-heading" data-i18n="plan.heading">Plans</h2>
+      <section id="plans" class="section paper-panel" aria-labelledby="plan-heading">
+        <div class="plank-heading">
+          <svg class="plank-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+            <rect x="2" y="1" width="8" height="10" fill="#d9c39a" />
+            <rect x="2" y="1" width="2" height="10" fill="#c2a877" />
+            <rect x="5" y="3" width="4" height="1" fill="#6b5433" />
+            <rect x="5" y="5" width="4" height="1" fill="#6b5433" />
+            <rect x="5" y="7" width="3" height="1" fill="#6b5433" />
+            <rect x="1" y="0" width="2" height="12" fill="#8c6239" />
+          </svg>
+          <h2 id="plan-heading" data-i18n="plan.heading">Plans</h2>
+        </div>
         <ul class="plain-list">
           <li data-i18n="plan1"></li>
           <li data-i18n="plan2"></li>
@@ -244,8 +500,17 @@
       </section>
 
       <!-- #contact (FR-08) -->
-      <section id="contact" class="section pixel-box pixel-corners" aria-labelledby="contact-heading">
-        <h2 id="contact-heading" data-i18n="contact.heading">Contact</h2>
+      <section id="contact" class="section paper-panel" aria-labelledby="contact-heading">
+        <div class="plank-heading">
+          <svg class="plank-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+            <rect x="1" y="2" width="10" height="8" fill="#d9c39a" />
+            <rect x="1" y="2" width="10" height="2" fill="#c2a877" />
+            <rect x="2" y="4" width="8" height="1" fill="#8a6742" />
+            <rect x="3" y="5" width="6" height="1" fill="#8a6742" />
+            <rect x="4" y="6" width="4" height="1" fill="#8a6742" />
+          </svg>
+          <h2 id="contact-heading" data-i18n="contact.heading">Contact</h2>
+        </div>
         <p data-i18n="contact.intro">You can find me here:</p>
         <div class="contact-links">
           <a class="btn" href="https://github.com/RiceEnjoyer21" target="_blank" rel="noopener noreferrer" data-i18n="common.github">GitHub</a>
@@ -255,6 +520,15 @@
     </main>
 
     <footer class="site-footer">
+      <div class="footer-ground" aria-hidden="true">
+        <svg class="footer-cactus" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 14" shape-rendering="crispEdges" focusable="false">
+          <rect x="5" y="1" width="3" height="12" fill="#3e7d4e" />
+          <rect x="2" y="4" width="3" height="5" fill="#3e7d4e" />
+          <rect x="8" y="6" width="3" height="4" fill="#3e7d4e" />
+          <rect x="2" y="3" width="2" height="2" fill="#3e7d4e" />
+          <rect x="8" y="5" width="2" height="2" fill="#3e7d4e" />
+        </svg>
+      </div>
       <div class="footer-links">
         <a href="https://github.com/RiceEnjoyer21" target="_blank" rel="noopener noreferrer" data-i18n="common.github">GitHub</a>
         <a href="https://www.linkedin.com/in/old-rice-73820a343/" target="_blank" rel="noopener noreferrer" data-i18n="common.linkedin">LinkedIn</a>
@@ -269,5 +543,6 @@
     <script src="js/i18n.js"></script>
     <script src="js/menu.js"></script>
     <script src="js/search.js"></script>
+    <script src="js/scene.js"></script>
   </body>
 </html>

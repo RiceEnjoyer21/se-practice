@@ -32,11 +32,26 @@ Validate markup with the W3C validator (https://validator.w3.org/) — target is
   `history.replaceState`, and keep working if localStorage throws.
 - Links between the two pages keep the current language (via `?lang=`,
   handled by i18n.js).
-- Styling is CSS only, pixel-art flavour with a warm desert/western palette
-  (sand, rust, dark brown, one accent). Text contrast >= 4.5:1, visible focus
-  outlines, skip-to-content link, `prefers-reduced-motion` respected.
-- Fonts: headings use `"PixelHeading", monospace` (drop the font file into
-  `fonts/` later); body uses the system font stack.
+- Styling is CSS only, pixel-art flavour: a pixel-art western town at night —
+  deep indigo/navy sky, dusty purple mesas, warm sand ground, wood browns, with
+  glowing amber (#ffb000-ish) and saloon-red neon accents plus a small cactus
+  green. Crisp edges only: `shape-rendering="crispEdges"` on inline SVG, 4 px
+  hard stepped borders, hard offset shadows, `image-rendering: pixelated`; no
+  blur, no rounded corners, no gradients except the stepped sky. Every
+  text/background pair >= 4.5:1, visible amber pixel focus outlines,
+  skip-to-content link, `prefers-reduced-motion` respected (all animations
+  stop).
+- Decorative graphics are inline SVG drawn on a small grid (hero saloon scene,
+  plank-heading icons, footer cactus), always `aria-hidden="true"
+  focusable="false"`; `js/scene.js` only randomizes the neon flicker timing.
+  All animation is CSS transform/opacity with `steps()` timing.
+- Fonts: display text (headings, nav links, buttons, chips, labels, the saloon
+  sign) uses `"Press Start 2P", monospace`, loaded with `@font-face` from
+  `fonts/PressStart2P-Regular.ttf` (SIL OFL 1.1, `fonts/OFL.txt`),
+  `font-display: swap`. Use it at 10-14 px for small UI text and 18-28 px for
+  headings, line-height >= 1.6, letter-spacing 0. Paragraphs and long
+  descriptions use `"Courier New", ui-monospace, monospace` at 16 px,
+  line-height 1.6.
 - Images: reference `img/photo.jpg` with a meaningful alt and
   `loading="lazy"`. Never use game names, logos or images.
 

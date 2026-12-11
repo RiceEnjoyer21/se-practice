@@ -30,6 +30,8 @@ window.I18N.en = {
   "nav.plans": "Plans",
   "nav.contact": "Contact",
 
+  "hero.sign": "SALOON",
+
   "home.name": "Orynbassar Abylaikhan",
   "home.role": "Information Systems student · Applied ML & NLP",
   "home.intro1": "I build applied machine learning systems: large language models, NLP and reinforcement learning.",

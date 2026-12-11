@@ -15,7 +15,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 | --- | --- |
 | Vibe-coding platform and plan (`free` and its name) | Bolt.new, free plan (free tokens only, no subscription bought) |
 | Assistant (tool) | Bolt.new built-in assistant |
-| Exact model (with its version, or `not displayed`) | TODO: check in Bolt.new after the first generation |
+| Exact model (with its version, or `not displayed`) | not displayed (Bolt.new shows only the agent mode "Bolt Agent Standard", not the underlying model) |
 | Stack (HTML/CSS/JS, PHP, React…, and any CSS framework) | Static HTML5 + CSS3 + vanilla JavaScript, no CSS framework, no build step |
 | Languages of the site (Kazakh, Russian, English; a mother tongue in place of one: say which) | Kazakh (kk), Russian (ru), English (en) |
 | Hosting (InfinityFree, the subdomain) | InfinityFree, free subdomain `abylaikhan-portfolio.site.je`, free SSL certificate issued |
@@ -131,7 +131,7 @@ is optional: a question you asked me, and the answer, if any.
 | --- | --- | --- | --- | --- |
 | CP1 Requirements | 2026-12-11 | e19a45c | none | First baseline: setup (§1), baseline, 14 FR, 7 NFR, 8 user stories, 9 acceptance criteria, backlog in 2 iterations (§2); content inventory, personal details, five risks, contact method (§3) |
 | CP2 Design | 2026-12-11 | (hash recorded at CP3) | none | Design (§4): sitemap, desktop and mobile wireframes (PlantUML salt), a sequence diagram of the language switch and a component diagram, the architecture, four design decisions with trade-offs, reuse policy for the font; §1 hosting subdomain, CP1 hash and the photo permission filled in |
-| CP3 Prototype | | | | |
+| CP3 Prototype | 2026-12-11 | (hash recorded at CP4) | none | First AI output committed unchanged (ea7486d); a second Bolt.new prompt redesigned it into a pixel-art western night theme; I added the Press Start 2P font with its licence and a compressed photo without EXIF; fixed two layout defects seen in screenshots (the hero text panel covered the saloon sign; the nav wrapped onto two rows, so the burger menu now starts below 1480 px); clean-up of Vite leftovers (§5.2); §5 filled |
 | CP4 Quality | | | | |
 | CP5 Launch | | | | |
 
@@ -263,7 +263,7 @@ is none.
 
 | Component | Where it is used | Licence |
 | --- | --- | --- |
-| Pixel font for headings only (body text uses the system font stack, for readability) | `site/fonts/`, headings of both pages | Chosen and licence-checked at CP3: must be SIL OFL 1.1 (or equally free), self-hosted, and must contain the Kazakh letters ә ғ қ ң ө ұ ү һ і |
+| Press Start 2P font, © 2012 The Press Start 2P Project Authors (CodeMan38), file `fonts/PressStart2P-Regular.ttf` from the google/fonts repository | Headings, navigation, buttons, chips, labels and the saloon sign on both pages; paragraphs use the system monospace stack ("Courier New") for readability | SIL Open Font License 1.1, licence text in `site/fonts/OFL.txt`. Chosen at CP3 after checking the glyph tables of 7 open pixel fonts: only Press Start 2P contains all Kazakh letters ә ғ қ ң ө ұ ү һ і (Pixelify Sans and DotGothic16 lack them; Silkscreen, VT323, Jersey 10, Micro 5 lack Cyrillic) |
 | No template, no CSS framework, no icon set, no JavaScript library | — | — |
 
 ---
@@ -272,12 +272,79 @@ is none.
 
 ### 5.1 The first version
 
-**First usable output, committed unchanged:** (the commit hash)
+**First usable output, committed unchanged:** ea7486d
+
+The zip exported from Bolt.new unpacked into `site/project/`; the files were moved one level up into
+`site/` so that `site/index.html` is the entry page. No file content was changed before this commit.
 
 The exact initial prompt:
 
 ```text
-(paste here)
+Build my personal portfolio website. Follow these requirements exactly; do not add features or facts that are not listed here.
+
+STACK AND CONSTRAINTS
+- Plain static site: HTML5 + CSS3 + vanilla JavaScript. NO React, NO Vite, NO npm, NO build step, NO CSS framework, NO external CDN, NO Google Fonts, NO analytics, NO cookies. It must run by opening index.html from disk and on InfinityFree (Apache, static hosting).
+- Two pages only: index.html (one page with sections) and privacy.html.
+- File structure:
+  index.html, privacy.html, .htaccess (redirect HTTP to HTTPS),
+  css/style.css,
+  js/i18n.js (language switch), js/menu.js (burger menu), js/search.js (project search),
+  lang/kk.js, lang/ru.js, lang/en.js (each sets window.I18N.<code> = { key: "text", ... }),
+  img/photo.jpg (I will add the file myself; reference it with a meaningful alt and loading="lazy"),
+  fonts/ (empty for now; headings use font-family: "PixelHeading", monospace; body uses the system font stack),
+  README.md (what it is, how to run, how to deploy to InfinityFree, licences),
+  AGENTS.md (scope, commands, conventions, acceptance criteria for future AI agents).
+- Every text on both pages (navigation, buttons, headings, content, validation messages, <title>, meta description, alt texts) comes from the lang files through data-i18n attributes. The HTML holds no visible text of its own except as a fallback.
+- <meta charset="UTF-8">, a viewport meta tag, semantic HTML (header, nav, main, section, article, footer), one h1, valid markup (W3C validator, 0 errors).
+
+LANGUAGES (FR-07)
+- Kazakh (kk), Russian (ru), English (en), complete and equivalent. Kazakh must use proper Kazakh letters (ә ғ қ ң ө ұ ү һ і).
+- A language switch KZ | RU | EN in the header of both pages (buttons with aria-pressed).
+- js/i18n.js: choose the language from ?lang= in the URL, then localStorage key "lang", then the browser language, then "en". Replace the texts in place without reloading (the visitor stays in the same section), set <html lang>, <title> and the meta description, save to localStorage, and update ?lang= with history.replaceState. A missing key falls back to English. If localStorage throws, keep working with ?lang=.
+- Links between index.html and privacy.html keep the current language.
+
+SECTIONS OF index.html (in this order, each with an id)
+- Header (FR-01): logo "AO", sticky nav with anchor links to all sections below, the language switch. Under 768 px the nav collapses into a burger button (aria-expanded, aria-controls, closes after a link is clicked); no horizontal scrolling from 320 px to 1920 px (NFR-02).
+- #home (FR-02): name "Orynbassar Abylaikhan", role "Information Systems student · Applied ML & NLP", a two-line intro about applied machine learning (LLMs, NLP, reinforcement learning) and molecular dynamics simulation, a button "See projects" that scrolls to #projects.
+- #about (FR-03): img/photo.jpg, a short bio (3-4 lines, based only on the facts in this prompt), education:
+  * Kazakh-British Technical University (KBTU), Almaty: B.Sc. in Information Systems, School of Information Technologies (SITE), 4th year, expected graduation 2027.
+  * Brno University of Technology (Czech Republic): academic mobility semester during my 3rd year.
+  * KGU Lyceum No. 71: previous school.
+  * Coursework: Object-Oriented Programming, Computer Vision, Deep Learning, Cloud Computing for Big Data. NO grades or scores anywhere.
+- #experience (FR-06), the résumé as text, no downloadable CV:
+  * AlphaCenter (R&D Solutions), Machine Learning Intern, Jul-Aug 2026: deep reinforcement learning control of heating and cooling setpoints for a 5-zone office simulated in EnergyPlus (Sinergym) with SAC, PPO and TD3 (Stable-Baselines3); showed that reward design matters more than the algorithm; residual agents that correct a rule-based controller cut energy 21-24% vs. the baseline over a test year. Link: https://github.com/RiceEnjoyer21/hvac-drl-function-design
+  * KBTU Digital Twin Research Project, Student Researcher, Oct 2026-present: molecular dynamics stress tests of the protein angiogenin H13A with GROMACS; built "mdsim", a Python pipeline that prepares the protein, runs simulations and applies one identical analysis to every run; ran 18 simulations that each change one condition (temperature, pressure, salts, pH, urea, ethanol). No link (unpublished).
+- #skills (FR-04), four groups shown as chips:
+  * ML & NLP: PyTorch, Hugging Face Transformers, scikit-learn, Stable-Baselines3, OpenAI API, LaBSE
+  * Scientific Computing: GROMACS, MDTraj, ChimeraX, NumPy, Pandas, Matplotlib
+  * Programming & Tools: Python, C++, SQL, Git, FastAPI, PostgreSQL
+  * Languages: Kazakh (native), Russian (fluent), English (B2)
+- #projects (FR-05, FR-14): a search form, then 4 cards (title, 1-2 line description, technology tags, a "Code" link that opens the repository in a new tab with rel="noopener noreferrer"):
+  1. Qazaq Loc QA: LLM Localization Checker (Decentrathon 6.0, team of 3, Oct 2026): the LLM layer of a CLI that flags 11 error types in a Flutter game's Kazakh localization; three passes (propose, verify, defend); recall raised from 75% to 89%. Tags: Python, OpenAI API, LLM. https://github.com/BAITC-Hacks/hack-e57d5523-low-prior-it
+  2. Enbek Screen: LLM Resume Screening RU/KK (team of 3, Sep-Nov 2026): an LLM extracts a structured candidate profile and scores the anonymized profile against each vacancy with a weighted rubric; demographics removed before scoring; prompt-injection protection. Tags: Python, OpenAI API, LLM, NLP. https://github.com/zhaqsylyqq/resume_analyzer
+  3. Russian-English Neural Machine Translator (personal, 2026): Seq2Seq from scratch in PyTorch with a bidirectional LSTM encoder, Bahdanau attention and beam search; BLEU 44.4 on 53K held-out Tatoeba pairs. Tags: PyTorch, NLP, Seq2Seq. https://github.com/RiceEnjoyer21/ru-en-translator-seq2seq
+  4. HVAC control with deep RL (AlphaCenter internship, 2026): SAC, PPO and TD3 agents with a custom reward for a 5-zone office in EnergyPlus. Tags: Python, Stable-Baselines3, Reinforcement Learning. https://github.com/RiceEnjoyer21/hvac-drl-function-design
+  Search form (js/search.js): a labelled text input and "Search" / "Reset" buttons inside a <form>. On submit (preventDefault, nothing is sent anywhere): trim the input; if it is shorter than 2 or longer than 30 characters, show a validation message in the current language in an aria-live region and do not filter; otherwise show only the cards whose title, description or tags contain the text (case-insensitive); if none match, show a "no projects found" message in the current language. "Reset" shows all cards. Messages must re-translate when the language changes.
+- #activities (FR-11):
+  * Decentrathon 6.0 hackathon: participant (team project Qazaq Loc QA).
+  * HackAlem AI hackathon: participant. The event set the Guinness World Records title for "Most Participants in an Agentic AI Hackathon" (this is the event's record, say it that way). Link: https://github.com/BAITC-Hacks/hack-9c72e88a-low-prior-it
+  * Eurasian Fashion Week: volunteer.
+- #interests (FR-12): drawing, manga and anime, video games and their lore, and the western / cowboy theme. Do not use any game names, logos or images.
+- #plans (FR-13): grow as an ML/NLP engineer by reading research papers and understanding how the concepts work under the hood; publish my research paper by the end of my 4th year; apply for a master's degree in Europe; a longer-term goal of working in the USA.
+- #contact (FR-08): two links only, opening in a new tab: GitHub https://github.com/RiceEnjoyer21 and LinkedIn https://www.linkedin.com/in/old-rice-73820a343/ . NO e-mail, NO phone, NO Telegram, NO contact form.
+- Footer on both pages (FR-09): "© 2026 Orynbassar Abylaikhan" (year from JavaScript), GitHub, LinkedIn, and a "Privacy" link to privacy.html.
+
+privacy.html (FR-10): same header (logo links back to index.html, language switch) and footer; a privacy statement in all three languages: the site has no login, no forms that send data, no database, no cookies, no analytics or tracking, no third-party requests; the only stored value is the chosen language in the visitor's own browser (localStorage), which they can clear; contact via GitHub or LinkedIn.
+
+DESIGN
+- Pixel-art inspired look with a subtle western / cowboy mood (warm desert palette: sand, rust, dark brown, with one accent colour), drawn only with CSS (pixel borders, box-shadows, stepped corners); no images from games.
+- Text contrast at least 4.5:1 (WCAG 2.1 AA), visible focus outlines, a "skip to content" link, buttons and links usable by keyboard, prefers-reduced-motion respected for any animation (NFR-04).
+- Total page weight under 1 MB (NFR-01).
+
+PRIVACY (must hold)
+- Never publish a phone number, an e-mail address, a student ID, grades, a date of birth or an address. Do not invent awards, jobs, numbers or projects that are not in this prompt.
+
+Output all files completely.
 ```
 
 ### 5.2 Clean-up of the generated code
@@ -287,11 +354,11 @@ looked.
 
 | Looked for | What I found and removed |
 | --- | --- |
-| Unused code | |
-| Placeholder text | |
-| Fabricated claims | |
-| Exposed secrets | |
-| Unnecessary packages | |
+| Unused code | Listed every file of the export and opened each config file. Removed the leftovers of the Bolt.new Vite starter: `.gitignore` (Vite template), the empty `public/` folder, `.bolt/` (platform metadata, `"template": "vite"`), the empty `.gitkeep` files. In `index.html` removed `focusable="false"` from a `<div>` (an SVG-only attribute, invalid on a div). |
+| Placeholder text | `grep -rniE "lorem|ipsum|john doe|jane|example\.com|todo|your name"` over `site/` (html, js, md): none found. |
+| Fabricated claims | Read every text in `lang/en.js` against my CV and the prompt; checked every number (5-zone, 21–24%, 18 simulations, 11 error types, 75% → 89%, BLEU 44.4, 53K pairs): all come from my CV, none invented. The HackAlem AI Guinness record is stated as the event's record. None found. |
+| Exposed secrets | `grep` for e-mail addresses and phone-like numbers over `site/`: only an SVG `viewBox` matched; no keys, tokens or passwords; checker W2 and W3 PASS. None found. |
+| Unnecessary packages | `package-lock.json` (1002 lines, `vite-starter` with a `vite` devDependency) was still there although Bolt.new wrote that it had removed the Vite scaffolding: deleted. No npm, no CDN, no framework is used. |
 
 ---
 
