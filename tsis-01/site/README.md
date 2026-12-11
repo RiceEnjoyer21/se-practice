@@ -1,0 +1,62 @@
+# Orynbassar Abylaikhan — Portfolio
+
+A two-page static portfolio website (pixel-art inspired, warm western palette) for
+Orynbassar Abylaikhan, Information Systems student at KBTU (applied ML & NLP).
+
+## What it is
+
+- `index.html` — one page with sections: Home, About, Experience, Skills, Projects
+  (with client-side search), Activities, Interests, Plans, Contact.
+- `privacy.html` — privacy statement.
+- Three fully equivalent languages: Kazakh (kk), Russian (ru), English (en).
+- No frameworks, no build step, no external requests, no cookies, no analytics.
+
+## File structure
+
+```
+index.html          main page
+privacy.html        privacy statement
+.htaccess           redirects HTTP to HTTPS (Apache / InfinityFree)
+css/style.css       all styles
+js/i18n.js          language switching (URL ?lang= > localStorage > browser > en)
+js/menu.js          burger menu under 768 px
+js/search.js        client-side project search
+lang/kk.js          Kazakh texts
+lang/ru.js          Russian texts
+lang/en.js          English texts (fallback)
+img/photo.jpg       add your photo here yourself
+fonts/              put a "PixelHeading" webfont here later (optional)
+README.md           this file
+AGENTS.md           scope and conventions for future AI agents
+```
+
+## How to run
+
+Open `index.html` directly in a browser — everything works from disk.
+
+Optional local server (Python):
+
+```
+python -m http.server 8000
+# then open http://localhost:8000
+```
+
+## How to deploy to InfinityFree
+
+1. Log in to the InfinityFree control panel and open the hosting account's file
+   manager (or connect with FTP).
+2. Upload every file and folder from this project into the `htdocs` folder,
+   keeping the directory structure (`css/`, `js/`, `lang/`, `img/`, `fonts/`,
+   `index.html`, `privacy.html`, `.htaccess`).
+3. Make sure `.htaccess` was uploaded (hidden files are sometimes skipped by
+   FTP tools) — it redirects HTTP visitors to HTTPS.
+4. Add `img/photo.jpg` before going live, so the About section shows the photo.
+5. Visit your domain over HTTPS and check both pages in all three languages.
+
+## Licences and content notes
+
+- Site code: use freely, it is a personal portfolio.
+- All personal names, project descriptions, numbers and links describe real
+  projects by Orynbassar Abylaikhan; do not reuse the texts without permission.
+- No personal data (phone, e-mail, student ID, grades, date of birth, address)
+  is published anywhere on the site, by design.

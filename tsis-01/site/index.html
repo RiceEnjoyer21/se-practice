@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-i18n-title="meta.indexTitle">Orynbassar Abylaikhan — Portfolio</title>
+    <meta name="description" data-i18n-content="meta.indexDesc" content="Portfolio of Orynbassar Abylaikhan, Information Systems student at KBTU." />
+    <link rel="stylesheet" href="css/style.css" />
+    <meta property="og:image" content="https://bolt.new/static/og_default.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="logo" href="index.html" aria-label="AO">AO</a>
+        <button class="burger" type="button" aria-expanded="false" aria-controls="site-nav" data-i18n="common.menu">Menu</button>
+        <nav id="site-nav" class="main-nav" aria-label="Main navigation" data-i18n-attr="aria-label:common.nav">
+          <ul>
+            <li><a href="#home" data-i18n="nav.home">Home</a></li>
+            <li><a href="#about" data-i18n="nav.about">About me</a></li>
+            <li><a href="#experience" data-i18n="nav.experience">Experience</a></li>
+            <li><a href="#skills" data-i18n="nav.skills">Skills</a></li>
+            <li><a href="#projects" data-i18n="nav.projects">Projects</a></li>
+            <li><a href="#activities" data-i18n="nav.activities">Activities</a></li>
+            <li><a href="#interests" data-i18n="nav.interests">Interests</a></li>
+            <li><a href="#plans" data-i18n="nav.plans">Plans</a></li>
+            <li><a href="#contact" data-i18n="nav.contact">Contact</a></li>
+          </ul>
+        </nav>
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:common.lang">
+          <button type="button" data-lang="kk" aria-pressed="false">KZ</button>
+          <span class="sep" aria-hidden="true">|</span>
+          <button type="button" data-lang="ru" aria-pressed="false">RU</button>
+          <span class="sep" aria-hidden="true">|</span>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- #home (FR-02) -->
+      <section id="home" class="hero" aria-labelledby="home-heading">
+        <h1 id="home-heading" data-i18n="home.name">Orynbassar Abylaikhan</h1>
+        <p class="role" data-i18n="home.role">Information Systems student · Applied ML &amp; NLP</p>
+        <p data-i18n="home.intro1">I build applied machine learning systems: large language models, NLP and reinforcement learning.</p>
+        <p data-i18n="home.intro2">I also run molecular dynamics simulations to study how proteins behave under stress.</p>
+        <a class="btn" href="#projects" data-i18n="home.cta">See projects</a>
+      </section>
+
+      <!-- #about (FR-03) -->
+      <section id="about" class="section pixel-box pixel-corners" aria-labelledby="about-heading">
+        <h2 id="about-heading" data-i18n="about.heading">About me</h2>
+        <div class="about-grid">
+          <img class="about-photo" src="img/photo.jpg" alt="Portrait of Orynbassar Abylaikhan" data-i18n-attr="alt:about.photoAlt" loading="lazy" width="220" height="220" />
+          <div>
+            <p data-i18n="about.bio"></p>
+            <h3 data-i18n="about.edu">Education</h3>
+            <ul class="edu-list">
+              <li data-i18n="about.edu.kbtu"></li>
+              <li data-i18n="about.edu.vut"></li>
+              <li data-i18n="about.edu.lyceum"></li>
+            </ul>
+            <h3 data-i18n="about.coursework">Coursework</h3>
+            <p data-i18n="about.coursework.list"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- #experience (FR-06) -->
+      <section id="experience" class="section pixel-box pixel-corners" aria-labelledby="exp-heading">
+        <h2 id="exp-heading" data-i18n="exp.heading">Experience</h2>
+
+        <article class="job">
+          <h3><span data-i18n="exp1.title">Machine Learning Intern</span> — <span data-i18n="exp1.org">AlphaCenter (R&amp;D Solutions)</span></h3>
+          <p class="meta" data-i18n="exp1.period">Jul–Aug 2026</p>
+          <ul>
+            <li data-i18n="exp1.d1"></li>
+            <li data-i18n="exp1.d2"></li>
+          </ul>
+          <p><a href="https://github.com/RiceEnjoyer21/hvac-drl-function-design" target="_blank" rel="noopener noreferrer" data-i18n="exp1.link">Project repository</a></p>
+        </article>
+
+        <article class="job">
+          <h3><span data-i18n="exp2.title">Student Researcher</span> — <span data-i18n="exp2.org">KBTU Digital Twin Research Project</span></h3>
+          <p class="meta" data-i18n="exp2.period">Oct 2026 — present</p>
+          <ul>
+            <li data-i18n="exp2.d1"></li>
+            <li data-i18n="exp2.d2"></li>
+          </ul>
+          <p class="note" data-i18n="exp2.note">Unpublished research</p>
+        </article>
+      </section>
+
+      <!-- #skills (FR-04) -->
+      <section id="skills" class="section pixel-box pixel-corners" aria-labelledby="skills-heading">
+        <h2 id="skills-heading" data-i18n="skills.heading">Skills</h2>
+
+        <div class="skill-group">
+          <h3 data-i18n="skills.ml">ML &amp; NLP</h3>
+          <ul>
+            <li class="chip" data-i18n="skills.m1">PyTorch</li>
+            <li class="chip" data-i18n="skills.m2">Hugging Face Transformers</li>
+            <li class="chip" data-i18n="skills.m3">scikit-learn</li>
+            <li class="chip" data-i18n="skills.m4">Stable-Baselines3</li>
+            <li class="chip" data-i18n="skills.m5">OpenAI API</li>
+            <li class="chip" data-i18n="skills.m6">LaBSE</li>
+          </ul>
+        </div>
+
+        <div class="skill-group">
+          <h3 data-i18n="skills.sci">Scientific Computing</h3>
+          <ul>
+            <li class="chip" data-i18n="skills.s1">GROMACS</li>
+            <li class="chip" data-i18n="skills.s2">MDTraj</li>
+            <li class="chip" data-i18n="skills.s3">ChimeraX</li>
+            <li class="chip" data-i18n="skills.s4">NumPy</li>
+            <li class="chip" data-i18n="skills.s5">Pandas</li>
+            <li class="chip" data-i18n="skills.s6">Matplotlib</li>
+          </ul>
+        </div>
+
+        <div class="skill-group">
+          <h3 data-i18n="skills.prog">Programming &amp; Tools</h3>
+          <ul>
+            <li class="chip" data-i18n="skills.p1">Python</li>
+            <li class="chip" data-i18n="skills.p2">C++</li>
+            <li class="chip" data-i18n="skills.p3">SQL</li>
+            <li class="chip" data-i18n="skills.p4">Git</li>
+            <li class="chip" data-i18n="skills.p5">FastAPI</li>
+            <li class="chip" data-i18n="skills.p6">PostgreSQL</li>
+          </ul>
+        </div>
+
+        <div class="skill-group">
+          <h3 data-i18n="skills.langs">Languages</h3>
+          <ul>
+            <li class="chip" data-i18n="skills.l1">Kazakh (native)</li>
+            <li class="chip" data-i18n="skills.l2">Russian (fluent)</li>
+            <li class="chip" data-i18n="skills.l3">English (B2)</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- #projects (FR-05, FR-14) -->
+      <section id="projects" class="section pixel-box pixel-corners" aria-labelledby="proj-heading">
+        <h2 id="proj-heading" data-i18n="proj.heading">Projects</h2>
+
+        <form class="project-search" novalidate>
+          <label for="project-search-input" data-i18n="proj.searchLabel">Search projects</label>
+          <input class="search-input" id="project-search-input" name="q" type="text" data-i18n-attr="placeholder:proj.placeholder" placeholder="Type a keyword" />
+          <button class="btn" type="submit" data-i18n="proj.search">Search</button>
+          <button class="btn" type="reset" data-i18n="proj.reset">Reset</button>
+          <p class="search-message" aria-live="polite"></p>
+        </form>
+
+        <div class="project-grid" id="project-list">
+          <article class="project-card pixel-box">
+            <h3 data-i18n="proj1.title">Qazaq Loc QA: LLM Localization Checker</h3>
+            <p class="meta" data-i18n="proj1.meta">Decentrathon 6.0, team of 3, Oct 2026</p>
+            <p data-i18n="proj1.desc"></p>
+            <p class="tags">
+              <span class="chip" data-i18n="proj1.t1">Python</span>
+              <span class="chip" data-i18n="proj1.t2">OpenAI API</span>
+              <span class="chip" data-i18n="proj1.t3">LLM</span>
+            </p>
+            <a class="btn" href="https://github.com/BAITC-Hacks/hack-e57d5523-low-prior-it" target="_blank" rel="noopener noreferrer" data-i18n="proj.code">Code</a>
+          </article>
+
+          <article class="project-card pixel-box">
+            <h3 data-i18n="proj2.title">Enbek Screen: LLM Resume Screening RU/KK</h3>
+            <p class="meta" data-i18n="proj2.meta">Team of 3, Sep–Nov 2026</p>
+            <p data-i18n="proj2.desc"></p>
+            <p class="tags">
+              <span class="chip" data-i18n="proj2.t1">Python</span>
+              <span class="chip" data-i18n="proj2.t2">OpenAI API</span>
+              <span class="chip" data-i18n="proj2.t3">LLM</span>
+              <span class="chip" data-i18n="proj2.t4">NLP</span>
+            </p>
+            <a class="btn" href="https://github.com/zhaqsylyqq/resume_analyzer" target="_blank" rel="noopener noreferrer" data-i18n="proj.code">Code</a>
+          </article>
+
+          <article class="project-card pixel-box">
+            <h3 data-i18n="proj3.title">Russian–English Neural Machine Translator</h3>
+            <p class="meta" data-i18n="proj3.meta">Personal project, 2026</p>
+            <p data-i18n="proj3.desc"></p>
+            <p class="tags">
+              <span class="chip" data-i18n="proj3.t1">PyTorch</span>
+              <span class="chip" data-i18n="proj3.t2">NLP</span>
+              <span class="chip" data-i18n="proj3.t3">Seq2Seq</span>
+            </p>
+            <a class="btn" href="https://github.com/RiceEnjoyer21/ru-en-translator-seq2seq" target="_blank" rel="noopener noreferrer" data-i18n="proj.code">Code</a>
+          </article>
+
+          <article class="project-card pixel-box">
+            <h3 data-i18n="proj4.title">HVAC control with deep RL</h3>
+            <p class="meta" data-i18n="proj4.meta">AlphaCenter internship, 2026</p>
+            <p data-i18n="proj4.desc"></p>
+            <p class="tags">
+              <span class="chip" data-i18n="proj4.t1">Python</span>
+              <span class="chip" data-i18n="proj4.t2">Stable-Baselines3</span>
+              <span class="chip" data-i18n="proj4.t3">Reinforcement Learning</span>
+            </p>
+            <a class="btn" href="https://github.com/RiceEnjoyer21/hvac-drl-function-design" target="_blank" rel="noopener noreferrer" data-i18n="proj.code">Code</a>
+          </article>
+        </div>
+      </section>
+
+      <!-- #activities (FR-11) -->
+      <section id="activities" class="section pixel-box pixel-corners" aria-labelledby="act-heading">
+        <h2 id="act-heading" data-i18n="act.heading">Activities</h2>
+        <ul class="plain-list">
+          <li data-i18n="act1"></li>
+          <li>
+            <span data-i18n="act2"></span>
+            <a href="https://github.com/BAITC-Hacks/hack-9c72e88a-low-prior-it" target="_blank" rel="noopener noreferrer" data-i18n="act2.link">Repository</a>
+          </li>
+          <li data-i18n="act3"></li>
+        </ul>
+      </section>
+
+      <!-- #interests (FR-12) -->
+      <section id="interests" class="section pixel-box pixel-corners" aria-labelledby="int-heading">
+        <h2 id="int-heading" data-i18n="int.heading">Interests</h2>
+        <ul class="plain-list">
+          <li data-i18n="int1">Drawing</li>
+          <li data-i18n="int2">Manga and anime</li>
+          <li data-i18n="int3">Video games and their lore</li>
+          <li data-i18n="int4">The western / cowboy theme</li>
+        </ul>
+      </section>
+
+      <!-- #plans (FR-13) -->
+      <section id="plans" class="section pixel-box pixel-corners" aria-labelledby="plan-heading">
+        <h2 id="plan-heading" data-i18n="plan.heading">Plans</h2>
+        <ul class="plain-list">
+          <li data-i18n="plan1"></li>
+          <li data-i18n="plan2"></li>
+          <li data-i18n="plan3"></li>
+          <li data-i18n="plan4"></li>
+        </ul>
+      </section>
+
+      <!-- #contact (FR-08) -->
+      <section id="contact" class="section pixel-box pixel-corners" aria-labelledby="contact-heading">
+        <h2 id="contact-heading" data-i18n="contact.heading">Contact</h2>
+        <p data-i18n="contact.intro">You can find me here:</p>
+        <div class="contact-links">
+          <a class="btn" href="https://github.com/RiceEnjoyer21" target="_blank" rel="noopener noreferrer" data-i18n="common.github">GitHub</a>
+          <a class="btn" href="https://www.linkedin.com/in/old-rice-73820a343/" target="_blank" rel="noopener noreferrer" data-i18n="common.linkedin">LinkedIn</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-links">
+        <a href="https://github.com/RiceEnjoyer21" target="_blank" rel="noopener noreferrer" data-i18n="common.github">GitHub</a>
+        <a href="https://www.linkedin.com/in/old-rice-73820a343/" target="_blank" rel="noopener noreferrer" data-i18n="common.linkedin">LinkedIn</a>
+        <a href="privacy.html" data-i18n="common.privacy">Privacy</a>
+      </div>
+      <p data-i18n="common.rights" data-year="true">© 2026 Orynbassar Abylaikhan</p>
+    </footer>
+
+    <script src="lang/en.js"></script>
+    <script src="lang/ru.js"></script>
+    <script src="lang/kk.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/menu.js"></script>
+    <script src="js/search.js"></script>
+  </body>
+</html>
