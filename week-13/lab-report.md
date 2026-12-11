@@ -1,8 +1,8 @@
 # Week 13 — Lab report
 
-**Name:**
+**Name:** Abylaikhan Orynbassar
 **Group:**
-**Date:**
+**Date:** 2026-12-11
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
 grader find your answers by them. You can add rows to any table, but never remove its header.
@@ -259,7 +259,7 @@ The new message shows the entered duration, and the regression tests confirm tha
 
 | | |
 | --- | --- |
-| The pull request I reviewed (URL) | |
+| The pull request I reviewed (URL) | none: hnzwii did not open a week-13 PR before the deadline (see §9.5) |
 
 | # | My comment | The author's answer | Changed |
 | --- | --- | --- | --- |
@@ -818,7 +818,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| L8 | §7.2 is empty because I had no PR to review: my reviewer hnzwii (the only classmate I found) reviewed and approved my PR #22, but did not open her own `fix/duration-feedback` PR before the deadline, so there was nothing for me to comment on. I did not invent comments. |
 
 ---
 
@@ -833,3 +833,5 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      it is the student's own input. Issue #5's test now pins both the code and the limit." -->
 
 <!-- Write your reflection below this line -->
+
+The review did more than approve the fix. hnzwii asked whether a duration other than 121 would also show in the message (#21). My C3 test only checked 121, so if I had hardcoded "121" in validation.ts the suite would still pass. The 150-minute test added in 4be6dda now proves the entered value is used. Her first comment, about "split the booking", I answered but did not change, because the message already gives two options. The AI review confirmed there was no injection risk, since only digits from parseWholeNumber reach the message, but its line numbers for T1 were off by two, so I checked every finding myself. The agent-task draft read "121-minute" as a runtime limit and allowed edits to 14 files; I narrowed it to one test file and 20 minutes. C1–C7 kept the same reason codes.

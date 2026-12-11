@@ -17,7 +17,7 @@ including anything an AI tool produced.
 
 **My reviewer never pushed, merged or committed a suggestion in my repository:** yes
 
-**The review comments I wrote on my classmate's PR are my own, not an assistant's:** yes
+**The review comments I wrote on my classmate's PR are my own, not an assistant's:** no — I wrote none: my classmate did not open a PR before the deadline (lab-report.md §9.5, L8)
 
 **I classified every AI finding in §8.2 after checking it myself:** yes
 <!-- Claude Code pointed me to the lines to check (validation.ts:31 and :58, App.tsx:152, availability.test.ts:141-147, a search for '180'); I opened them and agreed with each classification. -->
@@ -32,5 +32,5 @@ Claude Code, Claude Opus 5.5: drafted the text of issues #20 and #21, the PR #22
 <!-- Name the file and the part. An honest entry here costs far less than a blank one that turns out to be untrue. -->
 Nothing.
 
-Signed: <your name>
+Signed: Abylaikhan Orynbassar
 Date: 2026-12-11

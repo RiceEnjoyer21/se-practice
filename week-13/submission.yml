@@ -13,8 +13,8 @@ schema: 1
 week: "13"
 
 student:
-  name:
-  student_id:          # as in KBTU records, e.g. 00X000000
+  name: "Abylaikhan"
+  student_id: "23B031400"          # as in KBTU records, e.g. 00X000000
   github: RiceEnjoyer21
 
 assistant:
@@ -30,7 +30,7 @@ workflow:
   issues: [20, 21]
   pull_request: 22
   reviewer: hnzwii
-  reviewed_pr:         # the URL of the classmate's PR you reviewed, as in 7.2
+  reviewed_pr: none          # no classmate PR to review: see lab-report.md 9.5 (L8)
   decision: merged
 
 counts:
