@@ -178,6 +178,8 @@ $ npm test
 
 <!-- What evidence/before.png and evidence/after.png show. Write below this line -->
 
+Both show the page with start 11:30, duration 121, now 09:00, room not blocked. `before.png` (baseline b26d2d9): Unavailable, "A booking can last at most 120 minutes.", isAvailable false, reasonCode `too_long`. `after.png` (branch `fix/duration-feedback`): Unavailable, "121 minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less, or split the booking.", isAvailable false, reasonCode `too_long`. In both, the bookings list still shows exactly B1 10:00-11:00 and B2 14:00-15:00; only the message differs.
+
 ---
 
 ## 6. Task 5 — the pull request
