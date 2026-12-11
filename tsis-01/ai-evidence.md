@@ -148,7 +148,7 @@ The site is a plain static portfolio that runs by opening index.html directly �
 ### My evaluation
 
 <!-- What was right, what was wrong, what you used, what you changed, how you verified it. Write below this line -->
-
+Here, Bolt followed the stack well: no npm, no CDN, all files in place and 132 keys matched in three languages. But its "check" was only key counting and syntax. It never opened the site in a browser, so the review later found two bugs (R1, R2). Also the design was not pixel-art at all, so I made Exchange 2.
 ---
 
 ## Exchange 2
@@ -239,7 +239,7 @@ Nothing about the content, languages, search, menu or privacy behaviour changed.
 ### My evaluation
 
 <!-- Write below this line -->
-
+Bolt changed only the design as I asked, ids, keys and scripts stayed the same. The new pixel-western look finally matched my idea. But it said the neon flickers, while scene.js used the wrong selector and the flicker never worked (R3). Also small text on the sand background was hard to read on my phone.
 ---
 
 ## Exchange 3
@@ -319,7 +319,7 @@ The font file (fonts/PressStart2P-Regular.ttf plus fonts/OFL.txt) is still yours
 ### My evaluation
 
 <!-- Write below this line -->
-
+Basically, everything I asked arrived: saloon background, dark panels, Featured work with new keys, photo removed, 1480 px header kept. Bolt even fixed README by itself. However, AGENTS.md, README and menu.js still said "burger under 768 px" (R4), and the big SVG was copied into both pages (R5).
 ---
 
 ## Exchange 4
@@ -423,7 +423,7 @@ R9. No security headers (security)
 ### My evaluation
 
 <!-- Write below this line -->
-
+This was the most useful exchange. Every finding had file, line, requirement and a fix, and the agent did not change anything, so decisions stayed mine. It found real bugs Bolt missed (R1, R2), dead code and old docs. It checked R9 security headers only in theory, since it could not test InfinityFree. My decisions are in §8.3.
 ---
 
 ## Exchange 5
@@ -571,7 +571,7 @@ SSL готов. Черновик хороший, видно, что ты в эт
 ### My evaluation
 
 <!-- Write below this line -->
-
+Here, the AI did not just translate my drafts, it compared them with my CV and privacy rules. It found that a PDF resume shows my phone, "Junior Web Developer" is a false role and skill groups did not match. I accepted most points, you can see them in Exchange 1 prompt. The compliment at the start was useless.
 ---
 
 ## Exchange 6
@@ -632,7 +632,7 @@ SSL готов. Черновик хороший, видно, что ты в эт
 ### My evaluation
 
 <!-- Write below this line -->
-
+The AI understood from the screenshot that the HVAC file did not load and only alt text was shown. It asked me to open the file URL directly, and 403 showed the hosting blocks .webp. It converted it to GIF and fixed lost colours. Minus: first guess was wrong and GIF is bigger (372 KB vs 226 KB).
 
 ## Exchange 7
 
@@ -692,3 +692,4 @@ git push
 ### My evaluation
 
 <!-- Write below this line -->
+One script tested Edge and Chrome with the same steps, so results are easy to compare. The agent honestly showed its own mistake: first run failed because the test expected no burger at 1440 px. It fixed the test, not the site, which is correct. Minus: both browsers are Chromium, so Firefox and Safari are not checked.

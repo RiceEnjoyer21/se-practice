@@ -159,7 +159,7 @@ language version exists (`n/a` for an image without text).
 | Saloon interior backdrop (pixel-art SVG, animated with CSS) on both pages | n/a | n/a | n/a | Drawn as ASCII pixel maps and generated into SVG with a script by Claude Code (Opus 5.5) at my request; no reference image copied; owner: me | Own work (AI-assisted); no third-party art |
 | HVAC animation `media/hvac-td3-day.gif` (Featured work) | yes (alt) | yes (alt) | yes (alt) | My own output from my AlphaCenter HVAC project (`building_td3_day.gif`, 2.2 MB), reduced to 640×360, 64 colours, 372 KB | Own work; task project, not under NDA |
 | MD video `media/md-ubiquitin.mp4` (Featured work) | yes (label) | yes (label) | yes (label) | My own molecular dynamics visualisation | Own work |
-| Pixel font | n/a | n/a | n/a | TODO: chosen at CP2 (must support Kazakh letters) | TODO: licence (e.g. SIL OFL 1.1), self-hosted |
+| Pixel font Press Start 2P (`site/fonts/PressStart2P-Regular.ttf`) | n/a | n/a | n/a | © 2012 The Press Start 2P Project Authors (CodeMan38); chosen at CP3 because it has all Kazakh letters (§4.5) | SIL Open Font License 1.1, licence in `site/fonts/OFL.txt`; self-hosted, no request to Google Fonts |
 | External links: github.com/RiceEnjoyer21 (2 repos), github.com/BAITC-Hacks (2 hackathon repos), github.com/zhaqsylyqq/resume_analyzer | n/a | n/a | n/a | GitHub repositories; owners: me, the hackathon organisation, my teammate | Public repositories, linked not copied; the teammate's repo is a team project I worked on |
 | External link: linkedin.com/in/old-rice-73820a343 | n/a | n/a | n/a | My LinkedIn profile | Own account |
 
@@ -444,7 +444,7 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 | T-15 | responsive layout | Open the public URL on my phone, open the burger menu, scroll the whole page | menu opens with all links, no horizontal scrolling | the menu opens; **the page can be scrolled sideways** (evidence/launch-mobile.png). Chromium at 320, 360, 375, 390 and 414 px shows no overflow, so the cause is specific to Safari; fixed in `css/style.css` (`html`: `text-size-adjust: 100%`, `overflow-x: clip`; `body`: `overflow-x: clip`), re-test T-18 | FAIL | Public URL, iPhone XS, Safari; run by me |
 | T-16 | deployed-site | After the GIF fix, reload the Featured work card on the public URL | the HVAC animation plays; the video has the frame and starts by itself when on screen | the GIF plays, the frame shows, the video starts by itself | PASS | Public URL, Google Chrome on Windows 11; run by me |
 | T-17 | accessibility | Scroll the featured video into view and away again, with and without `--force-prefers-reduced-motion`, and read `paused` and `readyState` | off screen nothing is loaded; in view it plays muted; out of view it pauses; under reduced motion it never starts | without the flag: off screen paused, readyState 0; in view playing, readyState 4; scrolled away paused. With the flag: paused and readyState 0 all the time | PASS | Local copy of site/, headless Microsoft Edge (Chromium) driven over the DevTools protocol in real time, Windows 11; run by Claude Code |
-| T-18 | responsive layout | Repeat T-15 after the Safari fix: open the public URL on the iPhone, scroll the whole page sideways and down | no horizontal scrolling; the header stays at the top while scrolling | TODO (you) | TODO | Public URL, iPhone XS, Safari |
+| T-18 | responsive layout | Repeat T-15 after the Safari fix: open the public URL on the iPhone, scroll the whole page sideways and down | no horizontal scrolling; the header stays at the top while scrolling | no sideways scrolling any more; the header stays at the top down to the footer (evidence/mobile-after-safari-fix.png) | PASS | Public URL, iPhone XS, Safari; run by me |
 
 ### 7.3 Automated checks
 
@@ -534,7 +534,7 @@ With at least one other person. Their role, not their name.
 
 | Tester (role) | What they tried | What they found | What I corrected |
 | --- | --- | --- | --- |
-| A friend who studied at a Kazakh-language school (not a developer) | Opened the deployed site, read the Kazakh version and checked that the Kazakh letters (ә ғ қ ң ө ұ ү һ і) display correctly; switched the languages, opened the menu, read the content; I asked what they think and whether everything works | The Kazakh texts are correct and the letters display; languages and the menu switch; the design is "excellent" and the information is real. Three remarks: (1) the Eurasian Fashion Week item is not needed; (2) the video should have a frame; (3) the video should probably play by itself | (1) kept: TODO (you): why you keep it. (2) corrected: an amber pixel frame with a dark wood ring around both featured media (`css/style.css`, `.featured-media`). (3) corrected partly: the muted video plays by itself only while it is on screen, never under reduced motion, controls kept (`js/scene.js`); a plain `autoplay` would load 2.5 MB at once and break NFR-01 (T-17) |
+| A friend who studied at a Kazakh-language school (not a developer) | Opened the deployed site, read the Kazakh version and checked that the Kazakh letters (ә ғ қ ң ө ұ ү һ і) display correctly; switched the languages, opened the menu, read the content; I asked what they think and whether everything works | The Kazakh texts are correct and the letters display; languages and the menu switch; the design is "excellent" and the information is real. Three remarks: (1) the Eurasian Fashion Week item is not needed; (2) the video should have a frame; (3) the video should probably play by itself | (1) kept: the Eurasian Fashion Week item is real experience with a real event, deadline and team, and it shows range beyond code; the tester is not the target audience (recruiters, teacher), and one opinion is not enough to remove verified content. (2) corrected: an amber pixel frame with a dark wood ring around both featured media (`css/style.css`, `.featured-media`). (3) corrected partly: the muted video plays by itself only while it is on screen, never under reduced motion, controls kept (`js/scene.js`); a plain `autoplay` would load 2.5 MB at once and break NFR-01 (T-17) |
 
 ### 7.5 Security and dependability
 
@@ -613,8 +613,8 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | Every language | PASS | kk, ru and en switch on the public URL; Kazakh letters display in the pixel font (T-14, §6.2, evidence/lang-*.png) |
 | Every navigation path | PASS | every nav link, Privacy from the footer, the "Code" links; http:// redirects to https:// (T-11, T-14) |
 | Every asset (images, fonts, styles) | PASS | styles, the pixel font, the saloon backdrop, the HVAC GIF and the MD video load (T-16); the WebP failed before and was replaced (T-10) |
-| Every form | TODO (you): the project search on the public URL: "PyTorch", then "a", then Reset | |
-| Mobile layout | TODO (you): result of T-18 | T-15 FAIL on iPhone XS Safari (sideways scrolling), fixed in css/style.css; re-test T-18 |
+| Every form | PASS | the project search on the public URL works (the only form; it sends nothing to a server) |
+| Mobile layout | PASS | T-15 failed on iPhone XS Safari (sideways scrolling); after the fix in css/style.css the re-test T-18 passes |
 
 ### 9.3 Checks I am keeping as FAIL or ERROR
 
