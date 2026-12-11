@@ -1,0 +1,58 @@
+diff --git a/week-13/app/src/availability.test.ts b/week-13/app/src/availability.test.ts
+index c0fb0b1..7c9c49c 100644
+--- a/week-13/app/src/availability.test.ts
++++ b/week-13/app/src/availability.test.ts
+@@ -131,3 +131,36 @@ describe('the three parts', () => {
+     expect(new Set(codes).size).toBe(6);
+   });
+ });
++
++// Week 13, issue #21: pin the 121-minute message from issue #20 (README §3.3 of Week 13).
++describe('Week 13 regression: the 121-minute message', () => {
++  it('C3: 121 minutes is too_long and says the limit', () => {
++    const result = check('11:30', '121');
++    expect(result.isAvailable).toBe(false);
++    expect(result.reasonCode).toBe('too_long');
++    expect(result.message).toContain('120 minutes'); // the limit
++    expect(result.message).toContain('121'); // what the student entered
++    expect(result.message).toMatch(/choose 120 minutes or less|split the booking/i); // what to do
++    expect(result.message).toBe(
++      '121 minutes is too long: a booking can last at most 120 minutes. ' +
++        'Choose 120 minutes or less, or split the booking.',
++    );
++  });
++
++  it('150 minutes is too_long and the message shows the duration entered', () => {
++    const result = check('11:30', '150');
++    expect(result.reasonCode).toBe('too_long');
++    expect(result.message).toBe(
++      '150 minutes is too long: a booking can last at most 120 minutes. ' +
++        'Choose 120 minutes or less, or split the booking.',
++    );
++  });
++
++  it('C2: 120 minutes, the limit, is still available', () => {
++    expect(check('11:30', '120')).toEqual({
++      isAvailable: true,
++      reasonCode: 'available',
++      message: 'Room A-101 is available 11:30-13:30.',
++    });
++  });
++});
+diff --git a/week-13/app/src/validation.ts b/week-13/app/src/validation.ts
+index 338cea2..dbc1d6d 100644
+--- a/week-13/app/src/validation.ts
++++ b/week-13/app/src/validation.ts
+@@ -53,7 +53,11 @@ export function validateRequest(input: Pick<CheckInput, 'start' | 'durationMinut
+ 
+   // Rule 3: too_long - more than 120 minutes.
+   if (durationMinutes > MAX_DURATION_MINUTES) {
+-    return reject('too_long', 'A booking can last at most 120 minutes.');
++    return reject(
++      'too_long',
++      `${durationMinutes} minutes is too long: a booking can last at most ${MAX_DURATION_MINUTES} minutes. ` +
++        `Choose ${MAX_DURATION_MINUTES} minutes or less, or split the booking.`,
++    );
+   }
+ 
+   return { ok: true, request: { startMin, endMin, nowMin, durationMinutes } };
