@@ -19,8 +19,8 @@ Write GitHub's real issue and pull request numbers (`#4`, not "Issue 1") whereve
 | Stack (language, framework, test runner) | TypeScript, React 18 + Vite 5, Vitest 3.2.4 |
 | Test command | `npm test` (from `week-13/app/`, runs `vitest run`) |
 | My GitHub username | RiceEnjoyer21 |
-| My reviewer's GitHub username (reviews my PR) | |
-| The classmate whose PR I review (GitHub username) | |
+| My reviewer's GitHub username (reviews my PR) | hnzwii |
+| The classmate whose PR I review (GitHub username) | hnzwii |
 | AI chat for Parts 7–8 (tool) | ChatGPT (free) |
 | Its exact model (with its version, or `not displayed`) | not displayed |
 
@@ -111,13 +111,14 @@ One row per commit on the branch. The message is the one you wrote, copied.
 | --- | --- | --- |
 | bc2819a | Explain the 120-minute limit for long requests (#20) | #20 |
 | c525aa2 | Add C3 regression test for the 121-minute message (#21) | #21 |
+| 4be6dda | Test that 150 minutes shows the entered duration (review, #21) | #21 (after hnzwii's review comment) |
 
 ### 4.3 The changed files
 
 | File in `app/` | What changed | Issue |
 | --- | --- | --- |
 | `src/validation.ts` | only the `too_long` message (rule 3): it now names the entered duration, the 120-minute limit and what to do; the reason code, the `> MAX_DURATION_MINUTES` check and the rule order are unchanged | #20 |
-| `src/availability.test.ts` | a new `describe` block: `C3: 121 minutes is too_long and says the limit` and `C2: 120 minutes, the limit, is still available` | #21 |
+| `src/availability.test.ts` | a new `describe` block: `C3: 121 minutes is too_long and says the limit`, `150 minutes is too_long and the message shows the duration entered` (added after review) and `C2: 120 minutes, the limit, is still available` | #21 |
 
 ### 4.4 The message, before and after
 
@@ -152,12 +153,12 @@ The regression test (file and test name):
 <!-- e.g. src/request.test.ts, "C3: 121 minutes is too_long and says the limit". Write below this line -->
 
 `week-13/app/src/availability.test.ts`, block "Week 13 regression: the 121-minute message":
-"C3: 121 minutes is too_long and says the limit" and "C2: 120 minutes, the limit, is still available".
+"C3: 121 minutes is too_long and says the limit", "150 minutes is too_long and the message shows the duration entered" (added in 4be6dda after the review) and "C2: 120 minutes, the limit, is still available".
 
 The test command and its **real** output on the branch:
 
 ```text
-$ npm test
+$ npm test   # at c525aa2, before the review
 > vite-react-typescript-starter@0.0.0 test
 > vitest run
 
@@ -172,6 +173,22 @@ $ npm test
       Tests  68 passed (68)
    Start at  23:02:07
    Duration  1.47s (transform 190ms, setup 0ms, collect 301ms, tests 137ms, environment 1ms, prepare 412ms)
+
+$ npm test   # at 4be6dda, after the review fix
+> vite-react-typescript-starter@0.0.0 test
+> vitest run
+
+
+ RUN  v3.2.4 C:/Users/LOQ/Desktop/SWE/se-practice/week-13/app
+
+ ✓ src/booking.test.ts (24 tests) 43ms
+ ✓ src/availability.test.ts (32 tests) 26ms
+ ✓ src/explain.test.ts (13 tests) 143ms
+
+ Test Files  3 passed (3)
+      Tests  69 passed (69)
+   Start at  23:18:18
+   Duration  3.93s (transform 421ms, setup 0ms, collect 684ms, tests 212ms, environment 1ms, prepare 7.18s)
 ```
 
 ### 5.3 Before and after
@@ -223,18 +240,20 @@ For 11:30, 121 min the page answered `too_long` with "A booking can last at most
 
 | | |
 | --- | --- |
-| Reviewer (GitHub username) | |
+| Reviewer (GitHub username) | hnzwii |
 
 Copy each comment as written. **Changed:** what you changed in reply, or `no` and why.
 
 | # | The reviewer's comment | My answer | Changed |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
+| 1 | (on `week-13/app/src/validation.ts`, the new message) When the message says "split the booking," does that mean the student should create two separate bookings? Would it help to say that explicitly? | Yes, it means creating two separate bookings. I kept the wording short to fit the error toast, but I'm happy to make it explicit if you think students might find it confusing. | no: the message already offers two options (120 or less, or split); I kept it short and offered to make it explicit if the reviewer thinks students find it confusing |
+| 2 | (on `week-13/app/src/availability.test.ts`, the C3 test) Could we also test a different duration, like 150 minutes, to verify that the message shows the duration the student entered? | Done in 4be6dda. I added a test for 150 minutes that checks the message contains "150" and still mentions the 120-minute limit, so we know the entered duration is used and not hardcoded. | yes: added the test "150 minutes is too_long and the message shows the duration entered" in 4be6dda; suite 69 passed |
 
-**Decision:** approve / request changes / reject
+**Decision:** approve
 
 <!-- The reviewer's justification, as written on the PR. Write below this line -->
+
+The new message shows the entered duration, and the regression tests confirm that 120 minutes is allowed and 121 minutes still returns too_long.
 
 ### 7.2 The review I gave
 
@@ -751,36 +770,47 @@ The answer, unedited:
 
 | Gate (deck slide 29) | Met | Evidence |
 | --- | --- | --- |
-| Issue is clear and linked to the PR | | |
-| Diff is focused; no secrets or unrelated changes | | |
-| Required tests pass and evidence is visible | | |
-| Reviewer questions are answered | | |
-| Human reviewer approves before merge | | |
+| Issue is clear and linked to the PR | yes | #20 and #21 have current and expected behaviour and acceptance criteria (§3.1); #21 says `Related to #20`; the PR description says "Related to #20 and #21" and every branch commit names one of them |
+| Diff is focused; no secrets or unrelated changes | yes | `evidence/fix.diff`: 2 files, both in `week-13/app/src/` (`validation.ts`: only the `too_long` message; `availability.test.ts`: 3 new tests); no `.env`, keys or `node_modules`; the report and screenshots are committed on `week-13`, not on the branch |
+| Required tests pass and evidence is visible | yes | `npm test` at 4be6dda: 3 files, 69 tests passed (§5.2); C1–C7 all PASS with the same reason codes before and after (§5.1); `before.png` / `after.png` |
+| Reviewer questions are answered | yes | both of hnzwii's comments answered on PR #22 (`evidence/pr-review.png`, §7.1); the 150-minute test was added in 4be6dda |
+| Human reviewer approves before merge | yes | hnzwii (a classmate, not me) approved PR #22 on GitHub before I merged it ("1 approval"); I never approved my own PR |
 
-**Decision:** MERGED / NO MERGE
+**Decision:** MERGED
 
 | | |
 | --- | --- |
-| Merge commit (if merged) | |
-| Blocker and next step (if NO MERGE) | |
+| Merge commit (if merged) | 78f8a8b (Merge pull request #22 from RiceEnjoyer21/fix/duration-feedback) |
+| Blocker and next step (if NO MERGE) | — (merged) |
 
 `git log --oneline --graph -n 12` on `week-13`, after the decision:
 
 ```text
-(paste here)
+*   78f8a8b (HEAD -> week-13, origin/week-13) Merge pull request #22 from RiceEnjoyer21/fix/duration-feedback
+|\  
+| * 4be6dda (origin/fix/duration-feedback, fix/duration-feedback) Test that 150 minutes shows the entered duration (review, #21)
+| * c525aa2 Add C3 regression test for the 121-minute message (#21)
+| * bc2819a Explain the 120-minute limit for long requests (#20)
+* | f0999f9 week-13: before and after screenshots of the 121-minute message
+* | 7759d36 week-13: issues, fix.diff, test evidence, AI review and agent task in the report
+|/  
+* b26d2d9 week-13: baseline with README and .gitignore
+* 0b34796 (origin/main, origin/HEAD, main, list) Update README
+* 8d11c19 Delete .gitignore
+* 6486d7a Initial commit
 ```
 
 ### 9.4 The evidence trace
 
 | | |
 | --- | --- |
-| Issue IDs | |
-| Branch | |
-| Commit IDs | |
-| Pull request | |
-| Reviewer | |
-| Test result | |
-| Final merge status | |
+| Issue IDs | #20 (the message), #21 (the regression test) |
+| Branch | `fix/duration-feedback` (from `week-13` at b26d2d9) |
+| Commit IDs | bc2819a (#20), c525aa2 (#21), 4be6dda (#21, after review); merge 78f8a8b |
+| Pull request | #22 https://github.com/RiceEnjoyer21/se-practice/pull/22 (`week-13` ← `fix/duration-feedback`) |
+| Reviewer | hnzwii: 2 comments, both answered, approved |
+| Test result | `npm test` 69 passed (3 files); C1–C7 PASS, reason codes unchanged, only C3's message new |
+| Final merge status | MERGED into `week-13` as 78f8a8b; #20 and #21 closed by hand with a comment naming #22 |
 
 ### 9.5 Checks I am keeping as FAIL or ERROR
 

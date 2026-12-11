@@ -15,28 +15,28 @@ week: "13"
 student:
   name:
   student_id:          # as in KBTU records, e.g. 00X000000
-  github:              # your GitHub username, the one that owns the repo
+  github: RiceEnjoyer21
 
 assistant:
-  tool:                # the AI chat of Parts 7-8: ChatGPT, Claude, Gemini, Copilot Chat, ...
-  model:               # its exact model with its version, or: not displayed
+  tool: ChatGPT
+  model: not displayed
 
 project:
-  starting_point:      # week-12 | week-11 | new
-  baseline_commit:     # the commit of Part 1: git rev-parse --short HEAD after the baseline commit
-  language:            # ts | js | py | other
+  starting_point: week-12
+  baseline_commit: "b26d2d9"
+  language: ts
 
 workflow:
-  issues:              # [4, 5]  GitHub's numbers of Issue #1 and Issue #2, as in lab-report.md 3.1
-  pull_request:        # 6       the number of your fix/duration-feedback -> week-13 PR, as in section 6
-  reviewer:            # your reviewer's GitHub username, as in section 1
+  issues: [20, 21]
+  pull_request: 22
+  reviewer: hnzwii
   reviewed_pr:         # the URL of the classmate's PR you reviewed, as in 7.2
-  decision:            # merged | no-merge   from 9.3
+  decision: merged
 
 counts:
-  cases_pass:          # C-cases with verdict PASS in lab-report.md 5.1
-  findings:            # rows in 8.2
-  findings_confirmed:  # rows in 8.2 classified confirmed
+  cases_pass: 7
+  findings: 4
+  findings_confirmed: 4
 
 checker:
   # Numbers from YOUR last run of: python tests/check_workflow.py
@@ -55,14 +55,15 @@ review_findings:
   # about: a case (C1-C7), an issue (#4), a gate, a reviewer comment, or a file.
   # Worthless:        "Code review is useful"
   # Worth everything: "C2: my first fix used >= 120, so 120 minutes became too_long - the reviewer caught it"
-  -
-  -
-  -
+  - "C3: the message now names 121, the 120-minute limit and the next step, and the reason code stays too_long before and after"
+  - "Review comment on availability.test.ts by hnzwii: no test showed the entered duration for another value, so 4be6dda adds a 150-minute test"
+  - "#21: the C2 test pins that 120 minutes is still available, so a >= 120 mistake would fail the suite"
+  - "fix.diff gate: my screenshot commit first landed on fix/duration-feedback; I removed it so the PR diff stays in app/ only"
 
 honesty:
-  not_self_approved:             # yes | no   approved by a classmate, never by you or a second account
-  reviewer_never_pushed:         # yes | no   the reviewer never pushed, merged or committed in your repo
-  booking_decisions_unchanged:   # yes | no   every reason code in 5.1 is the same before and after
-  merged_only_through_gate:      # yes | no   merged only when every gate in 9.3 was yes
-  outputs_unedited:              # yes | no   every run in lab-report.md is pasted from a real terminal
-  ai_usage_disclosed:            # yes | no   AI_USAGE.md is complete
+  not_self_approved: yes
+  reviewer_never_pushed: yes
+  booking_decisions_unchanged: yes
+  merged_only_through_gate: yes
+  outputs_unedited: yes
+  ai_usage_disclosed: yes

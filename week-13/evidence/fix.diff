@@ -1,8 +1,8 @@
 diff --git a/week-13/app/src/availability.test.ts b/week-13/app/src/availability.test.ts
-index c0fb0b1..2981e9b 100644
+index c0fb0b1..7c9c49c 100644
 --- a/week-13/app/src/availability.test.ts
 +++ b/week-13/app/src/availability.test.ts
-@@ -131,3 +131,27 @@ describe('the three parts', () => {
+@@ -131,3 +131,36 @@ describe('the three parts', () => {
      expect(new Set(codes).size).toBe(6);
    });
  });
@@ -18,6 +18,15 @@ index c0fb0b1..2981e9b 100644
 +    expect(result.message).toMatch(/choose 120 minutes or less|split the booking/i); // what to do
 +    expect(result.message).toBe(
 +      '121 minutes is too long: a booking can last at most 120 minutes. ' +
++        'Choose 120 minutes or less, or split the booking.',
++    );
++  });
++
++  it('150 minutes is too_long and the message shows the duration entered', () => {
++    const result = check('11:30', '150');
++    expect(result.reasonCode).toBe('too_long');
++    expect(result.message).toBe(
++      '150 minutes is too long: a booking can last at most 120 minutes. ' +
 +        'Choose 120 minutes or less, or split the booking.',
 +    );
 +  });
