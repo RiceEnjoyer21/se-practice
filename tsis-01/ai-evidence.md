@@ -632,3 +632,63 @@ SSL готов. Черновик хороший, видно, что ты в эт
 ### My evaluation
 
 <!-- Write below this line -->
+
+
+## Exchange 7
+
+| | |
+| --- | --- |
+| Phase (planning / implementation / testing / debugging / refactoring / review) | testing |
+| Tool and model | Claude Code in VS Code, model Claude Opus 5.5 |
+| Date | 2026-12-11 |
+| Context given (files, requirements, constraints) | The tests T-01…T-13 in report §7.2 and the local `site/`; Claude Code wrote one DevTools-protocol script and ran it in headless Edge and Chrome on a copy of the site. The full output of both runs is in report §7.3. |
+
+### Prompt
+
+```text
+Run the same automated checks as T-01…T-13 on the local site in headless Google Chrome as well as Microsoft Edge, for the browser compatibility test T-08: page load without console errors, the language switch in kk/ru/en, the burger menu, the search form with valid and invalid input, and no horizontal overflow at 320, 768 and 1440 px. Report the real output per browser and per check, and mark every difference between the browsers.
+```
+
+### Response
+
+````text
+Я прогнал T-08 в двух браузерах, и результат одинаковый. Файлы сайта я не менял: тест работал на копии.
+
+**Как проверял.** Один скрипт `xb.mjs` управлял обоими браузерами в реальном времени через DevTools-протокол и выполнял одни и те же шаги:
+- открывал обе страницы на kk, ru и en и собирал ошибки консоли;
+- T-01 (навигация);
+- переключал kk, ru и en (T-02, T-03);
+- проверял бургер-меню: на 800 px оно открывается, закрывается по Escape и возвращает фокус на кнопку, а на 1600 px скрыто;
+- форма поиска (T-06);
+- T-05, T-07 и T-09;
+- горизонтальный скролл на 320, 768 и 1440 px в трёх языках (T-04, T-13);
+- reduced motion (T-12).
+
+**Результат.** Microsoft Edge 158.0.4370.61 и Google Chrome 157.0.8103.81 (headless, Windows 11): все 13 проверок PASS в обоих браузерах. **Различий нет:** вывод двух браузеров совпадает, кроме строки с версией. За весь прогон 0 ошибок в консоли.
+
+**Одна ошибка была в моём тесте, не в сайте.** В первом прогоне «Burger menu» дал FAIL в обоих браузерах: я ожидал, что на 1440 px бургера нет. Но по решению CP3 он показывается до 1480 px. Я поправил ожидание на 1600 px, и второй прогон дал PASS. В отчёте записаны оба прогона.
+
+**Ограничения:**
+- Оба браузера работают на движке Chromium. Поэтому другой движок (Firefox или Safari) этот тест не проверяет. Это закроет твой T-15 на телефоне.
+- Проверка «язык меняется, а страница не прыгает» здесь ничего не доказывает: scrollY был 0 и до, и после.
+
+**Что в файлах:**
+- report.md: T-08 стал PASS с полным окружением, вывод обоих прогонов в §7.3.
+- ai-evidence.md: добавлен Exchange 7 (testing) с этим промптом и этим ответом.
+
+Чекер: 20 PASS / 6 FAIL. L10 (12+ выполненных тестов, включая browser compatibility) теперь проходит. Остальные FAIL ждут тебя: скриншоты, «My evaluation», §9 после финальных проверок и §10.
+
+Коммит:
+```powershell
+cd C:\Users\LOQ\Desktop\SWE\se-practice
+git add tsis-01
+git commit -m "tsis-01: CP4 browser compatibility test in Edge and Chrome, tester feedback"
+git push
+```
+
+В §7.4 тебе осталось вписать, почему ты оставил Eurasian Fashion Week.
+````
+
+### My evaluation
+
+<!-- Write below this line -->

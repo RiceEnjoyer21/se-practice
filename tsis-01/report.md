@@ -434,7 +434,7 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 | T-05 | links | Collect every `a[href^="http"]` | each opens in a new tab with `rel="noopener noreferrer"` | 10 external links, 0 without `target="_blank"` and `rel="noopener"` | PASS | Local copy of site/, headless Microsoft Edge (Chromium), Windows 11; run by Claude Code with a test script |
 | T-06 | forms | Submit "a", then "PyTorch", then "zzzz", then 31 characters, then Reset | short/long input: validation message, no filtering; "PyTorch": 1 card; "zzzz": "no projects" message; Reset: all cards | "a": "2-ден 30-ға дейін таңба енгізіңіз.", 4/4 cards; "PyTorch": 1 card; "zzzz": 0 cards, "Ешбір жоба табылмады."; 31 chars: the same validation message; Reset: 4 cards | PASS | Local copy of site/, headless Microsoft Edge (Chromium), Windows 11; run by Claude Code with a test script |
 | T-07 | accessibility | Count images without alt, inputs without a label, h1 elements, the skip link | 0, 0, exactly 1, present | 1 img, 0 without alt; 1 input, 0 unlabelled; 1 h1; skip link present | PASS | Local copy of site/, headless Microsoft Edge (Chromium), Windows 11; run by Claude Code with a test script |
-| T-08 | browser compatibility | TODO (you): open the public URL in Chrome and in a second browser (Firefox or the phone browser), switch the languages, use the search | the same look and behaviour | TODO (you) | TODO | TODO (you): browsers and versions |
+| T-08 | browser compatibility | Run one DevTools-protocol script in both browsers: load index.html and privacy.html in kk/ru/en collecting console errors; T-01; switch kk/ru/en; burger menu at 800 px (open, Escape, focus) and hidden at 1600 px; T-06 search; T-05; T-07; T-09; overflow at 320/768/1440 px in three languages; T-12 reduced motion; compare the outputs | the same results in both browsers, 0 console errors | 13 of 13 checks PASS in both, the two outputs identical except the version line; 0 console errors. (The first run gave FAIL for the burger in both browsers: my test expected no burger at 1440 px, but the design shows it below 1480 px; I corrected the test to 1600 px and re-ran.) Limitation: both are Chromium engines; another engine is covered by the phone test T-15 | PASS | Local copy of site/, headless Microsoft Edge 158.0.4370.61 and Google Chrome 157.0.8103.81, Windows 11; run by Claude Code (Exchange 7 in ai-evidence.md) |
 | T-09 | error handling | Delete the Kazakh key `home.cta` at run time, switch RU → KZ | the element falls back to English, never empty | the element shows "See projects" | PASS | Local copy of site/, headless Microsoft Edge (Chromium), Windows 11; run by Claude Code with a test script |
 | T-10 | deployed-site | Open the Featured work card on the public URL after the first upload of the HVAC animation | the animation shows | `media/hvac-td3-day.webp` answered 403 Forbidden (InfinityFree blocks .webp); the alt text was shown instead of the image | FAIL | Public URL, Chrome, Windows 11 (observed by me) |
 | T-11 | deployed-site | TODO (you): open http://abylaikhan-portfolio.site.je/ (without s) | redirect to https://, valid certificate (padlock) | TODO (you) | TODO | Public URL |
@@ -488,6 +488,40 @@ featured video autoplay (T-17), Edge over the DevTools protocol:
             log: reduce=false | IO cb false | IO cb true | play() called | play resolved | IO cb false
   --force-prefers-reduced-motion: paused=true readyState=0 at all three moments; log: reduce=true
   frame: border=4px rgb(255, 176, 0) padding=4px
+
+T-08 browser compatibility, DevTools-protocol script, run 1 (only the differing line; all other lines as in run 2):
+Edge:   Burger menu | FAIL | 1440 px: burger display=block; 800 px: burger visible=true, click opens (is-open, aria-expanded=true)=true, Escape closes=true, focus back on the button=true
+Chrome: Burger menu | FAIL | 1440 px: burger display=block; 800 px: burger visible=true, click opens (is-open, aria-expanded=true)=true, Escape closes=true, focus back on the button=true
+run 2, after correcting the test to 1600 px:
+BROWSER Edg/158.0.4370.61
+C1 load, console | PASS | index.html and privacy.html in kk, ru, en: 0 console errors/exceptions
+T-01 navigation | PASS | 9 nav links, 0 targets missing
+T-02/03 switch to kk | PASS | lang=kk, nav.projects="Жобалар", aria-pressed=true, localStorage=kk, URL ?lang=kk, privacy link privacy.html?lang=kk, scrollY 0->0
+T-02/03 switch to ru | PASS | lang=ru, nav.projects="Проекты", aria-pressed=true, localStorage=ru, URL ?lang=ru, privacy link privacy.html?lang=ru, scrollY 0->0
+T-02/03 switch to en | PASS | lang=en, nav.projects="Projects", aria-pressed=true, localStorage=en, URL ?lang=en, privacy link privacy.html?lang=en, scrollY 0->0
+Burger menu | PASS | 1600 px: burger display=none; 800 px: burger visible=true, click opens (is-open, aria-expanded=true)=true, Escape closes=true, focus back on the button=true
+T-06 search form | PASS | "PyTorch" -> 1/4; then "a" -> 4/4, msg "Please enter from 2 to 30 characters.", focus in field=true; "zzzz" -> 0, msg "No projects found."; 31 chars -> msg "Please enter from 2 to 30 characters."; Reset -> 4
+T-05 external links | PASS | 10 external links, 0 without target=_blank + noopener
+T-07 accessibility basics | PASS | 1 img, 0 without alt; 1 input, 0 unlabelled; 1 h1; skip link true
+T-09 missing key fallback | PASS | kk key deleted -> "See projects"
+T-04/13 overflow | PASS | kk 320: 305 = 305; kk 768: 753 = 753; kk 1440: 1425 = 1425; ru 320: 305 = 305; ru 768: 753 = 753; ru 1440: 1425 = 1425; en 320: 305 = 305; en 768: 753 = 753; en 1440: 1425 = 1425
+T-12 reduced motion | PASS | normal: fan=sl-fan smoke=sl-smoke; reduce: fan=none smoke=none
+C1 errors during the whole run | PASS | 0 console errors/exceptions in all steps
+BROWSER Chrome/157.0.8103.81
+C1 load, console | PASS | index.html and privacy.html in kk, ru, en: 0 console errors/exceptions
+T-01 navigation | PASS | 9 nav links, 0 targets missing
+T-02/03 switch to kk | PASS | lang=kk, nav.projects="Жобалар", aria-pressed=true, localStorage=kk, URL ?lang=kk, privacy link privacy.html?lang=kk, scrollY 0->0
+T-02/03 switch to ru | PASS | lang=ru, nav.projects="Проекты", aria-pressed=true, localStorage=ru, URL ?lang=ru, privacy link privacy.html?lang=ru, scrollY 0->0
+T-02/03 switch to en | PASS | lang=en, nav.projects="Projects", aria-pressed=true, localStorage=en, URL ?lang=en, privacy link privacy.html?lang=en, scrollY 0->0
+Burger menu | PASS | 1600 px: burger display=none; 800 px: burger visible=true, click opens (is-open, aria-expanded=true)=true, Escape closes=true, focus back on the button=true
+T-06 search form | PASS | "PyTorch" -> 1/4; then "a" -> 4/4, msg "Please enter from 2 to 30 characters.", focus in field=true; "zzzz" -> 0, msg "No projects found."; 31 chars -> msg "Please enter from 2 to 30 characters."; Reset -> 4
+T-05 external links | PASS | 10 external links, 0 without target=_blank + noopener
+T-07 accessibility basics | PASS | 1 img, 0 without alt; 1 input, 0 unlabelled; 1 h1; skip link true
+T-09 missing key fallback | PASS | kk key deleted -> "See projects"
+T-04/13 overflow | PASS | kk 320: 305 = 305; kk 768: 753 = 753; kk 1440: 1425 = 1425; ru 320: 305 = 305; ru 768: 753 = 753; ru 1440: 1425 = 1425; en 320: 305 = 305; en 768: 753 = 753; en 1440: 1425 = 1425
+T-12 reduced motion | PASS | normal: fan=sl-fan smoke=sl-smoke; reduce: fan=none smoke=none
+C1 errors during the whole run | PASS | 0 console errors/exceptions in all steps
+diff of the two outputs (without the version line): no differences
 
 W3C Nu HTML Checker, index.html:   Document checking completed. No errors or warnings to show. (6 Info: trailing slash on void elements)
 W3C Nu HTML Checker, privacy.html: Document checking completed. No errors or warnings to show. (4 Info: trailing slash on void elements)
