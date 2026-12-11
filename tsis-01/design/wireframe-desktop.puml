@@ -1,0 +1,48 @@
+@startsalt
+' Low-fidelity wireframe, desktop (>= 1024 px). One page with sections + privacy.html.
+' FR numbers show which requirement each block implements.
+{+
+  {/ <b>[AO] logo | Home | About | Experience | Skills | Projects | Activities | Interests | Plans | Contact | ^KZ | RU | EN^ }
+  ..
+  { <b>HOME #home (FR-02)
+    {
+      "  Orynbassar Abylaikhan                         " | [ photo ]
+      "  Information Systems student · Applied ML & NLP" | .
+      "  Short intro, 2 lines                          " | .
+      [ See projects -> ] | .
+    }
+  }
+  ..
+  { <b>ABOUT #about (FR-03)
+    { [ photo / pixel frame ] | "Bio, 3-4 lines" }
+    { "Education: KBTU · Brno University of Technology · KGU Lyceum No. 71" }
+    { "Completed subjects: OOP, Computer Vision, Deep Learning, ... (no grades)" }
+  }
+  ..
+  { <b>EXPERIENCE & RESEARCH #experience (FR-06)
+    {+ "AlphaCenter · ML Intern · Jul-Aug 2026" | "2-3 lines" }
+    {+ "KBTU Digital Twin · Student Researcher · Oct 2026-now" | "2-3 lines" }
+  }
+  ..
+  { <b>SKILLS #skills (FR-04)
+    {+ "ML & NLP" | "Scientific Computing" | "Programming & Tools" | "Languages" }
+    {+ "chips..." | "chips..." | "chips..." | "kk · ru · en" }
+  }
+  ..
+  { <b>PROJECTS #projects (FR-05, FR-14)
+    { "Search by technology:" | "PyTorch            " | [Search] | [Reset] }
+    { "<validation / 'no projects found' message>" }
+    {+ "Card 1: title, text, tech" | "Card 2" | "Card 3" | "Card 4" }
+    {+ [Code ->] | [Code ->] | [Code ->] | [Code ->] }
+  }
+  ..
+  { <b>ACTIVITIES #activities (FR-11) | <b>INTERESTS #interests (FR-12) | <b>PLANS #plans (FR-13) }
+  { "Decentrathon 6.0, HackAlem AI, EFW volunteer" | "drawing, manga, games, western" | "ML/NLP, paper, MSc Europe" }
+  ..
+  { <b>CONTACT #contact (FR-08)
+    { [GitHub ->] | [LinkedIn ->] }
+  }
+  ==
+  { "FOOTER (FR-09):  © 2026 Orynbassar Abylaikhan  |  GitHub  |  LinkedIn  |  " | [Privacy] }
+}
+@endsalt

@@ -1,0 +1,53 @@
+@startuml
+' Structure: component diagram of the static site (no server-side code).
+!pragma layout smetana
+title Components of the personal website (static, served by InfinityFree)
+
+node "InfinityFree (Apache, HTTPS)" as Host {
+  file ".htaccess\nHTTP -> HTTPS redirect (NFR-05)" as HT
+
+  package "Pages (structure only, no texts)" {
+    component "index.html\none page, sections:\nhome, about, experience, skills,\nprojects, activities, interests,\nplans, contact" as Index
+    component "privacy.html\nPrivacy Statement (FR-10)" as Privacy
+  }
+
+  package "Presentation" {
+    component "css/style.css\nlayout, pixel theme,\nbreakpoints 360/768/1024 px" as CSS
+    component "fonts/<pixel font>\nself-hosted, covers Kazakh letters" as Font
+    component "img/photo.jpg\n< 150 KB, EXIF stripped" as Img
+  }
+
+  package "Content (one file per language)" {
+    component "lang/kk.js" as KK
+    component "lang/ru.js" as RU
+    component "lang/en.js" as EN
+  }
+
+  package "Behaviour" {
+    component "js/i18n.js\nlanguage switch (FR-07)" as I18n
+    component "js/menu.js\nburger menu (US-06)" as Menu
+    component "js/search.js\nproject search + validation (FR-14)" as Search
+  }
+}
+
+actor Visitor
+cloud "GitHub / LinkedIn\n(external links)" as Ext
+database "Browser localStorage\n(key: lang)" as LS
+
+Visitor --> Index : HTTPS
+Visitor --> Privacy : HTTPS
+Index ..> CSS
+Privacy ..> CSS
+CSS ..> Font
+Index ..> Img
+Index ..> I18n
+Privacy ..> I18n
+Index ..> Menu
+Index ..> Search
+I18n ..> KK
+I18n ..> RU
+I18n ..> EN
+Search ..> I18n : validation messages\nin the current language
+I18n ..> LS : read / write
+Index ..> Ext : links open in a new tab
+@enduml

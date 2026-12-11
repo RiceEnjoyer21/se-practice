@@ -1,0 +1,46 @@
+@startuml
+' Behaviour: sequence diagram of the language switch (FR-07, AC-02, AC-03).
+title Language switch: keep the page, keep the place, remember the choice
+
+actor Visitor
+participant "Browser" as B
+participant "index.html /\nprivacy.html" as Page
+participant "js/i18n.js" as I18n
+participant "lang/kk.js\nlang/ru.js\nlang/en.js" as Dict
+database "localStorage\n(key: lang)" as LS
+
+== First visit ==
+Visitor -> B : open https://abylaikhan-portfolio.site.je/
+B -> Page : load HTML (UTF-8)
+Page -> Dict : load the three dictionaries\n(plain <script> files, no fetch)
+Page -> I18n : init()
+I18n -> I18n : lang = ?lang= in URL\nor localStorage\nor browser language\nor "en"
+I18n -> LS : getItem("lang")
+LS --> I18n : null (first visit)
+I18n -> Page : apply(lang): every [data-i18n] element\n<html lang>, <title>, meta description
+Page --> Visitor : page in the chosen language
+
+== Switch on the same page (AC-02) ==
+Visitor -> Page : click "KZ"
+Page -> I18n : setLang("kk")
+I18n -> Dict : I18N.kk
+I18n -> Page : replace texts in place\n(no reload: scroll position and #section kept)
+I18n -> LS : setItem("lang", "kk")
+I18n -> B : history.replaceState(?lang=kk)
+Page --> Visitor : same section, now in Kazakh
+
+== Next page or reload (AC-03) ==
+Visitor -> B : click "Privacy" in the footer
+B -> Page : load privacy.html
+Page -> I18n : init()
+I18n -> LS : getItem("lang")
+LS --> I18n : "kk"
+I18n -> Page : apply("kk")
+Page --> Visitor : Privacy Statement in Kazakh
+
+note over I18n, LS
+  If localStorage is blocked, the ?lang= parameter
+  still carries the language (graceful failure).
+  A missing key falls back to English, never to an empty element.
+end note
+@enduml

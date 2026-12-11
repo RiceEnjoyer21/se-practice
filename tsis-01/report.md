@@ -18,7 +18,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 | Exact model (with its version, or `not displayed`) | TODO: check in Bolt.new after the first generation |
 | Stack (HTML/CSS/JS, PHP, React…, and any CSS framework) | Static HTML5 + CSS3 + vanilla JavaScript, no CSS framework, no build step |
 | Languages of the site (Kazakh, Russian, English; a mother tongue in place of one: say which) | Kazakh (kk), Russian (ru), English (en) |
-| Hosting (InfinityFree, the subdomain) | InfinityFree, free subdomain: TODO (being registered) |
+| Hosting (InfinityFree, the subdomain) | InfinityFree, free subdomain `abylaikhan-portfolio.site.je`, free SSL certificate issued |
 
 ---
 
@@ -129,8 +129,8 @@ is optional: a question you asked me, and the answer, if any.
 
 | Checkpoint | Date | Commit | Questions asked | What changed |
 | --- | --- | --- | --- | --- |
-| CP1 Requirements | 2026-12-11 | (hash recorded at CP2) | none | First baseline: setup (§1), baseline, 14 FR, 7 NFR, 8 user stories, 9 acceptance criteria, backlog in 2 iterations (§2); content inventory, personal details, five risks, contact method (§3) |
-| CP2 Design | | | | |
+| CP1 Requirements | 2026-12-11 | e19a45c | none | First baseline: setup (§1), baseline, 14 FR, 7 NFR, 8 user stories, 9 acceptance criteria, backlog in 2 iterations (§2); content inventory, personal details, five risks, contact method (§3) |
+| CP2 Design | 2026-12-11 | (hash recorded at CP3) | none | Design (§4): sitemap, desktop and mobile wireframes (PlantUML salt), a sequence diagram of the language switch and a component diagram, the architecture, four design decisions with trade-offs, reuse policy for the font; §1 hosting subdomain, CP1 hash and the photo permission filled in |
 | CP3 Prototype | | | | |
 | CP4 Quality | | | | |
 | CP5 Launch | | | | |
@@ -155,7 +155,7 @@ language version exists (`n/a` for an image without text).
 | Interests & Plans sections | yes | yes | yes | My own text; owner: me | Own work |
 | Contact section (GitHub, LinkedIn links) | yes | yes | yes | My own profiles | Own accounts |
 | Privacy Statement page | yes | yes | yes | My own text; owner: me | Own work |
-| Photo of me on Charles Bridge, Prague (About section) | n/a | n/a | n/a | My own photo, taken during my academic mobility; photographer: TODO (role) | TODO: photographer's permission; only I am in the photo; EXIF metadata removed |
+| Photo of me on Charles Bridge, Prague (About section) | n/a | n/a | n/a | My own photo, taken during my academic mobility; photographer: a friend | The friend who took it agreed to publication; only I am in the photo; EXIF metadata removed |
 | Pixel font | n/a | n/a | n/a | TODO: chosen at CP2 (must support Kazakh letters) | TODO: licence (e.g. SIL OFL 1.1), self-hosted |
 | External links: github.com/RiceEnjoyer21 (2 repos), github.com/BAITC-Hacks (2 hackathon repos), github.com/zhaqsylyqq/resume_analyzer | n/a | n/a | n/a | GitHub repositories; owners: me, the hackathon organisation, my teammate | Public repositories, linked not copied; the teammate's repo is a team project I worked on |
 | External link: linkedin.com/in/old-rice-73820a343 | n/a | n/a | n/a | My LinkedIn profile | Own account |
@@ -209,29 +209,41 @@ server-side code or database.
 ### 4.1 Sitemap and wireframes
 
 ```text
-(paste here)
+https://abylaikhan-portfolio.site.je/                      every page: header (logo, nav, language switch KZ | RU | EN)
+│                                                     footer (©, GitHub, LinkedIn, Privacy)
+├── index.html                            one page, sections reached by anchors
+│   ├── #home         Home (hero): name, role, intro, "See projects" button     FR-02
+│   ├── #about        About: photo, bio, education, completed subjects          FR-03
+│   ├── #experience   Experience & Research: AlphaCenter, Digital Twin          FR-06
+│   ├── #skills       Skills: ML & NLP, Scientific Computing, Tools, Languages  FR-04
+│   ├── #projects     Projects: search form + 4 project cards with "Code"       FR-05, FR-14
+│   ├── #activities   Activities: Decentrathon 6.0, HackAlem AI, EFW volunteer  FR-11
+│   ├── #interests    Interests & hobbies                                       FR-12
+│   ├── #plans        Future plans                                              FR-13
+│   └── #contact      Contact: GitHub, LinkedIn                                 FR-08
+└── privacy.html                          Privacy Statement                     FR-10
 ```
 
 | Wireframe | File in `design/` |
 | --- | --- |
-| Desktop | |
-| Mobile | |
+| Desktop | `design/wireframe-desktop.puml` (PlantUML salt) |
+| Mobile | `design/wireframe-mobile.puml` (PlantUML salt) |
 
 ### 4.2 Diagrams
 
 | Diagram | Kind | File in `design/` |
 | --- | --- | --- |
-| Behaviour | use-case or sequence | |
-| Structure | component or class | |
+| Behaviour | sequence: the language switch (first visit, switch on the same page, next page / reload) | `design/sequence-language-switch.puml` |
+| Structure | component: pages, presentation, content files, scripts, host, localStorage | `design/component-diagram.puml` |
 
 ### 4.3 Architecture
 
 | | |
 | --- | --- |
-| Page or component structure | |
-| Navigation | |
-| Language switching | |
-| Storage | |
+| Page or component structure | Static site, no build step: `index.html` (one page with nine sections) and `privacy.html` hold structure only; `css/style.css` holds presentation; `lang/kk.js`, `lang/ru.js`, `lang/en.js` hold every text; `js/i18n.js` (language), `js/menu.js` (burger menu), `js/search.js` (project search); `img/`, `fonts/`; `.htaccess` redirects HTTP to HTTPS. |
+| Navigation | A sticky header with anchor links to the nine sections (`#home` … `#contact`); below 768 px it collapses into a burger button (`aria-expanded`). The footer on both pages links to `privacy.html`; `privacy.html` links back to `index.html`. |
+| Language switching | Every translatable element has a `data-i18n="key"` attribute. `i18n.js` picks the language from `?lang=` in the URL, then `localStorage`, then the browser language, then `en`; it replaces the texts in place (no reload, so the visitor stays in the same section), sets `<html lang>`, `<title>` and the meta description, saves the choice in `localStorage` and writes `?lang=` into the URL. A missing key falls back to English. See `design/sequence-language-switch.puml`. |
+| Storage | No database and no server-side code. The only stored value is the chosen language (`lang`) in the visitor's own `localStorage`; nothing is sent to a server. Source files are kept in Git (GitHub, branch `tsis-01`). |
 
 ### 4.4 Design decisions
 
@@ -239,8 +251,10 @@ At least two.
 
 | # | Decision | Alternative considered | Trade-off |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
+| 1 | One page with sections (`index.html`) plus a separate `privacy.html` | Several pages: `about.html`, `skills.html`, `projects.html`, … | Gained: a recruiter sees everything by scrolling, without page loads, which meets NFR-03 (≤ 3 clicks to a repository); a simpler structure with fewer files, so fewer Bolt.new tokens, easier maintenance and upload to InfinityFree; the language choice has to be kept for two pages, not six; the legal text stays out of the portfolio but is one footer click away (FR-10). Lost: the first load is heavier because every section and image loads at once, so for NFR-01 (< 1 MB) images must be compressed and use `loading="lazy"`; sections have no URLs of their own, only anchors, which is worse for SEO and for links like "here is my projects page", and every section shares one tab title; with many projects the page would get overloaded and need separate project pages; `privacy.html` repeats the header, footer and language switch, so changes to them are made in two places. |
+| 2 | Texts of the three languages in `lang/kk.js`, `lang/ru.js`, `lang/en.js`, loaded with plain `<script>` tags; the pages hold only `data-i18n` keys | (a) three copies of every page (`index-kk.html`, …); (b) `lang/*.json` loaded with `fetch` | Gained: one place per language for every text (NFR-07), no repeated markup, and it works even when the file is opened from disk, where `fetch` on `file://` fails. Lost: the dictionaries are JavaScript, not pure data, so a syntax error in one file (a missing comma) breaks that language; all three dictionaries load even though one is used. |
+| 3 | The language is switched in place by JavaScript and remembered in `localStorage` and in `?lang=` | Separate URLs per language (`/kk/`, `/ru/`, `/en/`) | Gained: the visitor stays in the same section when switching (AC-02), and the choice survives a reload and the move to `privacy.html` (AC-03). Lost: search engines index mainly the default (English) text, and without JavaScript the page stays in English. |
+| 4 | Own CSS, no CSS framework | Tailwind CSS or Bootstrap | Gained: the pixel style is drawn by hand anyway, so a framework would add weight (NFR-01) and a generic default look; every rule in `style.css` is one I can explain. Lost: responsive grid, burger menu and focus styles have to be written and tested by me. |
 
 ### 4.5 Reused components
 
@@ -249,7 +263,8 @@ is none.
 
 | Component | Where it is used | Licence |
 | --- | --- | --- |
-| | | |
+| Pixel font for headings only (body text uses the system font stack, for readability) | `site/fonts/`, headings of both pages | Chosen and licence-checked at CP3: must be SIL OFL 1.1 (or equally free), self-hosted, and must contain the Kazakh letters ә ғ қ ң ө ұ ү һ і |
+| No template, no CSS framework, no icon set, no JavaScript library | — | — |
 
 ---
 
