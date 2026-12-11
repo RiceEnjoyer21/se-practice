@@ -443,6 +443,7 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 | T-14 | deployed-site | TODO (you): on the public URL click every nav link, switch KZ / RU / EN in the middle of the page, open Privacy from the footer, click a "Code" link | every path works, the page stays in place, Privacy opens in the chosen language, GitHub opens in a new tab | TODO (you) | TODO | Public URL |
 | T-15 | responsive layout | TODO (you): open the public URL on your phone, open the burger menu, scroll the whole page | menu opens with all links, no horizontal scrolling | TODO (you) | TODO | TODO (you): phone model, browser |
 | T-16 | deployed-site | TODO (you): after the GIF fix, reload the Featured work card on the public URL | the HVAC animation plays | TODO (you) | TODO | Public URL |
+| T-17 | accessibility | Scroll the featured video into view and away again, with and without `--force-prefers-reduced-motion`, and read `paused` and `readyState` | off screen nothing is loaded; in view it plays muted; out of view it pauses; under reduced motion it never starts | without the flag: off screen paused, readyState 0; in view playing, readyState 4; scrolled away paused. With the flag: paused and readyState 0 all the time | PASS | Local copy of site/, headless Microsoft Edge (Chromium) driven over the DevTools protocol in real time, Windows 11; run by Claude Code |
 
 ### 7.3 Automated checks
 
@@ -482,6 +483,12 @@ after the review fixes (R1, R2):
 T-03 | PASS | localStorage.lang=kk, URL search=?lang=kk, privacy links=privacy.html?lang=kk
 search sequence: after PyTorch: 1/4 visible; then "a": 4/4 visible, message="Please enter from 2 to 30 characters."
 
+featured video autoplay (T-17), Edge over the DevTools protocol:
+  no flag:  at load (off screen): paused=true readyState=0 | in view: paused=false readyState=4 | after scrolling away: paused=true
+            log: reduce=false | IO cb false | IO cb true | play() called | play resolved | IO cb false
+  --force-prefers-reduced-motion: paused=true readyState=0 at all three moments; log: reduce=true
+  frame: border=4px rgb(255, 176, 0) padding=4px
+
 W3C Nu HTML Checker, index.html:   Document checking completed. No errors or warnings to show. (6 Info: trailing slash on void elements)
 W3C Nu HTML Checker, privacy.html: Document checking completed. No errors or warnings to show. (4 Info: trailing slash on void elements)
 ```
@@ -492,7 +499,7 @@ With at least one other person. Their role, not their name.
 
 | Tester (role) | What they tried | What they found | What I corrected |
 | --- | --- | --- | --- |
-| A friend who studied at a Kazakh-language school | Read the Kazakh version of the deployed site and checked that the Kazakh letters (ә ғ қ ң ө ұ ү һ і) display correctly | The Kazakh texts are correct and the letters display correctly; no problems reported | Nothing needed correcting in the Kazakh texts |
+| A friend who studied at a Kazakh-language school (not a developer) | Opened the deployed site, read the Kazakh version and checked that the Kazakh letters (ә ғ қ ң ө ұ ү һ і) display correctly; switched the languages, opened the menu, read the content; I asked what they think and whether everything works | The Kazakh texts are correct and the letters display; languages and the menu switch; the design is "excellent" and the information is real. Three remarks: (1) the Eurasian Fashion Week item is not needed; (2) the video should have a frame; (3) the video should probably play by itself | (1) kept: TODO (you): why you keep it. (2) corrected: an amber pixel frame with a dark wood ring around both featured media (`css/style.css`, `.featured-media`). (3) corrected partly: the muted video plays by itself only while it is on screen, never under reduced motion, controls kept (`js/scene.js`); a plain `autoplay` would load 2.5 MB at once and break NFR-01 (T-17) |
 
 ### 7.5 Security and dependability
 

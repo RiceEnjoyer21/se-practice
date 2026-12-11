@@ -47,7 +47,8 @@ Validate markup with the W3C validator (https://validator.w3.org/) — target is
 - Decorative graphics are inline SVG drawn on a small grid (backdrop, hero
   sign, plank-heading icons, featured-work illustrations), always
   `aria-hidden="true" focusable="false"`; `js/scene.js` only randomizes the
-  neon flicker timing. All animation is CSS transform/opacity with `steps()`
+  neon flicker timing and plays the muted featured video while it is on screen
+  (never under reduced motion; the controls stay). All animation is CSS transform/opacity with `steps()`
   timing, and `prefers-reduced-motion: reduce` stops every animation.
 - Fonts: display text (headings, nav links, buttons, chips, labels, the saloon
   sign) uses `"Press Start 2P", monospace`, loaded with `@font-face` from

@@ -467,11 +467,17 @@ main {
 .featured-card h4 { color: var(--amber); }
 .featured-card p { font-size: 14px; }
 
+/* Tester feedback (§7.4): a visible pixel frame around the GIF and the video,
+   amber like the saloon sign, with a dark wood outer ring and a hard shadow. */
 .featured-media {
-  border: 4px solid var(--wood-950);
-  box-shadow: inset 0 0 0 2px var(--wood-600);
+  border: 4px solid var(--amber);
+  box-shadow:
+    0 0 0 4px var(--wood-950),
+    inset 0 0 0 4px var(--wood-950),
+    6px 6px 0 4px rgba(0, 0, 0, 0.5);
+  padding: 4px;
   margin-bottom: 12px;
-  background: var(--night);
+  background: var(--wood-950);
 }
 .featured-media img,
 .featured-media video {
