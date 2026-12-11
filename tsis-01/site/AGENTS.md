@@ -60,8 +60,10 @@ Validate markup with the W3C validator (https://validator.w3.org/) — target is
   `"lang"` > browser language > `"en"`. It must not reload the page, must set
   `<html lang>`, `<title>`, meta description, update `?lang=` with
   `history.replaceState`, and keep working if localStorage throws.
-- No `<img>` anywhere: the About section has no photo (removed in the second
-  redesign), and no raster images exist except none at all.
+- No photo of the author (removed in the third design iteration). The only
+  raster media are in Featured work: `media/hvac-td3-day.gif` (an `<img>` with a
+  translated alt) and `media/md-ubiquitin.mp4` (`preload="none"`). Do not use
+  `.webp`: InfinityFree answers 403 Forbidden for it.
 
 ## Privacy rules (must hold)
 
@@ -74,7 +76,8 @@ GitHub and LinkedIn links only. No forms that send data anywhere.
 1. Opens from disk (file://) with no console errors; all three languages work.
 2. W3C validator: 0 errors on both pages; exactly one h1 per page.
 3. No horizontal scrolling from 320 px to 1920 px; nav collapses to a burger
-   under 768 px (closes after a link is clicked).
+   under 1480 px (closes after a link is clicked; Escape closes it and returns
+   the focus to the button).
 4. Language switch: `aria-pressed` updates, texts swap in place without
    scrolling away, `<html lang>` / title / meta description update, choice
    persists (localStorage) and is reflected in the URL.

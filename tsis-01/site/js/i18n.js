@@ -112,6 +112,17 @@
       buttons[k].setAttribute('aria-pressed', active ? 'true' : 'false');
     }
 
+    /* R1 (review): carry the language in links between the two pages, so it
+       survives even when localStorage is blocked (AC-03). */
+    var pageLinks = document.querySelectorAll('a[href]');
+    for (var p = 0; p < pageLinks.length; p++) {
+      var href = pageLinks[p].getAttribute('href');
+      var m = /^(index|privacy)\.html(\?[^#]*)?(#.*)?$/.exec(href);
+      if (m) {
+        pageLinks[p].setAttribute('href', m[1] + '.html?lang=' + code + (m[3] || ''));
+      }
+    }
+
     document.dispatchEvent(new CustomEvent('i18n:applied', { detail: { lang: code } }));
   }
 

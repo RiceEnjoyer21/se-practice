@@ -8,6 +8,7 @@ window.I18N.ru = {
   "meta.privacyDesc": "Заявление о приватности: сайт не хранит персональные данные, не использует cookies и аналитику.",
 
   "common.skip": "Перейти к содержимому",
+  "common.home": "Главная — Orynbassar Abylaikhan",
   "common.nav": "Основная навигация",
   "common.menu": "Меню",
   "common.lang": "Язык",

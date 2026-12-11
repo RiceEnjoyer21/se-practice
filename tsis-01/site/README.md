@@ -19,7 +19,7 @@ privacy.html        privacy statement
 .htaccess           redirects HTTP to HTTPS (Apache / InfinityFree)
 css/style.css       all styles
 js/i18n.js          language switching (URL ?lang= > localStorage > browser > en)
-js/menu.js          burger menu under 768 px
+js/menu.js          burger menu under 1480 px
 js/search.js        client-side project search
 lang/kk.js          Kazakh texts
 lang/ru.js          Russian texts

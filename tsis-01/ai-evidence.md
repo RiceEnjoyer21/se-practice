@@ -326,21 +326,98 @@ The font file (fonts/PressStart2P-Regular.ttf plus fonts/OFL.txt) is still yours
 
 | | |
 | --- | --- |
-| Phase (planning / implementation / testing / debugging / refactoring / review) | |
-| Tool and model | |
-| Date | |
-| Context given (files, requirements, constraints) | |
+| Phase (planning / implementation / testing / debugging / refactoring / review) | review |
+| Tool and model | Claude Code in VS Code, model Claude Opus 5.5 |
+| Date | 2026-12-11 |
+| Context given (files, requirements, constraints) | The files of `site/` (named in the prompt), my requirements and acceptance criteria in report §2.2–§2.3, WCAG 2.1 AA. The agent read the files and ran grep and the headless-Edge test copies; it was told not to change anything. My decisions are in report §8.3. |
 
 ### Prompt
 
 ```text
-(paste here)
+Review the code in tsis-01/site/ (index.html, privacy.html, css/style.css, js/i18n.js, js/search.js, js/menu.js, js/scene.js, lang/*.js, .htaccess, README.md, AGENTS.md) as a code reviewer. Check it against my requirements in tsis-01/report.md §2.2–§2.3 (FR-01…FR-14, NFR-01…NFR-07, AC-01…AC-09), and separately for security, accessibility (WCAG 2.1 AA) and maintainability. For every finding give: the file and line, the requirement it concerns, what is wrong, how you verified it, and a concrete fix. Rank the findings by severity. Do not change any file; I will decide what to accept.
 ```
 
 ### Response
 
 ```text
-(paste here)
+CODE REVIEW — tsis-01/site/ against FR-01…FR-14, NFR-01…NFR-07, AC-01…AC-09
+Method: read every listed file; grep for selectors, links and stale text; ran two
+headless-Edge scripts on a local copy (T-03 harness, and a PyTorch→"a" search sequence);
+computed WCAG contrast ratios for the main colour pairs.
+
+=== MEDIUM ===
+
+R1. Language is not carried to the other page in the URL (FR-07, AC-03)
+  Files: index.html:401 (footer link "privacy.html"), privacy.html:19, 25-28, 56, 64
+         (links "index.html…"), js/i18n.js:118-137 (only the current URL gets ?lang=).
+  Problem: the other page learns the language only from localStorage. If storage is
+  blocked (some private modes, strict privacy settings), privacy.html opens in the
+  browser language or English, not in the chosen one. AGENTS.md claims links keep the
+  language "via ?lang=", which the code does not do.
+  Verified: T-03 output "privacy links=privacy.html" (no ?lang); read i18n.js.
+  Fix: in apply(code), for every a[href] pointing to index.html or privacy.html, set
+  the lang search parameter to code and keep the #hash.
+
+R2. An invalid query after a valid search keeps the old filter (FR-14, AC-09)
+  File: js/search.js:50-54 — on length <2 or >30 it shows the hint and returns before
+  touching the cards.
+  Verified: script "PyTorch" → 1/4 cards visible; then "a" → still 1/4 visible, message
+  "Please enter from 2 to 30 characters." AC-09 says that for "a" the cards are not
+  filtered; a visitor sees a hint next to a filtered list that no longer matches the box.
+  Fix: call showAll() before msg(form,'proj.hint'), or reword AC-09 if keeping the
+  previous result is intended.
+
+R3. Dead code: the neon flicker never runs (maintainability)
+  File: js/scene.js:9 queries '.scene-svg .neon'; the neon rect is inside
+  <svg class="sign-svg"> (index.html:52, 71). No element matches, so the loop exits
+  at once; the CSS .neon.is-flicker (style.css:327-331) is never used.
+  Verified: grep -n "scene-svg" → no element in index.html.
+  Fix: change the selector to '.sign-svg .neon', or delete js/scene.js and the rule.
+
+R4. Stale documentation that contradicts the code (maintainability)
+  AGENTS.md:63 "No <img> anywhere" — index.html:220 now has the HVAC <img>.
+  AGENTS.md:77, README.md:22, js/menu.js:1 "burger under 768 px" — the real
+  breakpoint is 1480 px (@media (max-width: 1479px) in css/style.css).
+  Risk: the next agent that follows AGENTS.md would "fix" the code back.
+  Fix: update the three texts.
+
+=== LOW ===
+
+R5. The 73 KB saloon SVG is duplicated inline in both pages (NFR-01, NFR-07)
+  index.html is 93.9 KB and privacy.html 75.5 KB, mostly the same <svg class=
+  "backdrop-svg">; it is downloaded twice and has to be edited in two places.
+  Fix: move it to img/saloon.svg with its animations in an embedded <style>, and
+  reference it once as a background image (cached across pages).
+
+R6. Logo link has no meaningful name (WCAG 2.4.4 / 4.1.2)
+  index.html:20, privacy.html:19 — aria-label="AO"; a screen reader says "AO, link".
+  Fix: data-i18n-attr="aria-label:common.home" with "Home — Orynbassar Abylaikhan"
+  in the three languages.
+
+R7. Language buttons are announced as "KZ", "RU", "EN" (WCAG 3.1.2)
+  index.html:38-42. Fix: aria-label="Қазақша" lang="kk", "Русский" lang="ru",
+  "English" lang="en". (Note: "KZ" is the country code; the language code is "kk".)
+
+R8. Escape closes the burger menu but leaves focus nowhere useful (WCAG 2.4.3)
+  js/menu.js:25-27. Fix: only if the menu is open, close it and button.focus().
+
+R9. No security headers (security)
+  .htaccess:1-4 has only the HTTPS redirect. Fix (if InfinityFree allows mod_headers):
+  Header set Content-Security-Policy "default-src 'self'; frame-ancestors 'none'"
+  Header set X-Content-Type-Options "nosniff"
+  The pages have no inline <script> and 0 style="" attributes, so this CSP would not
+  break them.
+
+=== INFO (no change needed) ===
+- Security is otherwise good: no innerHTML anywhere (search uses textContent), every
+  external link has target=_blank + rel="noopener noreferrer", nothing is sent anywhere.
+- Contrast passes WCAG AA: paper on wood-900 13.11:1, paper-dim on wood-900 9.51:1,
+  on wood-800 8.4:1, amber on wood-900 8.91:1, button text on amber 10.12:1.
+- <html lang="en"> until JavaScript runs: without JS the site is English only. This is
+  the documented trade-off of design decision 3 (§4.4).
+- privacy.html has 4 nav links, index.html 9: acceptable, but FR-01 does not say so.
+- md-ubiquitin.mp4 is 2.5 MB; preload="none" keeps it out of the first load (NFR-01),
+  re-encoding it to ~1 MB would help visitors who press Play.
 ```
 
 ### My evaluation
@@ -353,21 +430,142 @@ The font file (fonts/PressStart2P-Regular.ttf plus fonts/OFL.txt) is still yours
 
 | | |
 | --- | --- |
-| Phase (planning / implementation / testing / debugging / refactoring / review) | |
-| Tool and model | |
-| Date | |
-| Context given (files, requirements, constraints) | |
+| Phase (planning / implementation / testing / debugging / refactoring / review) | planning |
+| Tool and model | Claude Code in VS Code, model Claude Opus 5.5 |
+| Date | 2026-12-11 |
+| Context given (files, requirements, constraints) | My own drafts of the baseline, FR, NFR, user stories, acceptance criteria and backlog (in the prompt); the TSIS-1 README; my CV and the privacy choices I had made earlier in the session (phone, personal e-mail, grades, student ID omitted). The tool calls are shown as one-line notes; the edit only copied my §2.1 into report.md in English. |
 
 ### Prompt
 
 ```text
-(paste here)
+SSL выпустил
+Target audience. Мой сайт смотрят в первую очередь потенциальные работодатели (рекрутёры и тимлиды), а также преподаватель, который оценивает проект. Иногда его могут открыть одногруппники или заказчики фриланса.
+
+User goals. Рекрутёр хочет за минуту понять, что я умею, посмотреть код на GitHub и найти контакты. Преподавателю важно увидеть, что сайт отвечает требованиям задания: работает по HTTPS, есть три языка, структура и оформление аккуратные.
+
+Scope. Сайт-портфолио из нескольких страниц: «Обо мне», «Навыки», «Проекты» (карточки со ссылками на код и демо), «Резюме» (PDF можно скачать) и «Контакты». На каждой странице есть переключатель языка: казахский, русский, английский.
+
+Constraints. Всё делается бесплатно: хостинг InfinityFree, бесплатный SSL и бесплатный лимит Bolt для генерации. Сайт только статичный (HTML/CSS/JS, без серверной логики), поддерживает три языка, а сдать его нужно к дедлайну курса.
+
+Risks. SSL-сертификат на InfinityFree может не выпуститься или долго проверяться, а токены Bolt могут закончиться раньше, чем я доделаю сайт. Ещё возможны ошибки или неестественные формулировки в казахском переводе, а сайт может медленно грузиться или временно не открываться из-за ограничений бесплатного хостинга.
+
+Exclusions. Я сознательно не делаю логин и регистрацию, блог, базу данных, админку и формы, которые сохраняют данные на сервере. Связь со мной идёт через ссылки на LinkedIn.
+
+<pasted_content id="a76a">
+Functional Requirements (FR)
+FR1. Navigation. The site shall display a navigation menu on every page with links to Home, About, Skills, Projects, Resume and Contact.
+FR2. Home. The site shall show a home page with my name, my role (e.g. "Junior Web Developer"), a short intro and a button that leads to the Projects section.
+FR3. About. The site shall show an About section with a photo or avatar, a short bio and my education.
+FR4. Skills. The site shall show a Skills section that lists technologies grouped by category (e.g. Frontend, Backend, Tools).
+FR5. Projects. The site shall show a Projects section that lists each project with a title, a short description, the technologies used and a link to its repository.
+FR6. Resume. The site shall provide a link to download my resume as a PDF file.
+FR7. Language switch. The site shall let the user switch the interface language between Kazakh, Russian and English from any page, and shall keep the selected language across pages.
+FR8. Contacts. The site shall show a Contact section with clickable links to my email (mailto), GitHub, LinkedIn and Telegram.
+FR9. Footer. The site shall display a footer on every page with the copyright year, contact links and a link to the Privacy Statement.
+FR10. Privacy statement. The site shall provide a Privacy Statement page explaining that the site has no login, does not store personal data and uses no tracking cookies.
+Non-Functional Requirements (NFR)
+NFR1. Performance. The home page loads in under 3 s on a 4G connection, and the total page weight is under 1 MB.
+NFR2. Responsiveness. The layout displays correctly without horizontal scrolling at screen widths from 320 px to 1920 px, and it is tested on at least 3 devices or breakpoints (mobile, tablet, desktop).
+NFR3. Usability. A first-time visitor can reach any project's repository link in 3 clicks or fewer from the home page, and switching language takes 1 click.
+NFR4. Accessibility. The site scores at least 90 in Lighthouse Accessibility. Text contrast is at least 4.5:1 (WCAG 2.1 AA), and all images have alt text.
+NFR5. Security. 100% of pages are served over HTTPS with a valid SSL certificate, and HTTP requests redirect to HTTPS.
+NFR6. Privacy. The site collects 0 personal data and sets 0 tracking or third-party cookies, and the Privacy Statement is reachable from every page in 1 click.
+NFR7. Maintainability. All translatable text is stored in 3 language files (kk, ru, en), one per language, so adding a project or editing text means changing at most 1 file per language, which takes under 10 minutes. The code passes the W3C HTML validator with 0 errors.
+</pasted_content id="a76a">
+
+<pasted_content id="a76a">
+2.3 User Stories & Acceptance Criteria
+
+US-01 (FR5): As a recruiter I want to open a project's GitHub link so that I can check the code myself.
+
+AC-01: Given I am on the Projects section, When I click "Code" on a project, Then its GitHub repository opens in a new tab.
+
+US-02 (FR7): As a Kazakh-speaking visitor I want to switch the site to Kazakh so that I can read it in my native language.
+
+AC-02: Given I am on any page in English, When I select "KZ" in the language switcher, Then all interface text and content on the page appear in Kazakh.
+AC-03: Given I have selected Kazakh, When I go to another page, Then that page also opens in Kazakh.
+
+US-03 (FR4): As a recruiter I want to see my skills grouped by category so that I can quickly tell whether they match the vacancy.
+
+AC-04: Given I am on the home page, When I click "Skills" in the navigation menu, Then the Skills section shows technologies grouped under Frontend, Backend and Tools.
+
+US-04 (FR6): As an employer I want to download the resume so that I can save it and share it with my team.
+
+AC-05: Given I am on the Resume section, When I click "Download PDF", Then a PDF file of the resume opens or downloads.
+
+US-05 (FR8): As a recruiter I want to contact the author directly so that I can invite them to an interview.
+
+AC-06: Given I am on the Contact section, When I click the email link, Then my email client opens with the author's address in the "To" field.
+
+US-06 (FR1, NFR2): As a visitor on a phone I want the navigation to work on a small screen so that I can browse the site comfortably.
+
+AC-07: Given I open the site on a 360 px wide screen, When I tap the menu icon, Then the navigation menu opens with all section links and there is no horizontal scrolling.
+
+US-07 (FR9, FR10): As a teacher I want to find the privacy statement so that I can verify the site meets the privacy requirement.
+
+AC-08: Given I am on any page, When I click "Privacy" in the footer, Then the Privacy Statement page opens and says that no personal data or tracking cookies are collected.
+</pasted_content id="a76a">
+
+<pasted_content id="a76a">
+2.4 Backlog
+ID	Task	Priority	Iteration	Links
+B-01	Page layout + navigation menu	must	1	FR1, US-06
+B-02	Home section (name, role, intro, CTA)	must	1	FR2
+B-03	Projects section with "Code" links	must	1	FR5, US-01
+B-04	Language switch KZ / RU / EN (+ saving the choice)	must	1	FR7, US-02
+B-05	Contact section with links	must	1	FR8, US-05
+B-06	Footer + Privacy Statement page	must	1	FR9, FR10, US-07
+B-07	Deploy to InfinityFree + SSL/HTTPS redirect	must	1	NFR5
+B-08	Skills section grouped by category	should	1	FR4, US-03
+B-09	About section (photo, bio, education)	should	2	FR3
+B-10	Resume PDF download	should	2	FR6, US-04
+B-11	Responsive mobile menu (burger)	should	2	NFR2, US-06
+B-12	Accessibility & performance pass (alt text, contrast, image compression, Lighthouse ≥ 90)	should	2	NFR1, NFR4
+B-13	Kazakh translation review by a native speaker	should	2	US-02
+B-14	Dark / light theme toggle	could	2	—
+B-15	Pixel-art animations	could	2	—
+B-16	Project filter by technology	could	2	—
+</pasted_content id="a76a">
 ```
 
 ### Response
 
 ```text
-(paste here)
+SSL готов. Черновик хороший, видно, что ты в этом разбираешься. Сначала переношу §2.1 в отчёт: это прямой перевод твоего текста на английский, без изменения смысла.
+
+[tool call: Edit — ]
+
+§2.1 в отчёте. Прежде чем переносить FR, NFR, истории и backlog, я проверил их на противоречия с тем, что мы уже решили, и с README. Нашёл несколько. Решения за тобой, я только показываю.
+
+## Противоречия, которые надо решить
+
+**1. Резюме в PDF (FR6, US-04, AC-05, B-10) против приватности.** В твоём CV есть телефон и личная почта, а их ты сам пометил как omitted. Варианты:
+- (а) сделать отдельную PDF-версию CV **без телефона и личной почты**, только с KBTU-почтой и GitHub;
+- (б) убрать скачивание и показывать резюме разделом на странице.
+
+**2. FR2: роль «Junior Web Developer».** Это ложное утверждение: по CV ты ML/NLP-студент, а риск «False claims» есть в §3.3. Предлагаю что-то вроде «Information Systems student · Applied ML & NLP». Формулировка твоя.
+
+**3. FR4 и AC-04: категории Frontend / Backend / Tools.** Они не совпадают с твоими навыками. В CV другие: ML & NLP, Scientific Computing, Programming & Tools. Если оставить Frontend/Backend, тест AC-04 будет проверять раздел, которого по смыслу нет.
+
+**4. FR8: Telegram и LinkedIn.** Ты дал мне только GitHub и `a_orynbassar@kbtu.kz`. В Exclusions написано «связь через LinkedIn». LinkedIn у тебя есть? Telegram добавлять? Он может показать номер телефона, если в Telegram не скрыт номер. Если чего-то нет, убираем, иначе тест ссылок упадёт.
+
+**5. Нет FR для части обязательного контента.** README (§2, slide 10) требует показать: школу, интересы и хобби, достижения, пройденные предметы, **планы на будущее**, а у тебя ещё есть стажировка, исследование и Brno. Сейчас это покрывает только FR3 («education»). Предлагаю добавить FR-11, FR-12, FR-13 (сформулируй сам), например:
+- Experience & Research: стажировка в AlphaCenter, Digital Twin;
+- Interests & hobbies: рисование, манга и аниме, игры и их лор, western;
+- Future plans: статья к концу 4 курса, магистратура в Европе.
+
+**6. Одна страница или несколько.** В Scope написано «multi-page», в FR — «section», а AC-03 говорит «go to another page». Нужна одна модель, потому что от неё зависят архитектура и то, как переключатель «оставляет на той же странице»:
+- **несколько страниц** (`index.html`, `about.html`, `projects.html`… + `privacy.html`). Точно совпадает с AC-03, но больше файлов;
+- **одна страница с якорями** + `privacy.html`. Проще, но AC-03 тогда придётся переписать.
+
+**7. Мелочи, которые я поправлю сам, если не против:**
+- ID в формате шаблона: `FR-01`, `NFR-01` (с дефисом и двумя цифрами). Скрипт, вероятно, ищет именно такой формат.
+- NFR6: «collects 0 personal data» → «collects 0 personal data **from visitors**», ведь твоё имя на сайте есть.
+- NFR6 + пиксель-шрифт: если шрифт будет из Google Fonts, это сторонний запрос. Пиксельный шрифт лучше положить в `site/` локально.
+
+---
+
+Ответь на пункты 1–6 (можно коротко, например «1а, 2: …, 3: да, 4: LinkedIn нет, Telegram нет, 5: [твои FR], 6: multi-page»). Потом я перенесу §2.2–§2.4 в отчёт.
 ```
 
 ### My evaluation
@@ -380,21 +578,55 @@ The font file (fonts/PressStart2P-Regular.ttf plus fonts/OFL.txt) is still yours
 
 | | |
 | --- | --- |
-| Phase (planning / implementation / testing / debugging / refactoring / review) | |
-| Tool and model | |
-| Date | |
-| Context given (files, requirements, constraints) | |
+| Phase (planning / implementation / testing / debugging / refactoring / review) | debugging |
+| Tool and model | Claude Code in VS Code, model Claude Opus 5.5 |
+| Date | 2026-12-11 |
+| Context given (files, requirements, constraints) | The deployed site https://abylaikhan-portfolio.site.je after the third design iteration; the local files of `site/`; the prompt was two screenshots without text, described below in brackets. Tool calls are shown as one-line notes (the commands re-encoded the animation with ffmpeg and edited index.html, README.md and report.md). |
 
 ### Prompt
 
 ```text
-(paste here)
+[message 1, a screenshot without text: the "Featured work" section on the deployed site; the MD video player is shown, but the HVAC animation is missing and its alt text is displayed instead]
+
+[message 2, after I opened https://abylaikhan-portfolio.site.je/media/hvac-td3-day.webp directly as asked: a screenshot of the page "403 Forbidden"]
 ```
 
 ### Response
 
 ```text
-(paste here)
+Нашёлся настоящий дефект на развёрнутом сайте, и это даже полезно для отчёта.
+
+**Что видно:** видео работает, а HVAC-анимация не загрузилась. Вместо картинки браузер показал **alt-текст**. Сразу два вывода для §7:
+- **дефект на деплое** (категория deployed-site): ресурс не загружается;
+- **graceful failure работает** (категория error handling): картинки нет, но посетитель видит описание, а не пустоту.
+
+Видео из той же папки `media/` грузится, значит папка на сервере есть. Скорее всего, сам файл `.webp` не загрузился или сервер отдаёт его с неправильным типом.
+
+**Проверь, пожалуйста:**
+1. В File Manager открой `htdocs/media/`. Есть ли там `hvac-td3-day.webp` (226 КБ)?
+2. Открой напрямую https://abylaikhan-portfolio.site.je/media/hvac-td3-day.webp. Что показывает: анимацию, ошибку 404 или скачивание файла?
+
+Пришли ответ на оба пункта, и я исправлю в нужном месте. Если файла нет, просто загрузи его ещё раз. Если он есть, но не открывается, сделаю запасной вариант в другом формате.
+
+Пока проверяешь, я начинаю CP4: таблицу переводов §6.1 и прогон автоматических проверок.
+
+**403 Forbidden** — InfinityFree запрещает отдавать файлы `.webp`. Это ограничение хостинга, оно пойдёт в «Hosting limitations» §9.1. Перекодирую анимацию в формат, который хостинг точно отдаёт (видео `.mp4` же работает). Пробую сжатый GIF и анимированный PNG и выберу меньший:
+
+[tool call: Bash — Re-encode the HVAC animation as a compressed GIF]
+
+[tool call: Bash — Switch the HVAC animation to the GIF and drop the WebP]
+
+[tool call: Bash — Update the inventory row for the HVAC animation]
+
+[tool call: Read — ]
+
+[tool call: Bash — Rebuild the HVAC GIF with a palette taken from all frames]
+
+[tool call: Read — ]
+
+Цвета вернулись, и файл стал ещё меньше: **372 КБ**. Обновляю цифры в README и отчёте:
+
+[tool call: Bash — Update the GIF size in README and report]
 ```
 
 ### My evaluation

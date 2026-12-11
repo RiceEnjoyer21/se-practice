@@ -51,6 +51,11 @@
         var region = form.querySelector('.search-message');
         if (region) { region.dataset.kind = 'hint'; }
         msg(form, 'proj.hint');
+        /* R2 (review, corrected): drop the previous filter so the list matches
+           the box, and return the focus to the field so the query can be fixed */
+        showAll();
+        input.focus();
+        input.select();
         return;
       }
       var needle = query.toLowerCase();

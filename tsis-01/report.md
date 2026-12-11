@@ -130,9 +130,9 @@ is optional: a question you asked me, and the answer, if any.
 | Checkpoint | Date | Commit | Questions asked | What changed |
 | --- | --- | --- | --- | --- |
 | CP1 Requirements | 2026-12-11 | e19a45c | none | First baseline: setup (§1), baseline, 14 FR, 7 NFR, 8 user stories, 9 acceptance criteria, backlog in 2 iterations (§2); content inventory, personal details, five risks, contact method (§3) |
-| CP2 Design | 2026-12-11 | (hash recorded at CP3) | none | Design (§4): sitemap, desktop and mobile wireframes (PlantUML salt), a sequence diagram of the language switch and a component diagram, the architecture, four design decisions with trade-offs, reuse policy for the font; §1 hosting subdomain, CP1 hash and the photo permission filled in |
-| CP3 Prototype | 2026-12-11 | (hash recorded at CP4) | none | First AI output committed unchanged (ea7486d); a second Bolt.new prompt redesigned it into a pixel-art western night theme; I added the Press Start 2P font with its licence and a compressed photo without EXIF; fixed two layout defects seen in screenshots (the hero text panel covered the saloon sign; the nav wrapped onto two rows, so the burger menu now starts below 1480 px); clean-up of Vite leftovers (§5.2); §5 filled |
-| CP4 Quality | | | | |
+| CP2 Design | 2026-12-11 | ca0713f | none | Design (§4): sitemap, desktop and mobile wireframes (PlantUML salt), a sequence diagram of the language switch and a component diagram, the architecture, four design decisions with trade-offs, reuse policy for the font; §1 hosting subdomain, CP1 hash and the photo permission filled in |
+| CP3 Prototype | 2026-12-11 | 6c64b8f, b24e575 | none | First AI output committed unchanged (ea7486d); a second Bolt.new prompt redesigned it into a pixel-art western night theme; I added the Press Start 2P font with its licence and a compressed photo without EXIF; fixed two layout defects seen in screenshots (the hero text panel covered the saloon sign; the nav wrapped onto two rows, so the burger menu now starts below 1480 px); clean-up of Vite leftovers (§5.2); §5 filled |
+| CP4 Quality | 2026-12-11 | 78b5071, (second CP4 commit: hash recorded at CP5) | none | Translations table and translation review (§6); 16 tests, of them the executed ones with real output, the W3C check and the tester (§7); fixed the overflow at 320–360 px and replaced the WebP animation (403 on InfinityFree) with a GIF; agentic review by Claude Code, 7 findings accepted, 1 corrected, 1 rejected (§8); review fixes in `js/`, `lang/`, both pages, `.htaccess`, README and AGENTS.md |
 | CP5 Launch | | | | |
 
 ---
@@ -394,10 +394,10 @@ first four each at least once. Use the columns of your three languages.
 
 | | |
 | --- | --- |
-| How I reviewed the translations (and which tools assisted) | TODO (you): how you read the kk and ru texts and what you changed |
+| How I reviewed the translations (and which tools assisted) | Bolt.new produced the kk and ru texts from my English content; I read them myself (Kazakh is my native language, Russian fluent), and a friend who studied at a Kazakh-language school read the Kazakh version on the deployed site and found it correct (§7.4) |
 | How the switch keeps the visitor on the same page | `js/i18n.js` replaces the text of every `[data-i18n]` element in place, without reloading, so the scroll position and the current section stay; the choice is saved in `localStorage` (`lang`) and written into the URL as `?lang=`, so a reload or the move to `privacy.html` opens in the same language (AC-02, AC-03). All three dictionaries have the same 140 keys (checked with Node: kk 140, ru 140, en 140). |
 | `lang` attribute per language | Both pages are served with `<html lang="en">` as the default; `i18n.js` sets `document.documentElement.lang` to `kk`, `ru` or `en` on every switch, together with `<title>` and the meta description |
-| UTF-8 and Kazakh letters checked on the deployed site | TODO (you): open https://abylaikhan-portfolio.site.je/?lang=kk and confirm ә ғ қ ң ө ұ ү һ і render in the pixel font (e.g. "Қызығушылықтар", "Тәжірибе") |
+| UTF-8 and Kazakh letters checked on the deployed site | Both pages declare `<meta charset="UTF-8">`; on https://abylaikhan-portfolio.site.je/?lang=kk the Kazakh letters display in the pixel font ("Қызығушылықтар", "Тәжірибе"), checked by my friend (§7.4) |
 
 ---
 
@@ -454,7 +454,7 @@ The tool, what it checked, and its real output or score.
 | iframe width test in headless Edge | `scrollWidth` vs `clientWidth` at 320, 360, 768, 1024, 1920 px | first run FAIL at 320 and 360 px (T-04), PASS after the fix (T-13) |
 | Node.js | the three dictionaries load and have the same keys | kk 140, ru 140, en 140 |
 | `python tests/check_tsis.py` (course checker) | site files: entry page, clean, no student ID or phone, AGENTS.md, three languages, UTF-8, title, alt | W1–W6 PASS |
-| W3C Nu HTML Checker (validator.w3.org, file upload) | HTML validity of index.html and privacy.html | TODO (you): upload both files, paste the summary below |
+| W3C Nu HTML Checker (validator.w3.org, file upload, vnu 26.12.10) | HTML validity of index.html and privacy.html | both: "Document checking completed. No errors or warnings to show." (only Info notes about the trailing slash on void elements: 6 in index.html, 4 in privacy.html) |
 
 ```text
 T-01 | PASS | 9 nav links, 0 targets missing
@@ -477,6 +477,13 @@ W=320 client=305 scroll=305   (kk and en)
 W=360 client=345 scroll=345
 
 reduced motion: without flag fan=sl-fan smoke=sl-smoke; --force-prefers-reduced-motion fan=none smoke=none
+
+after the review fixes (R1, R2):
+T-03 | PASS | localStorage.lang=kk, URL search=?lang=kk, privacy links=privacy.html?lang=kk
+search sequence: after PyTorch: 1/4 visible; then "a": 4/4 visible, message="Please enter from 2 to 30 characters."
+
+W3C Nu HTML Checker, index.html:   Document checking completed. No errors or warnings to show. (6 Info: trailing slash on void elements)
+W3C Nu HTML Checker, privacy.html: Document checking completed. No errors or warnings to show. (4 Info: trailing slash on void elements)
 ```
 
 ### 7.4 Manual user test
@@ -485,7 +492,7 @@ With at least one other person. Their role, not their name.
 
 | Tester (role) | What they tried | What they found | What I corrected |
 | --- | --- | --- | --- |
-| | | | |
+| A friend who studied at a Kazakh-language school | Read the Kazakh version of the deployed site and checked that the Kazakh letters (ә ғ қ ң ө ұ ү һ і) display correctly | The Kazakh texts are correct and the letters display correctly; no problems reported | Nothing needed correcting in the Kazakh texts |
 
 ### 7.5 Security and dependability
 
@@ -508,18 +515,21 @@ What the assistant received, instead of a vague prompt.
 
 | Context | How I gave it |
 | --- | --- |
-| Requirements | |
-| Repository map | |
-| Constraints | |
-| Relevant files | |
+| Requirements | Every Bolt.new prompt quotes the requirement IDs it implements (FR-01…FR-14, NFR-01…NFR-07); the review prompt points to report §2.2–§2.3 and asks to name the requirement of each finding |
+| Repository map | The first prompt lists the whole file structure of `site/` (pages, `css/`, `js/`, `lang/`, `fonts/`, README, AGENTS.md), taken from the architecture in §4.3; the review prompt lists every file to read |
+| Constraints | Static only, no npm/build/CDN/framework, InfinityFree hosting, three complete languages with Kazakh letters, privacy rules (no phone, e-mail, grades, student ID), contrast ≥ 4.5:1, reduced motion, page < 1 MB; the redesign prompts list what must NOT change (ids, i18n keys, scripts, content) |
+| Relevant files | Bolt.new worked on the open project; the redesign prompts named the files to change (`css/style.css`, decorative markup, `js/scene.js`) and the ones to keep; Claude Code read the files from the repository itself |
 
 ### 8.2 The agentic review
 
 The prompt you sent the reviewing agent, exactly. It reviews the code against your requirements,
 security, accessibility and maintainability.
 
+Reviewing agent: Claude Code (Claude Opus 5.5) in VS Code; the full response is Exchange 4 in
+`ai-evidence.md`.
+
 ```text
-(paste here)
+Review the code in tsis-01/site/ (index.html, privacy.html, css/style.css, js/i18n.js, js/search.js, js/menu.js, js/scene.js, lang/*.js, .htaccess, README.md, AGENTS.md) as a code reviewer. Check it against my requirements in tsis-01/report.md §2.2–§2.3 (FR-01…FR-14, NFR-01…NFR-07, AC-01…AC-09), and separately for security, accessibility (WCAG 2.1 AA) and maintainability. For every finding give: the file and line, the requirement it concerns, what is wrong, how you verified it, and a concrete fix. Rank the findings by severity. Do not change any file; I will decide what to accept.
 ```
 
 ### 8.3 Suggestions and decisions
@@ -528,11 +538,14 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | # | Suggestion | Decision | Reason | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
+| 1 | R1: carry `?lang=` in the links between index.html and privacy.html (FR-07, AC-03) | accepted | The language must not depend on localStorage alone; I confirmed the links had no `?lang` (T-03 output) | `js/i18n.js` rewrites the page links in `apply()`; re-run of T-03: "privacy links=privacy.html?lang=kk" |
+| 2 | R3: the neon flicker script selects `.scene-svg .neon`, which does not exist (dead code) | accepted | I checked with grep: the neon rect is inside `.sign-svg`; the feature described in Exchange 2 never ran | `js/scene.js` selector changed to `.sign-svg .neon` |
+| 3 | R4: AGENTS.md, README.md and menu.js still say "no `<img>`" and "burger under 768 px" | accepted | A future agent following AGENTS.md would break the real 1480 px breakpoint and the media | AGENTS.md, README.md, `js/menu.js` updated (also: never use `.webp` on InfinityFree) |
+| 4 | R6 + R7: logo link named "AO"; language buttons announced as "KZ", "RU", "EN" (WCAG 2.4.4, 3.1.2) | accepted | Screen-reader users could not tell where the logo leads or which language a button selects | logo `aria-label` translated through `common.home` in kk/ru/en; buttons have `aria-label="Қазақша"/"Русский"/"English"` and `lang` |
+| 5 | R8: Escape closes the burger menu but loses the focus | accepted | Keyboard users would land nowhere | `js/menu.js`: Escape closes only an open menu and calls `button.focus()` |
+| 6 | R9: no security headers in `.htaccess` | accepted | Cheap protection against clickjacking and MIME sniffing; the pages have no inline scripts or styles, so a strict CSP fits | added inside `<IfModule mod_headers.c>` so the site keeps working if the free host lacks mod_headers |
+| 7 | R2: an invalid query after a valid search keeps the old filter (AC-09); the agent proposed `showAll()` | corrected | The agent was right that the list must match the box, but showing all cards alone leaves the visitor to find the field again; I also return the focus to the field and select the text | `js/search.js`: `showAll(); input.focus(); input.select();` — sequence test: "after PyTorch: 1/4 visible; then "a": 4/4 visible" |
+| 8 | R5: move the 73 KB inline saloon SVG into one cached file `img/saloon.svg` | rejected | Real but not urgent: both pages still load under 1 MB, the scene is generated by `design/gen_saloon.py` so both copies are produced the same way, and moving the CSS animations into the SVG file before the deadline risks breaking the backdrop; kept as a known limitation and the next improvement | §9.1 Known limitations |
 
 ---
 

@@ -8,6 +8,7 @@ window.I18N.kk = {
   "meta.privacyDesc": "Құпиялық туралы мәлімдеме: бұл сайт жеке деректерді сақтамайды, cookie мен аналитиканы қолданбайды.",
 
   "common.skip": "Мазмұнға өту",
+  "common.home": "Басты бет — Orynbassar Abylaikhan",
   "common.nav": "Негізгі навигация",
   "common.menu": "Мәзір",
   "common.lang": "Тіл",

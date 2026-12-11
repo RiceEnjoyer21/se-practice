@@ -8,6 +8,7 @@ window.I18N.en = {
   "meta.privacyDesc": "Privacy statement: this site stores no personal data and uses no cookies and no analytics.",
 
   "common.skip": "Skip to content",
+  "common.home": "Home — Orynbassar Abylaikhan",
   "common.nav": "Main navigation",
   "common.menu": "Menu",
   "common.lang": "Language",

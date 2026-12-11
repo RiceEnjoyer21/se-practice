@@ -5,7 +5,7 @@
   'use strict';
 
   function flickerLoop() {
-    var neon = document.querySelector('.scene-svg .neon');
+    var neon = document.querySelector('.sign-svg .neon');
     if (!neon) { return; }
     var delay = 2500 + Math.random() * 6000;
     setTimeout(function () {

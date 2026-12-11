@@ -1,4 +1,4 @@
-/* Burger menu for viewports under 768 px (FR-01). */
+/* Burger menu for viewports under 1480 px (FR-01). */
 (function () {
   'use strict';
 
@@ -23,7 +23,11 @@
     }
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { close(); }
+      /* R8 (review): close only an open menu and give the focus back */
+      if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+        close();
+        button.focus();
+      }
     });
   }
 
