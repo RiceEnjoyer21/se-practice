@@ -729,3 +729,5 @@ main {
   }
   .btn:active { transform: none; }
 }
+
+.project-card[hidden] { display: none; }
