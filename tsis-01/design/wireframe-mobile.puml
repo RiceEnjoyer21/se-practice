@@ -1,0 +1,53 @@
+@startsalt
+' Low-fidelity wireframe, mobile (360 px). Same sections stacked in one column.
+' The nav collapses into a burger menu (FR-01, NFR-02, AC-07).
+{+
+  { <b>[AO] | ^KZ | RU | EN^ | [ = ] }
+  ..
+  { "Burger open (AC-07):" }
+  {+
+    Home
+    About
+    Experience
+    Skills
+    Projects
+    Activities
+    Interests
+    Plans
+    Contact
+  }
+  ..
+  { <b>HOME (FR-02) }
+  { [ photo ] }
+  { "Orynbassar Abylaikhan" }
+  { "IS student · Applied ML & NLP" }
+  { [ See projects -> ] }
+  ..
+  { <b>ABOUT (FR-03) }
+  { "Bio + education, one column" }
+  ..
+  { <b>EXPERIENCE (FR-06) }
+  {+ "AlphaCenter · ML Intern" }
+  {+ "Digital Twin · Researcher" }
+  ..
+  { <b>SKILLS (FR-04) }
+  {+ "ML & NLP: chips..." }
+  {+ "Scientific Computing: chips..." }
+  ..
+  { <b>PROJECTS (FR-05, FR-14) }
+  { "PyTorch      " | [Go] }
+  { "<validation message>" }
+  {+ "Card 1" | [Code] }
+  {+ "Card 2" | [Code] }
+  { "... cards stacked, no horizontal scroll" }
+  ..
+  { <b>ACTIVITIES / INTERESTS / PLANS }
+  { "stacked one after another" }
+  ..
+  { <b>CONTACT (FR-08) }
+  { [GitHub] | [LinkedIn] }
+  ==
+  { "© 2026 · GitHub · LinkedIn" }
+  { [Privacy] }
+}
+@endsalt
